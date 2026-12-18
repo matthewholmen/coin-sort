@@ -156,6 +156,9 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;p
   <p class="note">Locking takes the last unlocked groove; it has to be empty.</p>
   <h3>New game settings</h3>
   <div id="draft"></div>
+  <h3>Dealer</h3>
+  <div id="ddraft"></div>
+  <p class="note">Values in the deal: how far below the top value the deal reaches (4 = the old dealer). Each value up is dealt: 100% = every value equally, lower = low values come far more often and the top values mostly come from merges. Keep dealing leftovers: values that have dropped below the window are still dealt while any sit on the board, so they can still be merged. Help when board is full: past half full, values already on top of a groove get dealt more, up to this much extra when the board is full.</p>
   <h3>Experiments</h3>
   <div id="xdraft"></div>
   <p class="note">Bundles: 3 tied coins that only move together. Freeze: on level-up a groove may ice over until that many merges happen anywhere. Enchanted grooves: two at start and every newly unlocked groove (Gold pays 2×, Magnet is only dealt its own top value). Items: Smash, +1, Thaw and Rainbow (a groove takes any coin for 3 moves); one of each at start, one more per level. Level goals: one per level; Bonus pays XP and an item, Required holds the level until it's done. Cash & shop: merges pay $1, a shop opens after every level (items, deck coins, upgrades) and replaces free level-up items. Deals per level: past it, each deal drops extra coins (overtime); unused deals pay $1.</p>
@@ -172,7 +175,7 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;p
 <script>
 {
 const KEY='coinsort.v3', CFGKEY='coinsort.cfg';
-// Tuning (editable in the Tune panel). share/sw are percents; vals = how many neighbouring values a deal draws from;
+// Tuning (editable in the Tune panel). share/sw are percents; vals = the top dealt value at level 1 (the window is win, below);
 // step = levels between each rise of the lowest dealt value; unlock = open one more groove per level.
 // unlock: 0 off, 1 every level, 2 after crunch. crunch = levels after a new value arrives during which the old lowest
 // value is still dealt too (one extra value to juggle); when the crunch ends the lowest drops out and a groove unlocks.
@@ -182,7 +185,13 @@ const KEY='coinsort.v3', CFGKEY='coinsort.cfg';
 // overtime (each deal past par drops 1 more coin per pile, up to 3); unused deals pay $1 each. 0 = off.
 // goals: 0 off, 1 bonus (finishing pays XP and an item), 2 required (the level can't advance until the goal is done).
 const DEF={cols:4,rows:3,cap:10,start:9,share:60,pmin:2,pmax:5,vals:4,sw:45,step:3,unlock:2,crunch:2,bund:15,frz:40,ice:3,ench:1,items:1,goals:1,shop:1,par:5};
-let C={...DEF};try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;Object.assign(C,saved)}catch(e){}
+// Dealer (Dec 18 2026): win = how many values the deal reaches down from the top value; skew = how likely each value is next to the one below it, in % (100 = flat, lower = low values
+// dominate and the top of the window is rare); strand = values below the window keep being dealt while any are on the
+// board, so leftovers can still reach 10 instead of clogging a groove for good; mercy = once the board is over half
+// full, values sitting on top of a groove get up to (1+mercy%)× weight.
+Object.assign(DEF,{win:10,skew:75,strand:1,mercy:100,share:90});
+let C={...DEF};try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;
+  if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved)}catch(e){}
 let CAP,N,COLS,ROWS,START,ORDER,KEYS,COLW,ROWH,WD,HC,T,L,VBH,FS;
 // 20 colours, [fill, number]. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17).
 const PAL=[['#e4472f','#fff'],['#2f55d4','#fff'],['#f2b422','#4a3200'],['#6fa266','#fff'],['#f39ac0','#5a1736'],
@@ -231,7 +240,8 @@ const need=l=>40+30*l;
 // value pacing: tier t rises every C.step levels; position p within the tier
 const tierOf=l=>[Math.floor((l-1)/C.step),(l-1)%C.step];
 const crunchLen=()=>Math.min(C.crunch,C.step-1);
-const range=l=>{const [t,p]=tierOf(l);return [1+t-(t>0&&p<crunchLen()?1:0),t+C.vals]};
+// hi = the top dealt value (starts at vals, +1 per tier); the window reaches win values down from it
+const range=l=>{const [t,p]=tierOf(l), hi=t+C.vals;return [Math.max(1,hi-C.win+1-(t>0&&p<crunchLen()?1:0)),hi]};
 const unlocksAt=l=>{const [t,p]=tierOf(l);return C.unlock===1||C.unlock===2&&t>0&&p===crunchLen()};
 // level at which the k-th still-locked groove (0-based) opens, or 0 if never
 const unlockLevel=k=>{if(!C.unlock)return 0;for(let l=S.level+1,n=0;l<S.level+400;l++)if(unlocksAt(l)&&n++===k)return l;return 0};
@@ -253,19 +263,30 @@ const frozen=i=>S.ice[i]>0;
 const wild=i=>S.rb[i]>0;
 const pick=a=>a[rnd(a.length)];
 
+// the value of one dealt coin (see skew / strand / mercy above)
+function dealValue(st){
+  const [lo,hi]=range(st.level), o=ORDER.slice(0,st.open), on=new Set(), tops=new Set();let used=0;
+  for(const i of o){const s=st.slots[i];used+=s.length;for(const x of s)if(V(x))on.add(V(x));const t=top(s);if(t)tops.add(t)}
+  const ws=[];for(let v=lo;v<=hi;v++)ws.push([v,(C.skew/100)**(v-lo)]);
+  if(C.strand)for(const v of on)if(v<lo)ws.push([v,1]);
+  const k=1+C.mercy/100*Math.max(0,used/(o.length*CAP)-.5)*2;
+  let sum=0;for(const w of ws){if(tops.has(w[0]))w[1]*=k;sum+=w[1]}
+  let r=Math.random()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
+  return hi;
+}
 function addCoins(st){
   const room=ORDER.slice(0,st.open).filter(i=>st.slots[i].length<CAP&&!(st.ice[i]>0));
   for(let i=room.length-1;i>0;i--){const j=rnd(i+1);[room[i],room[j]]=[room[j],room[i]]}
   const k=Math.min(room.length,Math.max(1,Math.ceil(st.open*C.share/100)));
-  const [lo,hi]=range(st.level), add={}, ot=overtime(st);
+  const add={}, ot=overtime(st);
   let sp=st.pile?.length?st.pile.pop():null; // one coin from your deck per deal, on top of a pile
   for(const i of room.slice(0,k)){
     const s=st.slots[i], mag=st.ench[i]==='magnet'&&top(s);
-    let c=Math.min(CAP-s.length,C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag?top(s):lo+rnd(hi-lo+1);
+    let c=Math.min(CAP-s.length,C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag?top(s):dealValue(st);
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
     if(c>=3&&Math.random()<C.bund/100){s.push(-v,-v,-v);c-=3}
-    while(c-->0){if(!mag&&Math.random()<C.sw/100)v=lo+rnd(hi-lo+1);s.push(v)}
+    while(c-->0){if(!mag&&Math.random()<C.sw/100)v=dealValue(st);s.push(v)}
     if(extra){s.push(sp==='wild'?9000:(sp==='lucky'?1000:2000)+v);sp=null}
   }
   if(sp)st.pile.push(sp);
@@ -570,10 +591,11 @@ $('items').onclick=e=>{const b=e.target.closest('[data-it]');if(!b||busy||S.over
 $('menu').onclick=()=>$('ask').classList.add('on');
 const SPEC=[['cols','Columns',3,5],['rows','Rows',2,4],['cap','Coins per groove',6,12],['start','Open at start',1,20],
   ['share','Grooves dealt to',20,100,10,'%'],['pmin','Coins per pile, min',1,8],['pmax','Coins per pile, max',1,10],
-  ['vals','Values per deal',2,7],['sw','Switch value chance',0,90,5,'%'],['step','Values rise every',1,9,1,' lv'],['unlock','Unlock grooves',0,2,1,'',['Off','Each level','After crunch']],['crunch','Crunch levels',0,3,1,' lv']];
+  ['vals','Top value at start',2,7],['sw','Switch value chance',0,90,5,'%'],['step','Values rise every',1,9,1,' lv'],['unlock','Unlock grooves',0,2,1,'',['Off','Each level','After crunch']],['crunch','Crunch levels',0,3,1,' lv']];
 const XSPEC=[['bund','Bundle chance',0,60,5,'%'],['frz','Freeze on level-up',0,100,10,'%'],['ice','Merges to thaw',1,6],
   ['ench','Enchanted grooves',0,1,1,'',['Off','On']],['items','Items',0,1,1,'',['Off','On']],['goals','Level goals',0,2,1,'',['Off','Bonus','Required']],
   ['shop','Cash & shop',0,1,1,'',['Off','On']],['par','Deals per level',0,10]];
+const DSPEC=[['win','Values in the deal',2,14],['skew','Each value up is dealt',30,100,5,'%'],['strand','Keep dealing leftovers',0,1,1,'',['Off','On']],['mercy','Help when board is full',0,300,50,'%']];
 let D;
 const fmt=([k,,,,,u,o])=>o?o[D[k]]:k==='par'&&!D[k]?'No limit':D[k]+(u||'');
 const stepper=(k,label,val)=>`<div class="tr"><span>${label}</span><div class="st"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${val}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div></div>`;
@@ -581,6 +603,7 @@ function drawTune(){
   $('live').innerHTML=stepper('open','Unlocked grooves',`${S.open} / ${N}`);
   $('draft').innerHTML=SPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
   $('xdraft').innerHTML=XSPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
+  $('ddraft').innerHTML=DSPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
 }
 $('tuneb').onclick=()=>{D={...C};drawTune();$('tune').classList.add('on')};
 $('tunex').onclick=()=>$('tune').classList.remove('on');
@@ -600,7 +623,7 @@ $('tune').addEventListener('click',e=>{
     else return;
     undo=null;render();save();if(d<0)checkOver();drawTune();return;
   }
-  const [,,lo,hi,st=1]=SPEC.concat(XSPEC).find(x=>x[0]===k);
+  const [,,lo,hi,st=1]=SPEC.concat(XSPEC,DSPEC).find(x=>x[0]===k);
   D[k]=Math.max(lo,Math.min(hi,D[k]+d*st));
   if(k==='pmin')D.pmax=Math.max(D.pmax,D.pmin);if(k==='pmax')D.pmin=Math.min(D.pmin,D.pmax);
   if(k==='cols'||k==='rows'||k==='start')D.start=Math.min(D.start,D.cols*D.rows);
