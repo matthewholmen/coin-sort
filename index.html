@@ -267,7 +267,7 @@ const par=st=>C.par?C.par+(st.parx||0):0;
 const overtime=st=>par(st)&&st.dealsLv>=par(st)?Math.min(3,st.dealsLv-par(st)+1):0;
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>Math.random()-.5)};
 function norm(st){
-  st.rb||=Array(N).fill(0);st.ench=st.ench.map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
+  st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;
   st.ice||=Array(N).fill(0);st.ench||=Array(N).fill('');st.items||=Object.fromEntries(ITEMKEYS.map(k=>[k,0]));st.streak||=0;
   return st;
