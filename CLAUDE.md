@@ -5,6 +5,7 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 ## Live artifact
 - Private Claude artifact, slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`: https://claude.ai/artifact/9XuqNftnRYasiLTRo6Xmk5
 - To ship a change: edit `index.html` here, then republish it with `publish_files` (slug above, `as: index.html`, base_version from `get_artifact`).
+- GitHub (public, for phone testing): repo `matthewholmen/coin-sort`, GitHub Pages from `main` at https://matthewholmen.github.io/coin-sort/. This folder is its own git repo (the home folder is also a repo; don't commit there). To ship: commit and `git push`; Pages redeploys in a minute or two.
 - Local preview: `.claude/launch.json` → `coinsort` (python http.server on port 8799).
 
 ## Coin colours
