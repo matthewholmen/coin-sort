@@ -15,4 +15,7 @@ module.exports = {
   noitems: { cfg: { items: 0 } },
   // the core puzzle with no extras: no shop, items, goals, bundles, ice or enchantments
   core: { cfg: { shop: 0, items: 0, goals: 0, bund: 0, frz: 0, ench: 0 } },
+  // the modes on the new-game screen (Dec 19 2026); keep in step with MODES in index.html
+  adventure: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 } },
+  classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },
 };

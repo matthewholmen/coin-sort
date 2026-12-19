@@ -7,6 +7,7 @@ Design and reasoning: [notes/sim-plan.md](../../notes/sim-plan.md).
 node tools/sim/run.js                                  # today's defaults, 100 seeds, careful / sloppy / greedy
 node tools/sim/run.js --runs 300 --bots careful,sloppy
 node tools/sim/run.js --compare base,core              # one table per variant, same seeds
+node tools/sim/run.js --compare base,adventure,classic # the new-game modes
 node tools/sim/run.js --variant oldmagnet --bots dealer
 node tools/sim/run.js --set win=8,skew=60              # any Tune setting (keys from DEF in index.html)
 node tools/sim/run.js --cap 400                        # stop a game after this many deals (default 1500)
