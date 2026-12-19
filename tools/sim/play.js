@@ -1,0 +1,78 @@
+// One game, start to finish: a bot picks moves, the real rules (G, from load.js) play them.
+// The loop mirrors the page: merges resolve after every action, the shop opens after a level-up,
+// Deal only works while some open groove has room, and the game ends when isOver() says so.
+
+// a copy of the game state, fast (bots copy it thousands of times a game). Keep in step with the fields of S.
+const clone = S => ({ ...S, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(),
+  items: { ...S.items }, bag: { ...S.bag }, pile: S.pile.slice(), goal: S.goal && { ...S.goal },
+  shop: S.shop && { ...S.shop, offers: S.shop.offers.slice(), sold: S.shop.sold.slice() } });
+
+// every pour the page would allow: [from, to, coins]
+function legalMoves(G) {
+  const o = G.open(), out = [];
+  for (const f of o) {
+    if (!G.S.slots[f].length) continue;
+    for (const t of o) { const n = G.pourCount(f, t); if (n) out.push([f, t, n]); }
+  }
+  return out;
+}
+// drop moves that can't change anything: a whole one-value groove poured into an empty one
+const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length && !G.S.slots[t].length));
+
+function settle(G) { let k = 0; while (G.mergeable().length) { G.doMerge(); k++; } return k; }
+const canDeal = G => G.open().some(i => G.S.slots[i].length < G.CAP && !G.frozen(i));
+
+function apply(G, a) {
+  if (a.type === 'move') G.doMove(...a.m);
+  else if (a.type === 'item') G.doItem(a.k, a.i);
+  else G.doDeal();
+  settle(G);
+}
+
+// Try action a on a copy of the board and return the resulting state (G.S is put back after).
+// The game's RNG is swapped for a fixed dummy meanwhile, so looking ahead never changes the real deal.
+const DUMMY = () => 0.5;
+function peek(G, a, then) {
+  const S0 = G.S, rng0 = G.cur || G.rng; // lookaheads nest, so put back whatever was active, not always the real one
+  G.S = clone(S0); G.setRng(DUMMY); G.cur = DUMMY;
+  try { apply(G, a); return then(G); }
+  finally { G.S = S0; G.setRng(rng0); G.cur = rng0; }
+}
+
+// How the board looks at the end: what's on it relative to the values being dealt.
+function snapshot(G) {
+  const S = G.S, [lo, hi] = G.range(S.level);
+  let coins = 0, stranded = 0; const vals = new Set();
+  for (const i of G.open()) for (const x of S.slots[i]) {
+    const v = G.V(x); if (!v) continue; coins++; vals.add(v); if (v < lo) stranded++;
+  }
+  return { coins, values: vals.size, stranded, lo, hi };
+}
+
+function playGame(G, bot, { maxDeals = 1500, maxMovesPerDeal = 60 } = {}) {
+  G.newState(); settle(G);
+  const r = { level: 1, best: 1, deals: 0, moves: 0, items: 0, bought: [], end: 'over', overtimeDeals: 0, choices: 0, wide: 0 };
+  let sinceDeal = 0;
+  for (;;) {
+    settle(G);
+    if (G.S.shop) { bot.shop(G, r); G.S.shop = null; }
+    if (G.isOver()) break;
+    if (r.deals >= maxDeals) { r.end = 'cap'; break; }
+    let a = sinceDeal < maxMovesPerDeal ? bot.choose(G, r) : { type: 'deal' };
+    if (a.type === 'deal' && !canDeal(G)) {
+      // Deal is greyed out: a move or an item has to make room, or the run is stuck
+      a = bot.stuck(G, r);
+      if (!a) { r.end = 'stuck'; break; }
+    }
+    if (a.type === 'deal') { if (G.overtime(G.S)) r.overtimeDeals++; r.deals++; sinceDeal = 0; }
+    else if (a.type === 'move') { r.moves++; sinceDeal++; }
+    else { r.items++; sinceDeal++; }
+    apply(G, a);
+  }
+  const S = G.S;
+  Object.assign(r, { level: S.level, best: S.best, merges: S.merges, cash: S.cash, open: S.open,
+    inOvertime: !!G.overtime(S), board: snapshot(G) });
+  return r;
+}
+
+module.exports = { playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };

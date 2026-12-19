@@ -19,6 +19,9 @@ Older roguelike notes: [../ROGUELIKE.md](../ROGUELIKE.md).
 - So the fix isn't tighter numbers. It's moments where a choice matters: spikes (bosses), constraints you plan around (hazards, routes), and trade-offs (shop prices, stranger deals).
 - Test for any idea: does it widen the gap between careful and sloppy play? If an idea only makes everyone die sooner, it's just harder, not more interesting.
 
+## Ideas to chase
+- **Pour budget** (Dec 18, from the first sim run; Matt: "interesting"). Each deal gives N pours (6–10?); when they run out you have to deal. The sim showed bad pours cost nothing because pours are free and unlimited, and the only skill is tidying before you deal. A budget makes every pour count and turns "patience" into planning. Open questions: does an unused pour carry over (or pay $)? Do merges refund a pour? Does undo give the pour back? Is the budget shown on the Deal button, like deals-per-level is now? Sim several sizes first; judge by careful ÷ sloppy (today ~1×). See [sim-results.md](sim-results.md).
+
 ## Ranking (my take)
 
 **Strongest, try first**

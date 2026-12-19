@@ -1,0 +1,42 @@
+# Coin sort sim
+
+Bots play the real game rules (cut straight out of `index.html`) for many seeded games, to compare rule ideas.
+Design and reasoning: [notes/sim-plan.md](../../notes/sim-plan.md).
+
+```
+node tools/sim/run.js                                  # today's defaults, 100 seeds, careful / sloppy / greedy
+node tools/sim/run.js --runs 300 --bots careful,sloppy
+node tools/sim/run.js --compare base,core              # one table per variant, same seeds
+node tools/sim/run.js --variant oldmagnet --bots dealer
+node tools/sim/run.js --set win=8,skew=60              # any Tune setting (keys from DEF in index.html)
+node tools/sim/run.js --cap 400                        # stop a game after this many deals (default 1500)
+```
+
+Raw results go to `tools/sim/out/` (not committed).
+
+## Files
+- `load.js`: cuts the `// RULES` block out of `index.html` and runs it, seeded. Variants patch its source.
+- `play.js`: one game loop, mirroring the page (merges after each action, shop after level-up, Deal greyed out when no room).
+- `bots.js`: the board score and the bots.
+- `variants.js`: named rule changes (settings and/or source patches).
+- `run.js`: runs it all and prints the table.
+- `replay.js`: a browser-side before/after check for refactors of `index.html` (see CLAUDE.md).
+
+## Bots
+| Bot | Plays |
+|---|---|
+| careful | Looks 2 moves ahead; deals only when no plan improves the board |
+| sloppy | careful, but 25% of its moves are random. careful ÷ sloppy = the **skill gap** |
+| greedy | Best single move. Stalls on plateaus, so it's weaker than a person; for reference |
+| random | Random sensible moves, deals a third of the time. The floor |
+| dealer | Only deals. Sanity check: should die at once (with the old Magnet it ran to level 93) |
+
+All bots buy from the shop with the same priority list, so shop changes compare fairly.
+
+## Columns
+- **level p10 / median / p90**: level reached in a bad, typical and good game.
+- **best**: average best coin. **deals/lv**: deals per level. **ot-deals**: overtime deals per game.
+- **moves/deal**, **items**: items used per game.
+- **choices-wide**: share of decisions where the best and worst option score far apart (a wrong move was possible).
+- **ends**: `over` (no room), `stuck` (Deal greyed out and nothing helps), `cap` (hit the deal limit).
+- **at death**: values on the board, stranded coins (below the dealt band), share dying in overtime.

@@ -31,15 +31,30 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
   'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver'];
 
-function loadRules({ seed = 1, cfg = {} } = {}) {
-  const body = rulesSource() + `
+// patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
+// Each find must appear exactly once.
+function patched(patches) {
+  let src = rulesSource();
+  for (const [a, b] of patches) {
+    const n = src.split(a).length - 1;
+    if (n !== 1) throw new Error(`Patch target found ${n} times: ${a.slice(0, 60)}`);
+    src = src.replace(a, () => b);
+  }
+  return src;
+}
+
+function loadRules({ seed = 1, cfg = {}, patches = [] } = {}) {
+  const body = patched(patches) + `
 return {${EXPORTS.join(',')},
   get S(){return S}, set S(v){S=v},
   get C(){return C}, set C(v){C=v},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},
   setRng(f){rng=f}};`;
   const G = new Function(body)();
-  G.setRng(seeded(seed));
+  // G.rng is the game's own random stream. Bots that look ahead swap in a dummy (G.setRng) and put this back,
+  // so thinking never changes what gets dealt.
+  G.rng = seeded(seed);
+  G.setRng(G.rng);
   G.C = { ...G.DEF, ...cfg };
   G.shapeCfg();
   return G;

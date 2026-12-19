@@ -1,0 +1,36 @@
+# Sim results
+
+Run with `tools/sim/run.js` (see [tools/sim/README.md](../tools/sim/README.md)). Newest first.
+
+## Dec 18 2026 · Baseline: mistakes don't cost anything, dealing early does
+
+100 seeds per bot (hasty: 40), today's defaults (`base`) and the bare puzzle with no extras (`core`: no shop, items, goals, bundles, ice or enchantments).
+
+| Variant | Bot | Level p10 / median / p90 | Best coin |
+|---|---|---|---|
+| base | careful | 26 / **33** / 53 | 18 |
+| base | sloppy (25% random moves) | 27 / **39** / 60 | 19 |
+| base | hasty (5% chance per move of dealing early) | 3 / **14** / 24 | 8 |
+| base | greedy (best single move) | 4 / 11 / 14 | 7 |
+| base | random | 1 / 1 / 2 | 3 |
+| core | careful | 21 / **25** / 31 | 12 |
+| core | sloppy | 22 / **26** / 33 | 12.5 |
+
+Sanity checks: the Deal-only bot dies at level 1. With the old Magnet patched back in (`--variant oldmagnet`) it reaches a median of level 93, matching the exploit Matt found.
+
+### What it says
+1. **Random moves don't hurt.** The careful bot with 25% random pours does as well as without (a bit better, because it ends up moving more before each deal). Pours are free and unlimited, so any bad pour gets tidied up before the next deal. That's Matt's "you can't really make a lot of wrong moves", measured.
+2. **What hurts is dealing onto an untidy board.** Dealing early just 5% of the time, when a useful move was still there, cuts the median from 33 to 14. So the game's only real skill is patience: tidy everything, then deal. Patience is free, which is why it feels soft.
+3. **The extras are a net rescue.** Shop, items, goals and the rest lift the careful bot from 25 to 33. They add things to do, but they make the game easier, not harder.
+4. **Stranded coins pile up.** The careful bot dies with 12 different values on the board, about 28 coins below the dealt band (12 in `core`), and in overtime 63–74% of the time.
+5. **The 1-move bot is a poor stand-in for a person.** It stalls whenever the right move only pays off a move later. A 2-move planner is the reference player.
+
+### What to try next
+The puzzle needs moves to cost something, so a bad pour can't just be taken back for free. Candidates to sim, roughly cheapest first:
+- **Pour budget**: each deal gives N pours (say 6–10); when they run out you have to deal. Simple, and it makes the keyboard/timing angle matter without real time.
+- **Deal on a clock of moves**: every N pours a deal happens by itself (the classic coin-sort pressure, but turn-based).
+- **Sticky / Magnet-on-use** grooves (see [board-rules.md](board-rules.md), [dealers.md](dealers.md)): moves leave marks that last until the next deal.
+- **Undo costs** something, or is gone (minor: the bots never undo anyway).
+Measure each by careful ÷ sloppy (the skill gap). Today it's ~1×; anything that pushes it toward 1.5–2× means wrong moves matter.
+
+Caveat: Matt hasn't told us where he usually dies, so we don't yet know whether careful (median 33) plays like him. If he usually reaches the low 20s, the score or the bot is stronger than a person.

@@ -77,11 +77,15 @@ Variants live in `tools/sim/variants.js`: each is a small patch to the rules (a 
 
 So: sim for fairness, pacing and "do choices matter"; hand playtests for fun.
 
+Results so far: [sim-results.md](sim-results.md).
+
+**Bots as built** (differs from section 2): `careful` (2-move planner), `sloppy` (careful + 25% random moves), `hasty` (careful + 5% early deals), `greedy` (1-move, stalls on plateaus), `random`, `dealer`. The skill gap is careful ÷ sloppy.
+
 ## 7. Build steps
 
 1. ✓ Gather the rules block in `index.html` and split `move` / `merge` / `deal`. Check the game plays the same (a seeded test game, before and after). *Done Dec 18: 12 replays identical; `tools/sim/load.js` loads the block in Node.*
-2. `load.js` + a seeded RNG + one game loop. Dealer-only bot first.
-3. Sloppy, Casual, Careful bots and the board score.
-4. Baseline + calibration against Matt's real runs.
-5. Item and shop policies.
+2. ✓ `load.js` + a seeded RNG + one game loop. Dealer-only bot first.
+3. ✓ Bots and the board score.
+4. ✓ Baseline. Calibration against Matt's real runs still to do.
+5. ✓ Item and shop policies (simple).
 6. Variants, starting with dealers.
