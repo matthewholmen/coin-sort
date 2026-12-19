@@ -11,6 +11,7 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | [goals.md](goals.md) | More level goals |
 | [deck-and-meta.md](deck-and-meta.md) | Seeing your deck during play, heroes vs dealers, meta progression between runs |
 | [sim-plan.md](sim-plan.md) | A playtest loop: headless sim + bots to compare ideas before building them in the game |
+| [bag-builder.md](bag-builder.md) | Dec 19 sketch: the bag is the dealer; thin, level up and enchant values; tide picks; perks and flaws; hazards break on a merge |
 | [playtest-dec19.md](playtest-dec19.md) | Dec 19 Adventure playtest: bugs (Copper exploit, bouncing panel, Frost never freezes), legibility, boss look, Chip's Challenge / Baba Is You direction |
 
 Older roguelike notes: [../ROGUELIKE.md](../ROGUELIKE.md).

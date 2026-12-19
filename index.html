@@ -336,7 +336,7 @@ const CHARMKEYS=Object.keys(CHARMS);
 const hasC=(c,st=S)=>!!st.charms?.includes(c);
 // Groove hazards (notes/board-rules.md): one may land on a groove at a level-up and lasts 2 levels. [label, rule]
 const HAZ={gate:['GATE','Your first pour after each deal must go into or out of the Gate.'],
-  oneway:['ONE-WAY','You can pour into it, never out of it.'],
+  oneway:['ONE-WAY','Pour in, never out. A merge in it breaks the One-way.'],
   wall:['WALL','Pours only to and from grooves in its own row.'],
   sticky:['STICKY','Coins poured in stay put until the next deal.'],
   shrink:['SHRINK','Holds 2 fewer coins each level.'],
@@ -742,6 +742,7 @@ function doMerge(r=mergeable(),keep={}){
     S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
     if(has(3)){if(S.open<N){S.open++;msg.push('Key: new groove');const n=ORDER[S.open-1];if(C.ench&&!S.ench[n])S.ench[n]=pick(Object.keys(ENCH))}else if(C.shop){cash+=5;msg.push('Key +$5')}}
     if(has(4))bombs.push(i);
+    if(S.hz[i]?.t==='oneway'){S.hz[i]=null;msg.push('One-way broken')} // a merge in a One-way groove breaks it
     if(hasC('echo')&&S.ench[i]==='gold'){
       const nb=nbrs(i).filter(j=>!frozen(j)&&!r.includes(j)&&roomOf(j)>0&&fits(top(S.slots[j]),v));
       if(nb.length){const j=nb.find(j=>top(S.slots[j])===v)??nb[0];S.slots[j].push(v);add[j]=1;msg.push('Echo')}}
@@ -1008,7 +1009,7 @@ function laneSVG(i,add,kind){
   // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
   // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
   const ics=[rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
-  if(ics.length){const lab=h?(stuck?'STUCK TILL DEAL':gs.includes(i)?'GATE · USE IT FIRST':HAZ[h.t][0]+(h.t==='shrink'?` −${h.n}`:''))+` · ${h.lv} LV`
+  if(ics.length){const lab=h?(stuck?'STUCK TILL DEAL':gs.includes(i)?'GATE · USE IT FIRST':h.t==='oneway'?'ONE-WAY TILL MERGE':HAZ[h.t][0]+(h.t==='shrink'?` −${h.n}`:''))+(h.t==='oneway'?'':` · ${h.lv} LV`)
       :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ONLY ${top(s)}s`:en[0];
     g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
     +`<text x="${ics.length*12}" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="1" fill="${h?'#8f2b35':INK}" opacity="${h?1:.75}">${lab}</text></g>`}
