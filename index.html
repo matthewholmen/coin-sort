@@ -143,6 +143,11 @@ footer .deal{flex:1}
 .dk div{flex:1}
 .dk strong{display:block;font-size:16px}
 .dk span{font-size:12px;color:var(--mute);line-height:1.3}
+.dk .ico{width:34px;height:34px;flex:none;margin:0 6px}
+.dk.gone{opacity:.45}
+.bagbar{display:flex;gap:2px;height:14px;margin:4px 0 10px;border:1.5px solid var(--ink,#1d1b26);border-radius:7px;overflow:hidden}
+.bagbar i{display:block;min-width:2px}
+.dkh{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:16px 0 2px;color:var(--mute)}
 .dk em{font-style:normal;font-weight:700;font-size:12px;text-align:right;flex:none}
 .dk em.out{color:var(--mute)}
 .big,.undo{height:58px;border:1.5px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
@@ -260,7 +265,7 @@ footer .deal{flex:1}
   <div class="row"><button class="big ghost" id="reroll">Reroll</button><button class="big deal" id="shopgo">Play on</button></div>
 </div></div>
 <div class="modal" id="deck"><div class="card">
-  <div class="th"><h2>Your deck</h2><button id="deckx" aria-label="Close">×</button></div>
+  <div class="th"><h2 id="deckh">Your deck</h2><button id="deckx" aria-label="Close">×</button></div>
   <p class="note" id="decknote"></p>
   <div id="decklist"></div>
 </div></div>
@@ -292,12 +297,16 @@ Object.assign(DEF,{win:10,skew:75,strand:1,mercy:100,share:90});
 // haz = % chance per level-up that a groove gets a hazard for 2 levels; shopall = test shop that offers everything;
 // cash0 = cash at the start.
 Object.assign(DEF,{charms:1,haz:30,shopall:0,cash0:4});
+// bag (Dec 19 2026, notes/bag-builder.md): the deal is a ratio over every value from 1 to the top dealt value (no
+// window), and the shop sells changes to values: fewer / more of a value, retire it, short merges, gold values.
+Object.assign(DEF,{bag:0});
 // Modes (Dec 19 2026): named presets laid over DEF; Tune tweaks within a mode. Classic = the core loop only.
 // Adventure = a run map of 6-level acts (calm, calm, shop, hazard, hazard, boss); grooves open only from bosses and
 // the shop, and hazards come from the map, not from level-up rolls. Sandbox = everything on (the old default).
 const MODES={
   adventure:['Adventure','Acts of 6 levels: calm, calm, shop, hazards, then a boss.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0}],
   classic:['Classic','Just sort and merge. No shop, items or hazards.',{bund:0,frz:0,ench:0,items:0,goals:0,shop:0,par:0,charms:0,haz:0}],
+  bag:['Bag','Adventure where your bag of coin values is the build: bend it in the shop.',{bund:0,frz:0,ench:0,items:0,goals:0,shop:1,par:5,charms:0,haz:0,unlock:0,bag:1,vals:3}],
   sandbox:['Sandbox','Everything on at once. Tune it however you like.',{}]};
 DEF.mode='sandbox';
 const modeCfg=m=>({...DEF,...MODES[m][2],mode:m});
@@ -354,7 +363,7 @@ const ADVHAZ=['gate','oneway','wall','sticky'];
 const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value is dealt.',9],
   frost:['The Frost','Each deal freezes a groove. Every merge cracks the ice.',7],
   trick:['The Trickster','Coins are dealt face-down until they reach the top. Tap one to peek.',7]};
-const adv=()=>C.mode==='adventure';
+const adv=()=>C.mode==='adventure'||C.mode==='bag'; // Bag mode plays on the Adventure map
 const stopOf=l=>STOPS[(l-1)%ACTLEN];
 const actOf=l=>Math.floor((l-1)/ACTLEN);
 const bossOf=(l,st=S)=>adv()&&stopOf(l)==='boss'&&st?.run?st.run.b[actOf(l)%st.run.b.length]:'';
@@ -404,7 +413,10 @@ const roomOf=(i,st=S)=>Math.max(0,capOf(i,st)-sz(i===TR?st.tray:st.slots[i]));
 // how many coins of the top run can move into `room` spaces without splitting a bundle; lead coins never move,
 // so nothing under one can either
 const lift=(s,room=CAP)=>{if(!s.length)return 0;const t=top(s);let n=0,p=s.length-1;while(p>=0&&fits(V(s[p]),t)&&K(s[p])!==6){const k=s[p]<0?3:1;if(n+k>room)break;n+=k;p-=k}return n};
-const ready=s=>sz(s)>=CAP&&top(s)>0&&s.every(v=>fits(V(v),top(s)));
+// Bag mode: S.vb[v] = {w: weight steps (each ×2 or ×½), r: retired, m: coins to merge (short merge), g: gold value}
+const vb=(v,st=S)=>st?.vb?.[v]||{};
+const mz=(v,st=S)=>C.bag&&vb(v,st).m||CAP; // coins of value v that make a merge
+const ready=s=>{const t=top(s);return t>0&&sz(s)>=mz(t)&&s.every(v=>fits(V(v),t))};
 const open=()=>ORDER.slice(0,S.open);
 const isOpen=i=>i===TR?hasC('tray'):ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<S.open;
 const frozen=i=>S.ice[i]>0;
@@ -421,6 +433,7 @@ const shift=(x,d)=>isW(x)?x:x<0?x-d:x+d;
 // the value of one dealt coin (see skew / strand / mercy above)
 function dealValue(st){
   let [lo,hi]=range(st.level);if(bossOf(st.level,st)==='miser')lo=Math.max(1,lo-1);
+  if(C.bag)return bagValue(st,hi+(bossOf(st.level,st)==='miser'?1:0));
   const o=ORDER.slice(0,st.open), on=new Set(), tops=new Set();let used=0;
   for(const i of o){const s=st.slots[i];used+=s.length;for(const x of s)if(V(x))on.add(V(x));const t=top(s);if(t)tops.add(t)}
   const ws=[];for(let v=lo;v<=hi;v++)ws.push([v,(C.skew/100)**(v-lo)]);
@@ -429,6 +442,22 @@ function dealValue(st){
   let sum=0;for(const w of ws){if(tops.has(w[0]))w[1]*=k;sum+=w[1]}
   let r=rng()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
   return hi;
+}
+// Bag mode: every value 1..hi, each step up skew% as likely, ×2 per "more" and ×½ per "fewer". A retired value
+// keeps coming at its plain weight only while some of it is on the board, so leftovers can still reach a merge.
+function bagShares(st,hi=range(st.level)[1]){
+  const on=new Set();for(const i of ORDER.slice(0,st.open))for(const x of st.slots[i])if(V(x))on.add(V(x));
+  const ws=[];for(let v=1;v<=hi;v++){const b=vb(v,st), w=(C.skew/100)**(v-1);
+    if(b.r){if(on.has(v))ws.push([v,w])}else ws.push([v,w*2**(b.w||0)])}
+  return ws;
+}
+function bagValue(st,hi){
+  const ws=bagShares(st,hi), o=ORDER.slice(0,st.open), tops=new Set();let used=0;
+  for(const i of o){const s=st.slots[i];used+=s.length;const t=top(s);if(t)tops.add(t)}
+  const k=1+C.mercy/100*Math.max(0,used/(o.length*CAP)-.5)*2;
+  let sum=0;for(const w of ws){if(tops.has(w[0]))w[1]*=k;sum+=w[1]}
+  let r=rng()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
+  return ws.length?ws[ws.length-1][0]:1;
 }
 // how many grooves a deal drops piles on
 const pilesOf=st=>Math.max(1,Math.ceil(st.open*C.share/100));
@@ -466,7 +495,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz||=Array(N).fill(null);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;
+  st.charms||=[];st.hz||=Array(N).fill(null);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};
   return st;
 }
 function newGoal(){
@@ -532,7 +561,7 @@ function levelUps(r=[]){
     if(C.shop&&p0){const b=Math.max(0,p0-S.dealsLv);if(b){S.cash+=b;msg.push(`$${b} for unused deals`)}}
     if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push(`$${b} interest`)}}
     S.dealsLv=0;
-    const [t,p]=tierOf(S.level);if(t>0&&p===0)msg.push(`${t+C.vals}s arrive`);
+    const [t,p]=tierOf(S.level);if(t>0&&p===0)msg.push(C.bag?`${t+C.vals}s join the bag`:`${t+C.vals}s arrive`);
     if(unlocksAt(S.level)&&S.open<N){S.open++;msg.push('new groove');
       const g=ORDER[S.open-1];if(C.ench&&!S.ench[g]){S.ench[g]=pick(Object.keys(ENCH));msg[msg.length-1]=`new ${ENCH[S.ench[g]][0].split(' ')[0].toLowerCase()} groove`}}
     if(C.items&&!C.shop){const k=pick(STARTITEMS);S.items[k]++;msg.push(`${ITEMS[k][0]} item`)}
@@ -580,8 +609,27 @@ const SHOP={
   echo:['Charm',...CHARMS.echo,6],insure:['Charm',...CHARMS.insure,5],heavy:['Charm',...CHARMS.heavy,5],
   frost:['Charm',...CHARMS.frost,4],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
 };
+// Bag mode offers act on one value and are keyed "kind:value" (e.g. "short:4"). offerOf(k) = [kind, name, desc, price]
+// for any offer key. Retiring costs $2 more for each value already retired; each short merge step costs $3 more.
+const BAGK=['less','more','retire','short','gval'];
+const bagKey=k=>{const [t,v]=k.split(':');return [t,+v]};
+const retired=()=>Object.values(S.vb).filter(b=>b.r).length;
+function offerOf(k){
+  if(!k.includes(':'))return SHOP[k];
+  const [t,x]=k.split(':'), v=+x, m=mz(v);
+  return t==='less'?['Bag',`Fewer ${v}s`,`${v}s come out half as often.`,3]
+    :t==='more'?['Bag',`More ${v}s`,`${v}s come out twice as often.`,2]
+    :t==='retire'?['Bag',`Retire ${v}s`,`${v}s stop coming once none are left on the board.`,5+2*retired()]
+    :t==='short'?['Bag',`Short ${v}s`,`${v}s merge at ${m-1} coins instead of ${m}.`,8+3*(CAP-m)]
+    :['Bag',`Gold ${v}s`,`Every merge of ${v}s pays double XP and $2.`,7];
+}
+// can this bag offer be bought now? (keeps at least 3 values in the deal; short merges stop at 6)
+function bagOk(t,v){
+  const b=vb(v), hi=range(S.level)[1], live=[...Array(hi)].filter((_,n)=>!vb(n+1).r).length;
+  return !b.r&&v<=hi&&(t==='less'?(b.w||0)>-3:t==='more'?(b.w||0)<3:t==='retire'?live>3:t==='short'?mz(v)>6:!b.g);
+}
 // New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…; Gambler adds $1 to everything
-const cost=k=>SHOP[k][3]+(k==='groove'?8*(S.gbuy||0):0)+(hasC('gambler')?1:0);
+const cost=k=>offerOf(k)[3]+(k==='groove'?8*(S.gbuy||0):0)+(hasC('gambler')?1:0);
 const shopOk=k=>{const t=SHOP[k][0];
   return k==='parx'?C.par>0:k==='ench'?C.ench&&open().some(i=>!S.ench[i]):k==='groove'?S.open<N:
     t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
@@ -589,6 +637,16 @@ const SHOPN=6;
 // a fresh shop: 6 random offers, at least one of them a charm (the test shop offers everything)
 function newShop(){
   const ks=Object.keys(SHOP).filter(shopOk);
+  if(C.bag){
+    // Bag mode: 4 offers on values (different kinds where possible), 2 from the usual pool
+    const hi=range(S.level)[1], bs=[];
+    for(const t of BAGK)for(let v=1;v<=hi;v++)if(bagOk(t,v))bs.push(t+':'+v);
+    if(C.shopall)return {offers:bs.concat(ks),sold:[],rr:1};
+    bs.sort(()=>rng()-.5);ks.sort(()=>rng()-.5);
+    const o=[];for(const k of bs){if(o.length>=4)break;if(!o.some(x=>x.split(':')[0]===k.split(':')[0]))o.push(k)}
+    for(const k of bs){if(o.length>=4)break;if(!o.includes(k))o.push(k)}
+    return {offers:o.concat(ks.slice(0,SHOPN-o.length)),sold:[],rr:1};
+  }
   if(C.shopall)return {offers:ks,sold:[],rr:1};
   ks.sort(()=>rng()-.5);
   const o=ks.slice(0,SHOPN), ch=ks.find(k=>SHOP[k][0]==='Charm');
@@ -597,10 +655,15 @@ function newShop(){
 }
 // buy shop offer n; false if it's sold, too dear, or (a charm) every slot is full
 function doBuy(n){
-  const sh=S.shop,k=sh.offers[n],kind=SHOP[k][0],price=cost(k);
+  const sh=S.shop,k=sh.offers[n],kind=offerOf(k)[0],price=cost(k);
   if(sh.sold.includes(n)||S.cash<price||kind==='Charm'&&S.charms.length>=3)return false;
+  if(kind==='Bag'&&!bagOk(...bagKey(k)))return false;
   S.cash-=price;sh.sold.push(n);
-  if(kind==='Item')S.items[k]++;
+  if(kind==='Bag'){(sh.txt||={})[n]=offerOf(k); // keep the card's words as they were when bought
+const [t,x]=k.split(':'), b=S.vb[x]=S.vb[x]||{};
+    if(t==='less')b.w=(b.w||0)-1;else if(t==='more')b.w=(b.w||0)+1;else if(t==='retire')b.r=1;
+    else if(t==='short')b.m=mz(+x)-1;else b.g=1}
+  else if(kind==='Item')S.items[k]++;
   else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
   else if(kind==='Charm')S.charms.push(k);
   else if(k==='parx')S.parx++;
@@ -736,7 +799,8 @@ function doMerge(r=mergeable(),keep={}){
   r.forEach(i=>{
     const s=S.slots[i], b=keep[i]||0, run=s.slice(b), v=top(run)+1, has=kd=>run.filter(x=>K(x)===kd).length;
     let g=10*(v-1)*(S.ench[i]==='gold'?2:1);if(hasC('collector')&&v-1>=hiB)g*=2;
-    const cs=C.shop?1+3*has(1)+(hasC('chain')?S.streak:0):0;cash+=cs;
+    const gv=C.bag&&vb(v-1).g;if(gv)g*=2; // Bag mode gold value: double XP and $2
+    const cs=C.shop?1+3*has(1)+(hasC('chain')?S.streak:0)+(gv?2:0):0;cash+=cs;
     const made=has(2)?(hasC('heavy')?4:3):2;
     S.slots[i]=s.slice(0,b).concat(Array(made).fill(v));add[i]=made;gain+=g;
     S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
@@ -825,8 +889,8 @@ function drawShop(){
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
   const nb=adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
   $('shopnote').textContent=(nb?`Next boss: ${BOSS[nb][0]}. ${BOSS[nb][1]} `:'')+'Tap a card to see it, then Buy. The shop stays open until your next deal.';
-  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=SHOP[k], price=cost(k), sold=sh.sold.includes(n), full=kind==='Charm'&&S.charms.length>=3;
-    const tag=sold?'Sold':full?'Slots full':n===offer?(S.cash<price?`Need $${price}`:`Buy $${price}`):'$'+price;
+  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=sh.txt?.[n]||offerOf(k), price=cost(k), sold=sh.sold.includes(n), full=kind==='Charm'&&S.charms.length>=3||kind==='Bag'&&!bagOk(...bagKey(k));
+    const tag=sold?'Sold':full?(kind==='Bag'?'Not now':'Slots full'):n===offer?(S.cash<price?`Need $${price}`:`Buy $${price}`):'$'+price;
     return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${full&&!sold?' full':''}" data-o="${n}"${sold?' disabled':''}><div class="oh">${ico(k)}<small>${kind}</small></div><strong>${name}</strong><span>${desc}</span><i>${tag}</i></button>`}).join('');
   $('mych').innerHTML=C.charms?[0,1,2].map(n=>{const k=S.charms[n];
     return k?`<div class="mc">${ico(k)}<div><b>${CHARMS[k][0]}</b><br><span>${CHARMS[k][1]}</span></div><button data-sell="${k}">Sell $${sellPrice(k)}</button></div>`:'<div class="mc empty">Empty charm slot</div>'}).join(''):'';
@@ -842,9 +906,10 @@ function buy(n){
   if(Date.now()-shopT<350)return;
   if(offer!==n){offer=n;return render()}
   const k=S.shop.offers[n];
-  if(SHOP[k][0]==='Charm'&&S.charms.length>=3)return toast('Sell a charm first');
+  if(offerOf(k)[0]==='Charm'&&S.charms.length>=3)return toast('Sell a charm first');
+  if(offerOf(k)[0]==='Bag'&&!bagOk(...bagKey(k)))return toast(bagKey(k)[0]==='retire'?'Not now: keep at least 3 values in the deal':'That value can’t go any further');
   if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
-  if(doBuy(n)){undo=null;offer=-1;render();save();toast(`Bought ${SHOP[k][1]}`)}
+  if(doBuy(n)){undo=null;offer=-1;render();save();toast(`Bought ${offerOf(k)[1]}`)}
 }
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
 $('mych').onclick=e=>{const b=e.target.closest('[data-sell]');if(!b)return;const k=b.dataset.sell;
@@ -884,6 +949,11 @@ function coinSVG(o,raw,j,cls,d,num,tie){
   const bd=hd?'':gh?String(gh):BADGE[kd];
   if(bd){const [bx,by]=P(o,x1,WD*.84,HC*.86);
     g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5*FS/20).toFixed(1)}" fill="${gh?'#fffaf2':COINTOP[kd]}" stroke="${INK}" stroke-width="1"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(8*FS/20).toFixed(1)}" font-weight="700" fill="${kd===4?'#fff':INK}">${bd}</text>`}
+  const bm=C.bag&&!hd&&v&&vb(v).m;
+  if(bm&&num){const [bx,by]=P(o,x1,WD*.17,HC*.17), q=5.2*FS/20;
+    g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) matrix(1,-.577,0,1,0,0)"><rect x="${(-q).toFixed(1)}" y="${(-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" rx="1.5" fill="#fffaf2" stroke="${INK}" stroke-width="1"/><text text-anchor="middle" dominant-baseline="central" font-size="${(7.5*FS/20).toFixed(1)}" font-weight="700" fill="${INK}">${bm}</text></g>`}
+  if(C.bag&&!hd&&v&&num&&vb(v).g){const [bx,by]=P(o,x1,WD*.17,HC*.83);
+    g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(FS/20*.55).toFixed(2)})"><circle r="10" fill="#f2cf6b" stroke="${INK}" stroke-width="1.8"/><path d="M0-6.5l1.9 4.1 4.4.4-3.4 3 1 4.4L0 3.1l-3.9 2.3 1-4.4-3.4-3 4.4-.4z" fill="#fffaf2" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g>`}
   if(v>PAL.length)g+=poly(o,[[x1,5,5],[x1,WD-5,5],[x1,WD-5,HC-5],[x1,5,HC-5]],'none',' stroke="#f6d36b" stroke-width="2"');
   if(num){const [cx,cy]=P(o,x1,WD/2,HC/2);
     g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${hd?'?':w?(kd===7?'?':'★'):v}</text>`}
@@ -939,6 +1009,7 @@ const ICO={
   trick:'<rect x="5" y="3" width="14" height="18" rx="2.5" fill="#c9b0ec"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 16.5v.3"/>',
   adventure:'<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z" fill="#f6e38c"/><path d="M9 4v13.5M15 6.5V20"/>',
   classic:'<circle cx="12" cy="12" r="8.5" fill="#e4472f"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fffaf2"/>',
+  bag:'<path d="M9 3.5h6l-1.8 3.3c3.6 1.4 6.3 4.6 6.3 8.2 0 3.3-2.6 5.5-7.5 5.5S4.5 18.3 4.5 15c0-3.6 2.7-6.8 6.3-8.2z" fill="#d9cbb6"/><path d="M10 7h4"/><circle cx="12" cy="14.5" r="2.6" fill="#e4472f"/>',
   sandbox:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="#a3c6f0"/><circle cx="10" cy="17" r="2" fill="#a3c6f0"/>',
   oneway:'<path d="M12 3v12M7 10l5 5 5-5M4 20.5h16"/>',
   wall:'<rect x="3" y="5" width="18" height="14" rx="1" fill="#f4a3a0"/><path d="M3 12h18M9 5v7M15 12v7"/>',
@@ -950,11 +1021,36 @@ const ICO={
   gold:'<circle cx="12" cy="12" r="9" fill="#f2cf6b"/><path d="M12 7l1.5 3.4 3.6.3-2.8 2.4.9 3.6L12 14.8l-3.2 1.9.9-3.6-2.8-2.4 3.6-.3z" fill="#fffaf2"/>',
   magnet:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#e46b5c"/><path d="M4.5 7.5h5M14.5 7.5h5"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#fffaf2" stroke="none"/>',
 };
-const ico=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+// a flat coin chip with its number, for offers and the bag sheet (Gold values get a star, short merges a corner tag; same marks as on the coins)
+function vchip(v){const [c,t]=pal(v), b=C.bag?vb(v):{};
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${c}" stroke="${INK}" stroke-width="1.4"/>`
+    +`<text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="${v>9?9.5:11}" font-weight="700" fill="${t}">${v}</text>`
+    +(b.g?`<circle cx="5" cy="5" r="4.6" fill="#f2cf6b" stroke="${INK}"/><path d="M5 2.2l.8 1.8 1.9.2-1.4 1.3.4 1.9L5 6.4 3.3 7.4l.4-1.9-1.4-1.3 1.9-.2z" fill="#fffaf2"/>`:'')
+    +(b.m?`<rect x="14.5" y="14.5" width="9" height="9" rx="2" fill="#fffaf2" stroke="${INK}"/><text x="19" y="19.3" text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" fill="${INK}">${b.m}</text>`:'')+'</svg>'}
+const ico=k=>k.includes(":")?vchip(+k.split(':')[1]):`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 
+// Bag mode: a bar of each value's share of the deal, then one row per value with what's been done to it
+function bagHTML(){
+  const ws=bagShares(S), sum=ws.reduce((a,[,w])=>a+w,0)||1, hi=range(S.level)[1];
+  const bar=`<div class="bagbar">${ws.map(([v,w])=>`<i style="flex:${w};background:${pal(v)[0]}" title="${v}s"></i>`).join('')}</div>`;
+  const vs=[];for(let v=1;v<=hi;v++)vs.push(v);
+  return bar+vs.map(v=>{const b=vb(v), e=ws.find(x=>x[0]===v), pc=e?Math.max(1,Math.round(100*e[1]/sum)):0, w=b.w||0, tags=[];
+    if(b.r)tags.push(e?'Retiring: still dealt until none are left on the board':'Retired: never dealt');
+    else if(w)tags.push(w>0?`${2**w}× as often`:`1/${2**-w} as often`);
+    if(b.m)tags.push(`Merges at ${b.m} coins`);
+    if(b.g)tags.push('Gold: merges pay double XP and $2');
+    return `<div class="dk${b.r&&!e?' gone':''}">${vchip(v)}<div><strong>${v}s</strong><span>${tags.join(' · ')||'Plain'}</span></div><em>${pc?pc+'%':'—'}</em></div>`}).join('');
+}
 function drawDeck(){
   if(!$('deck').classList.contains('on'))return;
+  $('deckh').textContent=C.bag?'Your bag':'Your deck';
   const ks=Object.keys(S.bag).filter(k=>S.bag[k]);
+  if(C.bag){
+    $('decknote').textContent='Each coin dealt is drawn from this mix. Lower values come out most; a new value joins every few levels. Change the mix in the shop.';
+    $('decklist').innerHTML=bagHTML()+(ks.length?'<h3 class="dkh">Special coins</h3>'+ks.map(k=>{const left=S.pile.filter(x=>x===k).length;
+      return `<div class="dk">${coinIcon(DECK[k])}<div><strong>${SHOP[k][1]} ×${S.bag[k]}</strong><span>${SHOP[k][2].replace(/ Dealt once a level\.$/,'')}</span></div><em${left?'':' class="out"'}>${left?left+' to deal':'All dealt'}</em></div>`}).join(''):'');
+    return;
+  }
   $('decknote').textContent=ks.length?`${S.pile.length} left to deal this level. One goes on top of a pile with each deal; the deck refills every level.`:'';
   $('decklist').innerHTML=ks.length?ks.map(k=>{const left=S.pile.filter(x=>x===k).length;
     return `<div class="dk">${coinIcon(DECK[k])}<div><strong>${SHOP[k][1]} ×${S.bag[k]}</strong><span>${SHOP[k][2].replace(/ Dealt once a level\.$/,'')}</span></div><em${left?'':' class="out"'}>${left?left+' to deal':'All dealt'}</em></div>`}).join('')
@@ -1042,7 +1138,7 @@ function render(add={},kind='in'){
   $('deckb').style.display=C.shop?'':'none';
   $('shopic').innerHTML=ico('shop');
   if(C.shop){$('deckic').innerHTML=coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
-    $('deckb').setAttribute('aria-label',`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
+    $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
   $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?HAZ[sh.t][1]:sel===TR?'Tap a groove to pour the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: pour these into the Gate'

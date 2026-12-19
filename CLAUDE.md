@@ -78,6 +78,15 @@ Matt: the "game fights back" hazards (Gate, Wall, One-way, Sticky) and Gold ×2 
 - Playtest fixes (Dec 19, notes/playtest-dec19.md): Copper pays once per coin per deal (`S.cu`, reset in `dealTick`), was an infinite-money loop between two empty grooves. The Frost's new ice (`S.fz`) ignores merges until your next move, since the deal's own auto-merge melted it unseen. `#hint` is a fixed 2-line box (line-clamped) so the board stops jumping when the text changes; keep hint texts to 2 lines at 320px.
 - Also fixed: the idle Shop button with its red "!" showed all the time (`.undo` display overrode `.shopb`).
 
+## Bag mode (Dec 19 2026, first prototype; notes/bag-builder.md)
+- Fourth mode in the picker (`MODES.bag`): the Adventure map (`adv()` is true for both) with `bag:1`, `vals:3`, and no items, charms, enchanted grooves or goals. Deck coins stay as the one-off special chips.
+- Dealer: `bagValue()` / `bagShares()`: every value 1..hi (hi from `range()`, a new value every `step` levels, toast "Ns join the bag"), each step up `skew`% as likely, ×2 per More / ×½ per Fewer. A retired value is still dealt while any is on the board (like `strand`), then never. Miser deals one value above hi.
+- Per-value state `S.vb[v] = {w, r, m, g}` (weight steps, retired, merge size, gold). `mz(v)` = coins to merge (`ready()` uses it). Gold value = merge pays double XP and +$2.
+- Shop: 4 of the 6 offers act on a value, keyed `"kind:value"` (`less`, `more`, `retire`, `short`, `gval`; `offerOf(k)` gives [kind, name, desc, price] for any key, `bagOk()` says if it can be bought: at least 3 live values, short merges stop at 6). Refused offers show "Not now". Bought cards keep their words (`S.shop.txt`).
+- Marks, same on the coin face and the flat chip (`vchip()`): short merge = a small square tag with the merge size, bottom corner; gold value = a gold star badge, top corner. (A gold coin side was tried and dropped: 3s are already yellow.)
+- The deck button opens "Your bag" in this mode (`bagHTML()`): a bar of each value's share and a row per value, then special coins.
+- Sim variant `bag`: bots don't buy, median level 17 (Adventure 16), skill gap 1.0×.
+
 ## Ideas not built yet
 **Bag builder** (Dec 19 2026 sketch, Matt's most compelling direction): the dealer draws from a visible bag of chips; thin it, level up / enchant values, short merges, tide picks as pressure, perks and flaws at run start, and "a hazard breaks when you merge in its groove". Upgrades must be readable on the coin face (maybe thicker coins for room on the side). Matt's follow-up: the bag is a *ratio* (every value from 1 up, lower values more often, new values join as you reach them), close to today's `dealValue()` without the window; gold/twin-style chips are the finite one-offs; unsure about chosen flaws, maybe the board deals them. See `notes/bag-builder.md`.
 Sound and haptics, combo bonuses for chain merges, hint button, daily challenge, per-level goal coin.

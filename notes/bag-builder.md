@@ -97,7 +97,9 @@ What this changes in the sketch above:
 - Tide picks fade out: a new value joins by reaching it on the board, which is how the window already moves. Pressure has to come from somewhere else (bosses, board hazards, overtime).
 - Value upgrades (short merge, gold value, evens/odds) still fit, as properties of a value in the ratio.
 
-## Open questions
+## Built (Dec 19 2026): first prototype
+Bag mode in the New game picker. Ratio dealer over 1..top value, starting at 1–3; shop offers on values (Fewer, More, Retire, Short merge, Gold value); "Your bag" sheet; short-merge tag and gold star on the coins. Left out for now: flaws, items, charms, thicker coins. Details in CLAUDE.md under "Bag mode".
+
 - Draw size: fixed (12) or the old "90% of grooves get a pile"? Fixed is easier to count.
 - Does the round refill happen at a level-up instead of when empty? Level-up refill is simpler; empty-refill makes counting matter more.
 - Does XP stay, or is a level "empty the bag N times"? A level = one bag round is very readable ("finish the bag").

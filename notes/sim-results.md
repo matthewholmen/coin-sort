@@ -46,3 +46,10 @@ The puzzle needs moves to cost something, so a bad pour can't just be taken back
 Measure each by careful ÷ sloppy (the skill gap). Today it's ~1×; anything that pushes it toward 1.5–2× means wrong moves matter.
 
 Caveat: Matt hasn't told us where he usually dies, so we don't yet know whether careful (median 33) plays like him. If he usually reaches the low 20s, the score or the bot is stronger than a person.
+
+## Dec 19 2026: Bag mode, first prototype (40 seeds, bots don't buy)
+| variant | careful median | sloppy median | gap |
+|---|---|---|---|
+| adventure | 16 | 16 | 1.0× |
+| bag | 17 | 17 | 1.0× |
+With no shop buys, the ratio dealer (all values 1..top, no window, no items) lasts as long as Adventure. Next: a bot that buys Fewer/Retire on low values, to price them.
