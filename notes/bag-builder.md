@@ -131,6 +131,16 @@ Mark: a small icon on the coin face, the same icon as the hazard it beats, cross
 - Distance could be grid steps (up/down/left/right like `nbrs()`) or just "same row/column".
 - Readability risk: the player needs to see the reach before tapping, e.g. grooves out of reach dim when you lift coins (the way hazards dim forbidden grooves today).
 
+## Keepers: what Matt likes so far (Dec 19 2026)
+- **Echo** feels cool: a merge on a Gold groove drops a free coin of the new value on a neighbour (today a charm, `echo`). Worth keeping and maybe promoting from charm to something you see more often: an Echo groove, or an Echo value in the bag.
+- **Gold groove** is a good default: always on the board, not something you have to buy. Simple, visible, one rule (merges here pay ×2).
+- **Wall** is a great default too: a plain "no" you plan around, readable at a glance.
+
+What these have in common, as a test for new ones: one rule, drawn on the board, no number to remember, and they make you plan a move or two ahead. More in the same spirit:
+- **Positive grooves (like Gold):** Bank (each merge here pays $1 more than the last one here), Spring (a merge here pushes the 2 new coins onto a neighbour with room, an Echo you can aim), Forge (a merge here makes 3 coins, not 2), Safe (never dealt to; a parking spot that costs you a groove).
+- **Constraints (like Wall):** Gate, One-way and Sticky already fit. New ones: Narrow (holds 6, not 10, so it can't merge until a short-merge value lives there), Lane (only takes coins from its own column), Mirror (every pour into it also pours one coin into the groove opposite).
+- **Echo family (chain reactions):** Echo is the cleanest scaling effect so far because you see it happen. Variants: Echo on a value instead of a groove ("7s echo"), Echo that chains (the echoed coin can complete a merge, which echoes again), Echo that goes in a direction (an arrow on the groove floor, ties into Matt's "motion in a certain direction" idea in board-rules.md).
+
 ## Open questions
 - Draw size: fixed (12) or the old "90% of grooves get a pile"? Fixed is easier to count.
 - Does the round refill happen at a level-up instead of when empty? Level-up refill is simpler; empty-refill makes counting matter more.
