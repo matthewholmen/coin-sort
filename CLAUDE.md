@@ -45,9 +45,12 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
   - `par` (default 5) deals per level. Past it is overtime: each deal drops +1 coin per pile (up to +3). Unused deals pay $1 at level-up. Deal button shows "N of 5 left" / "Overtime".
   - Cash `S.cash`: $1 per merge, lucky coins +$3, goal done +$3, $4 at start.
   - Shop (`shop` toggle) opens after every level-up: 4 offers from `SHOP` (items, deck coins, upgrades: extra deal, enchant a groove, open a groove), reroll $1 rising by 1. Replaces the free level-up item and the goal's item reward. State in `S.shop` so a reload keeps it.
+  - Prices (Dec 18 2026 rebalance, Matt found New groove too easy and +1 underpriced): New groove $12 + $8 per one already bought (`cost()`, count in `S.gbuy`); +1 $7 with a clearer description.
+  - Deck button (next to Deal): coin stack with a badge of special coins left to deal this level; tap opens the Your deck sheet (`drawDeck()`), one row per owned kind with how many are still to deal. Hidden when the shop is off.
   - Deck coins in `S.bag`; each level `S.pile` is refilled and one is dealt per deal on top of a pile. Encoded as value + 1000×kind: 1 lucky ($ badge, gold top), 2 twin (+ badge, white top, its merge makes 3 coins), 9 wild (9000, ★, matches anything; `top()` is the first non-wild from the top, `fits()` compares). Wild coins on top of a run can move on their own.
 - Old saves are patched by `norm()`; the save key stayed `coinsort.v3`.
 
 ## Ideas not built yet
 Sound and haptics, combo bonuses for chain merges, hint button, special coins (wild, bomb), daily challenge, per-level goal coin.
 Bigger direction (parked): roguelike runs with slot enchantments, consumables, coins-as-a-deck, a shop, heroes and meta progression. See `ROGUELIKE.md`.
+Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.md`. Run map with bosses, dealer personalities, shop rebalance, hazards, goals, deck viewer, meta, and the sim plan (the sim goes in `tools/sim/` next time, not the scratchpad).

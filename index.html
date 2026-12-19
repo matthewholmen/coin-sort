@@ -93,7 +93,22 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 .it b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--paper);font-size:12px;display:grid;place-items:center}
 .it.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .it:disabled{opacity:.4;cursor:default}
-footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding-bottom:5px}
+footer{display:flex;gap:12px;align-items:center;padding-bottom:5px}
+footer .deal{flex:1}
+.deckb{position:relative}
+.undo.deckb svg{width:40px;height:40px}
+.deckb b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--paper);font-size:12px;display:grid;place-items:center}
+.deckb b:empty{display:none}
+#deck .card{max-width:360px;text-align:left;padding:16px 18px 18px}
+#deck h2{font-size:22px;margin:0}
+#deck .note{font-size:12px;color:var(--mute);margin:4px 0 8px}
+.dk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #1d1b2618}
+.dk svg{width:46px;height:46px;flex:none}
+.dk div{flex:1}
+.dk strong{display:block;font-size:16px}
+.dk span{font-size:12px;color:var(--mute);line-height:1.3}
+.dk em{font-style:normal;font-weight:700;font-size:12px;text-align:right;flex:none}
+.dk em.out{color:var(--mute)}
 .big,.undo{height:58px;border:1.5px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 .big{font-size:20px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .deal{background:var(--sun)}
@@ -144,6 +159,7 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;p
   <div class="items" id="items"></div>
   <footer>
     <button class="undo" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="undo deckb" id="deckb" aria-label="Your deck"><span id="deckic"></span><b id="deckn"></b></button>
     <button class="big deal" id="deal">Deal</button>
   </footer>
 </main>
@@ -169,6 +185,11 @@ footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;p
   <div class="offers" id="offers"></div>
   <p class="bag" id="bag"></p>
   <div class="row"><button class="big ghost" id="reroll">Reroll</button><button class="big deal" id="shopgo">Next level</button></div>
+</div></div>
+<div class="modal" id="deck"><div class="card">
+  <div class="th"><h2>Your deck</h2><button id="deckx" aria-label="Close">×</button></div>
+  <p class="note" id="decknote"></p>
+  <div id="decklist"></div>
 </div></div>
 <div class="modal" id="over"><div class="card"><h2>No room left</h2><p id="overt"></p><button class="big deal" id="again" style="width:100%">Play again</button></div></div>
 
@@ -209,7 +230,7 @@ let S, sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=fals
 // (Wild used to be a permanent enchantment; Matt found it far too easy to offload onto, so it's now the Rainbow item.)
 const ENCH={gold:['GOLD ×2','#f2cf6b'],magnet:['MAGNET','#f3b3a6']};
 // Consumable items: [button label, hint while armed]
-const ITEMS={hammer:['Smash','Tap a groove to smash its top run'],up:['+1','Tap a groove to raise its top run by one'],torch:['Thaw','Tap a frozen groove to thaw it'],rainbow:['Rainbow',`Tap a groove to make it wild for ${RBN} moves`]};
+const ITEMS={hammer:['Smash','Tap a groove to smash its top run'],up:['+1','Tap a groove: its top run goes up one value'],torch:['Thaw','Tap a frozen groove to thaw it'],rainbow:['Rainbow',`Tap a groove to make it wild for ${RBN} moves`]};
 const ITEMKEYS=Object.keys(ITEMS);
 // Per-level goals: one per level, picked from what the board allows. g = {t,n,p,done,v?,e?}
 const GOALS={make:g=>`Make a ${g.v}`,streak:g=>`Merge ${g.n} times without dealing`,empty:g=>`Have ${g.n} empty grooves at once`,
@@ -298,7 +319,7 @@ const overtime=st=>par(st)&&st.dealsLv>=par(st)?Math.min(3,st.dealsLv-par(st)+1)
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>Math.random()-.5)};
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
-  st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;
+  st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.ench||=Array(N).fill('');st.items||=Object.fromEntries(ITEMKEYS.map(k=>[k,0]));st.streak||=0;
   return st;
 }
@@ -352,7 +373,7 @@ function goalCheck(ev){const m=track(ev);if(!m.length)return;m.push(...levelUps(
 // Shop offers: kind item → S.items, coin → your deck (S.bag, dealt once a level), up → upgrades.
 const SHOP={
   hammer:['Item','Smash','Remove a groove’s top run.',4],
-  up:['Item','+1','Raise a groove’s top run by one value.',5],
+  up:['Item','+1','A groove’s top run goes up one value: 3s become 4s.',7],
   torch:['Item','Thaw','Clear the ice off a groove.',3],
   rainbow:['Item','Rainbow',`A groove takes any coin for ${RBN} moves.`,5],
   wild:['Coin','Wild coin','Matches any value. Dealt once a level.',6],
@@ -360,32 +381,37 @@ const SHOP={
   twin:['Coin','Twin coin','The merge it’s part of makes 3 coins, not 2. Dealt once a level.',6],
   parx:['Upgrade','Extra deal','+1 deal per level before overtime.',8],
   ench:['Upgrade','Enchant','A random plain groove gets an enchantment.',7],
-  groove:['Upgrade','New groove','Open the next locked groove now.',12],
+  groove:['Upgrade','New groove','Open the next locked groove now. Costs $8 more each time.',12],
 };
+// New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…
+const cost=k=>SHOP[k][3]+(k==='groove'?8*(S.gbuy||0):0);
 const shopOk=k=>k==='parx'?C.par>0:k==='ench'?open().some(i=>!S.ench[i]):k==='groove'?S.open<N:ITEMS[k]?C.items:true;
 function newShop(){const ks=Object.keys(SHOP).filter(shopOk).sort(()=>Math.random()-.5);return {offers:ks.slice(0,4),sold:[],rr:1}}
 function drawShop(){
   const sh=S.shop;$('shop').classList.toggle('on',!!sh&&!S.over);if(!sh)return;
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
-  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc,price]=SHOP[k], sold=sh.sold.includes(n);
+  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=SHOP[k], price=cost(k), sold=sh.sold.includes(n);
     return `<button class="offer${sold?' sold':''}" data-o="${n}"${sold||S.cash<price?' disabled':''}><small>${kind}</small><strong>${name}</strong><span>${desc}</span><i>${sold?'Sold':'$'+price}</i></button>`}).join('');
   const b=Object.entries(S.bag).filter(([,n])=>n).map(([k,n])=>`${SHOP[k][1]} ×${n}`);
   $('bag').textContent='Your deck: '+(b.length?b.join(' · '):'no special coins yet');
   $('reroll').textContent=`Reroll $${sh.rr}`;$('reroll').disabled=S.cash<sh.rr;
 }
 function buy(n){
-  const sh=S.shop,k=sh.offers[n],[kind,,,price]=SHOP[k];
+  const sh=S.shop,k=sh.offers[n],kind=SHOP[k][0],price=cost(k);
   if(sh.sold.includes(n)||S.cash<price)return;
   S.cash-=price;sh.sold.push(n);
   if(kind==='Item')S.items[k]++;
   else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
   else if(k==='parx')S.parx++;
   else if(k==='ench'){const g=pick(open().filter(i=>!S.ench[i]));S.ench[g]=pick(Object.keys(ENCH))}
-  else if(k==='groove'&&S.open<N){S.open++;const g=ORDER[S.open-1];if(C.ench&&!S.ench[g])S.ench[g]=pick(Object.keys(ENCH))}
+  else if(k==='groove'&&S.open<N){S.open++;S.gbuy=(S.gbuy||0)+1;const g=ORDER[S.open-1];if(C.ench&&!S.ench[g])S.ench[g]=pick(Object.keys(ENCH))}
   render();save();
 }
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
 $('reroll').onclick=()=>{const sh=S.shop;if(!sh||S.cash<sh.rr)return;S.cash-=sh.rr;S.shop={...newShop(),rr:sh.rr+1};render();save()};
+$('deckb').onclick=()=>{$('deck').classList.add('on');drawDeck()};
+$('deckx').onclick=()=>$('deck').classList.remove('on');
+$('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 $('shopgo').onclick=()=>{S.shop=null;document.activeElement?.blur();render();save();checkOver()};
 function newGame(){
   S=norm({slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:1,merges:0,over:false});
@@ -421,6 +447,19 @@ function coinSVG(o,raw,j,cls,d,num,tie){
   if(num){const [cx,cy]=P(o,x1,WD/2,HC/2);
     g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${kd===9?'★':v}</text>`}
   return g+'</g>';
+}
+// a short stack of one kind of coin, for the deck button and the deck sheet
+function coinIcon(raw,n=4){const w=.866*(n*T+WD), h=HC+.5*(n*T+WD);let g='';
+  for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,K(raw)===9&&j===n-1);
+  return `<svg viewBox="${(-.866*WD-2).toFixed(1)} ${(-HC-2).toFixed(1)} ${(w+4).toFixed(1)} ${(h+4).toFixed(1)}" aria-hidden="true">${g}</svg>`}
+const DECK={wild:9000,lucky:1016,twin:2016}; // how each deck coin is drawn (grey face, kind's top and badge)
+function drawDeck(){
+  if(!$('deck').classList.contains('on'))return;
+  const ks=Object.keys(S.bag).filter(k=>S.bag[k]);
+  $('decknote').textContent=ks.length?`${S.pile.length} left to deal this level. One goes on top of a pile with each deal; the deck refills every level.`:'';
+  $('decklist').innerHTML=ks.length?ks.map(k=>{const left=S.pile.filter(x=>x===k).length;
+    return `<div class="dk">${coinIcon(DECK[k])}<div><strong>${SHOP[k][1]} ×${S.bag[k]}</strong><span>${SHOP[k][2].replace(/ Dealt once a level\.$/,'')}</span></div><em${left?'':' class="out"'}>${left?left+' to deal':'All dealt'}</em></div>`}).join('')
+    :'<p class="note">No special coins yet. Buy them in the shop: they join your deck, and one is dealt with each deal.</p>';
 }
 function laneSVG(i,add,kind){
   const o=origin(i), floor=[[-2,-2,0],[L+2,-2,0],[L+2,WD+2,0],[-2,WD+2,0]];
@@ -474,6 +513,9 @@ function render(add={},kind='in'){
   $('deal').innerHTML='Deal'+(pr?`<span class="dl">${ot?`Overtime · +${ot} coin${ot>1?'s':''} a pile`:`${pr-S.dealsLv} of ${pr} left`}</span>`:'');
   $('cashb').style.display=C.shop?'':'none';$('cash').textContent='$'+S.cash;
   drawShop();
+  $('deckb').style.display=C.shop?'':'none';
+  if(C.shop){$('deckic').innerHTML=coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
+    $('deckb').setAttribute('aria-label',`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   $('hint').textContent=armed?ITEMS[armed][1]:sel>=0?'Tap an empty groove or a matching coin':S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
   $('items').innerHTML=C.items?ITEMKEYS.map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}"${S.items[k]?'':' disabled'}>${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'';
@@ -633,7 +675,7 @@ $('no').onclick=()=>$('ask').classList.remove('on');
 $('yes').onclick=()=>{$('ask').classList.remove('on');newGame()};
 $('again').onclick=newGame;
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('ask').classList.remove('on');$('tune').classList.remove('on');if(sel>=0||armed){sel=-1;armed=null;render()}return}
+  if(e.key==='Escape'){$('ask').classList.remove('on');$('deck').classList.remove('on');$('tune').classList.remove('on');if(sel>=0||armed){sel=-1;armed=null;render()}return}
   if(e.defaultPrevented||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||S.shop)return;
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();$('undo').click();return}

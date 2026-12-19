@@ -1,0 +1,46 @@
+# Design notes
+
+Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and fun, but the difficulty curve still feels soft. Ideas below are aimed at "a little more interesting", not "much harder".
+
+| File | What's in it |
+|---|---|
+| [run-map.md](run-map.md) | A track of level types (regular / shop / boss / stranger) instead of a shop after every level |
+| [dealers.md](dealers.md) | Dealers with personalities as the variable character; bosses are dealers turned up |
+| [items.md](items.md) | Shop rebalance (New groove, +1) and a big list of new items, charms and deck coins |
+| [board-rules.md](board-rules.md) | Groove hazards and routing: must-pour-here-first, row walls, tiers, paths, decaying coins |
+| [goals.md](goals.md) | More level goals |
+| [deck-and-meta.md](deck-and-meta.md) | Seeing your deck during play, heroes vs dealers, meta progression between runs |
+| [sim-plan.md](sim-plan.md) | A playtest loop: headless sim + bots to compare ideas before building them in the game |
+
+Older roguelike notes: [../ROGUELIKE.md](../ROGUELIKE.md).
+
+## Why it feels soft (what we know)
+- The sim from earlier today: the game ends by attrition, not decisions. Careful and sloppy bots die around the same level. Tuning values, grooves, deal share and pile size barely moved that.
+- So the fix isn't tighter numbers. It's moments where a choice matters: spikes (bosses), constraints you plan around (hazards, routes), and trade-offs (shop prices, stranger deals).
+- Test for any idea: does it widen the gap between careful and sloppy play? If an idea only makes everyone die sooner, it's just harder, not more interesting.
+
+## Ranking (my take)
+
+**Strongest, try first**
+1. **Run map with bosses** ([run-map.md](run-map.md)). Fixes the shop-every-level fatigue and gives the curve a shape: calm, calm, shop, calm, calm, boss. Bosses are where difficulty spikes live, so regular levels can stay relaxing. It's also the container for half the other ideas (dealers, timed play, strangers).
+2. **Dealers with personalities** ([dealers.md](dealers.md)). Agree with your instinct: make the dealer the character, not the player. The dealer is the only "opponent" this game has. A boss is just a dealer with its rule turned up for one level. Easy to sim, since a dealer is one function.
+3. **Shop rebalance** ([items.md](items.md)). *Built Dec 18: New groove +$8 each purchase, +1 $7.* Quick win: New groove price climbs each purchase (or only shows after a boss), +1 goes up to $7–8. No sim needed to try it.
+4. **Deck viewer** ([deck-and-meta.md](deck-and-meta.md)). *Built Dec 18: deck button + sheet.* Small UI job, and it makes the deck coins you bought feel real.
+
+**Promising, test after**
+5. **Routing hazards**, especially the "pour here first" Gate groove and the "magnet when you move" idea ([board-rules.md](board-rules.md)). Best as boss rules first, then as permanent groove types if they're fun.
+6. **More goals**, especially Route (X → D → W) and Bounty ([goals.md](goals.md)). Cheap to add, but goals are bonus content; they don't fix the curve on their own.
+7. **New items** ([items.md](items.md)). Lots of fun splashy stuff, but more items = more rescue = softer. Add the ones that create choices (charms, deck coins) before more panic buttons.
+
+**Later**
+8. **Meta progression**. Needs a run to have an ending first (see run-map: "a run is 3 acts"). Once there's a final boss, "you died at act 2" vs "you won" gives meta something to hang on.
+9. **Row tiers** (each row caps at a value). Interesting but changes the core loop the most; risky for the keyboard mapping and the look.
+10. **Heroes**. Park them; dealers do the same job with less UI.
+
+## Suggested order
+1. Shop rebalance + deck viewer (direct edits, playtest by hand).
+2. Build the sim harness in the repo ([sim-plan.md](sim-plan.md)) and re-run today's baseline.
+3. Sim 5–6 dealer personalities; keep the 3 with the biggest skill gap as bosses.
+4. Build the run map with those bosses in the game. Playtest.
+5. Hazards as boss rules. Then goals and items in batches.
+6. Run ending + meta progression.
