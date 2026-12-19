@@ -54,6 +54,7 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
   - Prices (Dec 18 2026 rebalance, Matt found New groove too easy and +1 underpriced): New groove $12 + $8 per one already bought (`cost()`, count in `S.gbuy`); +1 $7 with a clearer description.
   - Deck button (next to Deal): coin stack with a badge of special coins left to deal this level; tap opens the Your deck sheet (`drawDeck()`), one row per owned kind with how many are still to deal. Hidden when the shop is off.
   - Deck coins in `S.bag`; each level `S.pile` is refilled and one is dealt per deal on top of a pile. Encoded as value + 1000×kind: 1 lucky ($ badge, gold top), 2 twin (+ badge, white top, its merge makes 3 coins), 9 wild (9000, ★, matches anything; `top()` is the first non-wild from the top, `fits()` compares). Wild coins on top of a run can move on their own.
+- Icons (Dec 18 2026): `ICO` holds small 24×24 line icons (ink stroke, one flat fill) for every item, shop offer and enchantment; `ico(k)` wraps one. Item bar = icon tiles with the label under it and the count as a corner badge (icon + label in a row overflowed on a phone). Shop cards show the icon top-left. Enchanted and Rainbow grooves get the icon in front of their label on the board. Deck coins use flat icons in the shop (the iso `coinIcon` was unreadable at 32px); the deck sheet still uses `coinIcon`.
 - Old saves are patched by `norm()`; the save key stayed `coinsort.v3`.
 
 ## Ideas not built yet

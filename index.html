@@ -80,6 +80,8 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 .shead b{font-size:22px}
 .offers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .offer{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;box-shadow:0 3px 0 var(--ink)}
+.oh{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.oh svg{width:32px;height:32px;flex:none}
 .offer small{font-size:9px}
 .offer strong{font-size:16px}
 .offer span{font-size:12px;color:var(--mute);flex:1;line-height:1.3}
@@ -87,10 +89,11 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 .offer:disabled{opacity:.4;cursor:default}
 .offer.sold{opacity:.35;box-shadow:none}
 .bag{font-size:12px;color:var(--mute);margin:0 0 12px}
-.items{display:flex;gap:6px;justify-content:center}
+.items{display:flex;gap:8px;justify-content:center;padding-top:6px}
 .items:empty{display:none}
-.it{height:40px;padding:0 8px 0 11px;border:1.5px solid var(--ink);border-radius:10px;background:#fffaf2;box-shadow:0 3px 0 var(--ink);font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;transition:transform .08s,box-shadow .08s}
-.it b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--paper);font-size:12px;display:grid;place-items:center}
+.it{position:relative;flex:1;max-width:86px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--ink);border-radius:10px;background:#fffaf2;box-shadow:0 3px 0 var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
+.it .ico{width:22px;height:22px;flex:none}
+.it b{position:absolute;top:-8px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:11px;display:grid;place-items:center}
 .it.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .it:disabled{opacity:.4;cursor:default}
 footer{display:flex;gap:12px;align-items:center;padding-bottom:5px}
@@ -490,7 +493,7 @@ function drawShop(){
   const sh=S.shop;$('shop').classList.toggle('on',!!sh&&!S.over);if(!sh)return;
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
   $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=SHOP[k], price=cost(k), sold=sh.sold.includes(n);
-    return `<button class="offer${sold?' sold':''}" data-o="${n}"${sold||S.cash<price?' disabled':''}><small>${kind}</small><strong>${name}</strong><span>${desc}</span><i>${sold?'Sold':'$'+price}</i></button>`}).join('');
+    return `<button class="offer${sold?' sold':''}" data-o="${n}"${sold||S.cash<price?' disabled':''}><div class="oh">${ico(k)}<small>${kind}</small></div><strong>${name}</strong><span>${desc}</span><i>${sold?'Sold':'$'+price}</i></button>`}).join('');
   const b=Object.entries(S.bag).filter(([,n])=>n).map(([k,n])=>`${SHOP[k][1]} ×${n}`);
   $('bag').textContent='Your deck: '+(b.length?b.join(' · '):'no special coins yet');
   $('reroll').textContent=`Reroll $${sh.rr}`;$('reroll').disabled=S.cash<sh.rr;
@@ -536,6 +539,23 @@ function coinIcon(raw,n=4){const w=.866*(n*T+WD), h=HC+.5*(n*T+WD);let g='';
   for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,K(raw)===9&&j===n-1);
   return `<svg viewBox="${(-.866*WD-2).toFixed(1)} ${(-HC-2).toFixed(1)} ${(w+4).toFixed(1)} ${(h+4).toFixed(1)}" aria-hidden="true">${g}</svg>`}
 const DECK={wild:9000,lucky:1016,twin:2016}; // how each deck coin is drawn (grey face, kind's top and badge)
+// Line icons (24×24, ink stroke) for items, upgrades and enchantments. Deck coins use coinIcon instead.
+const ICO={
+  hammer:'<path d="M4.5 19.5l8-8"/><path d="M9.6 6.4l4-4 8 8-4 4z" fill="#d9cbb6"/><path d="M13.6 10.4l-2.8-2.8"/>',
+  up:'<circle cx="12" cy="12" r="9" fill="#b5dc9e"/><path d="M12 17V7.5M7.5 11.5 12 7l4.5 4.5"/>',
+  torch:'<path d="M12 21.5c-4 0-6.5-2.6-6.5-6.3 0-4.4 4.2-6.2 4.4-11.7 3.4 2.2 8.6 6.6 8.6 11.7 0 3.7-2.5 6.3-6.5 6.3z" fill="#f7c58f"/><path d="M12 21.5c-1.8 0-2.7-1.2-2.7-2.8 0-2 2.7-3.2 2.7-5.5 1.6 1.4 2.7 3.2 2.7 5.5 0 1.6-.9 2.8-2.7 2.8z" fill="#f6e38c"/>',
+  rainbow:'<path d="M2.5 18a9.5 9.5 0 0 1 19 0" stroke="#e46b5c" stroke-width="3"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0" stroke="#e8b93a" stroke-width="3"/><path d="M10.3 18a1.7 1.7 0 0 1 3.4 0" stroke="#5b8fd6" stroke-width="3"/>',
+  parx:'<rect x="3.5" y="7" width="11" height="14" rx="2" fill="#fffaf2"/><path d="M8 4h10.5a2 2 0 0 1 2 2v12"/><path d="M9 11v6M6 14h6"/>',
+  ench:'<path d="M12 2.5l2.3 6.7 6.7 2.3-6.7 2.3L12 20.5l-2.3-6.7-6.7-2.3 6.7-2.3z" fill="#f2cf6b"/><path d="M19.5 3v3.5M17.75 4.75h3.5"/>',
+  groove:'<rect x="4.5" y="11" width="15" height="10.5" rx="2" fill="#f2cf6b"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.8"/><path d="M12 15v2.5"/>',
+  lucky:'<circle cx="12" cy="12" r="9" fill="#f2cf6b"/><path d="M14.8 8.6c-.6-.8-1.6-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.6 5.8 4.6 0 1.4-1.3 2.3-3 2.3-1.3 0-2.4-.5-3-1.4M12 5.8v1.6M12 16.4V18"/>',
+  twin:'<circle cx="9" cy="10" r="6.5" fill="#fffaf2"/><circle cx="15" cy="14" r="6.5" fill="#fffaf2"/><path d="M15 11v6M12 14h6"/>',
+  wild:'<circle cx="12" cy="12" r="9" fill="#fffaf2"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9L12 15l-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="'+INK+'"/>',
+  gold:'<circle cx="12" cy="12" r="9" fill="#f2cf6b"/><path d="M12 7l1.5 3.4 3.6.3-2.8 2.4.9 3.6L12 14.8l-3.2 1.9.9-3.6-2.8-2.4 3.6-.3z" fill="#fffaf2"/>',
+  magnet:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#e46b5c"/><path d="M4.5 7.5h5M14.5 7.5h5"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#fffaf2" stroke="none"/>',
+};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+
 function drawDeck(){
   if(!$('deck').classList.contains('on'))return;
   const ks=Object.keys(S.bag).filter(k=>S.bag[k]);
@@ -575,7 +595,8 @@ function laneSVG(i,add,kind){
     g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(.866,.5,-.866,.5,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${FS*.9}" font-weight="700" fill="#2a6f93">${ice}</text>`;
   }
   // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
-  if(rb||en)g+=`<text transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="1" fill="${INK}" opacity=".75">${rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:en[0]}</text>`;
+  if(rb||en)g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)"><svg x="-1" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[rb?'rainbow':S.ench[i]]}</svg>`
+    +`<text x="12" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="1" fill="${INK}" opacity=".75">${rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:en[0]}</text></g>`;
   return g+'</g>';
 }
 function render(add={},kind='in'){
@@ -601,7 +622,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   $('hint').textContent=armed?ITEMS[armed][1]:sel>=0?'Tap an empty groove or a matching coin':S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
-  $('items').innerHTML=C.items?ITEMKEYS.map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}"${S.items[k]?'':' disabled'}>${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'';
+  $('items').innerHTML=C.items?ITEMKEYS.map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}"${S.items[k]?'':' disabled'}>${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'';
   $('over').classList.toggle('on',S.over);
   if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`;
 }
