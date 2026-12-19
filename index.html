@@ -145,6 +145,13 @@ footer .deal{flex:1}
 .dk span{font-size:12px;color:var(--mute);line-height:1.3}
 .dk .ico{width:34px;height:34px;flex:none;margin:0 6px}
 .dk.gone{opacity:.45}
+.dk.bv{cursor:pointer}
+.dk.bv.on{border-bottom:0}
+.bacts{padding:0 0 10px 52px}
+.bacts .note{margin:6px 0 0;font-size:12px}
+.bacts button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 10px;border:1.5px solid var(--ink);border-radius:9px;background:#fffaf2;color:var(--ink);cursor:pointer}
+.bacts button.on{background:var(--sun)}
+.bacts button.poor{opacity:.5}
 .bagbar{display:flex;gap:2px;height:14px;margin:4px 0 10px;border:1.5px solid var(--ink,#1d1b26);border-radius:7px;overflow:hidden}
 .bagbar i{display:block;min-width:2px}
 .dkh{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:16px 0 2px;color:var(--mute)}
@@ -300,13 +307,15 @@ Object.assign(DEF,{charms:1,haz:30,shopall:0,cash0:4});
 // bag (Dec 19 2026, notes/bag-builder.md): the deal is a ratio over every value from 1 to the top dealt value (no
 // window), and the shop sells changes to values: fewer / more of a value, retire it, short merges, gold values.
 Object.assign(DEF,{bag:0});
+// lv0 = the level a new game starts at (for prototyping: see later values without playing up to them)
+Object.assign(DEF,{lv0:1});
 // Modes (Dec 19 2026): named presets laid over DEF; Tune tweaks within a mode. Classic = the core loop only.
 // Adventure = a run map of 6-level acts (calm, calm, shop, hazard, hazard, boss); grooves open only from bosses and
 // the shop, and hazards come from the map, not from level-up rolls. Sandbox = everything on (the old default).
 const MODES={
   adventure:['Adventure','Acts of 6 levels: calm, calm, shop, hazards, then a boss.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0}],
   classic:['Classic','Just sort and merge. No shop, items or hazards.',{bund:0,frz:0,ench:0,items:0,goals:0,shop:0,par:0,charms:0,haz:0}],
-  bag:['Bag','Adventure where your bag of coin values is the build: bend it in the shop.',{bund:0,frz:0,ench:0,items:0,goals:0,shop:1,par:5,charms:0,haz:0,unlock:0,bag:1,vals:3}],
+  bag:['Bag','Adventure, plus a bag of coin values you can change any time with your cash.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0,bag:1,vals:3,bagv:2}],
   sandbox:['Sandbox','Everything on at once. Tune it however you like.',{}]};
 DEF.mode='sandbox';
 const modeCfg=m=>({...DEF,...MODES[m][2],mode:m});
@@ -609,8 +618,9 @@ const SHOP={
   echo:['Charm',...CHARMS.echo,6],insure:['Charm',...CHARMS.insure,5],heavy:['Charm',...CHARMS.heavy,5],
   frost:['Charm',...CHARMS.frost,4],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
 };
-// Bag mode offers act on one value and are keyed "kind:value" (e.g. "short:4"). offerOf(k) = [kind, name, desc, price]
-// for any offer key. Retiring costs $2 more for each value already retired; each short merge step costs $3 more.
+// Bag mode: changes to one value, bought from the bag sheet at any time (Dec 19 2026: Matt wanted the bag always
+// there and the shop kept for the usual offers). Keyed "kind:value" (e.g. "short:4"); offerOf(k) = [kind, name, desc, price]
+// for any key, shop offers included. Retiring costs $2 more for each value already retired; each short merge step costs $3 more.
 const BAGK=['less','more','retire','short','gval'];
 const bagKey=k=>{const [t,v]=k.split(':');return [t,+v]};
 const retired=()=>Object.values(S.vb).filter(b=>b.r).length;
@@ -637,33 +647,27 @@ const SHOPN=6;
 // a fresh shop: 6 random offers, at least one of them a charm (the test shop offers everything)
 function newShop(){
   const ks=Object.keys(SHOP).filter(shopOk);
-  if(C.bag){
-    // Bag mode: 4 offers on values (different kinds where possible), 2 from the usual pool
-    const hi=range(S.level)[1], bs=[];
-    for(const t of BAGK)for(let v=1;v<=hi;v++)if(bagOk(t,v))bs.push(t+':'+v);
-    if(C.shopall)return {offers:bs.concat(ks),sold:[],rr:1};
-    bs.sort(()=>rng()-.5);ks.sort(()=>rng()-.5);
-    const o=[];for(const k of bs){if(o.length>=4)break;if(!o.some(x=>x.split(':')[0]===k.split(':')[0]))o.push(k)}
-    for(const k of bs){if(o.length>=4)break;if(!o.includes(k))o.push(k)}
-    return {offers:o.concat(ks.slice(0,SHOPN-o.length)),sold:[],rr:1};
-  }
   if(C.shopall)return {offers:ks,sold:[],rr:1};
   ks.sort(()=>rng()-.5);
   const o=ks.slice(0,SHOPN), ch=ks.find(k=>SHOP[k][0]==='Charm');
   if(ch&&!o.some(k=>SHOP[k][0]==='Charm'))o[SHOPN-1]=ch;
   return {offers:o,sold:[],rr:1};
 }
+// buy a change to a value from the bag; false if it can't be done now or you can't afford it
+function doBag(k){
+  const [t,v]=bagKey(k), price=cost(k);
+  if(!C.bag||!bagOk(t,v)||S.cash<price)return false;
+  S.cash-=price;const b=S.vb[v]=S.vb[v]||{};
+  if(t==='less')b.w=(b.w||0)-1;else if(t==='more')b.w=(b.w||0)+1;else if(t==='retire')b.r=1;
+  else if(t==='short')b.m=mz(v)-1;else b.g=1;
+  return true;
+}
 // buy shop offer n; false if it's sold, too dear, or (a charm) every slot is full
 function doBuy(n){
   const sh=S.shop,k=sh.offers[n],kind=offerOf(k)[0],price=cost(k);
   if(sh.sold.includes(n)||S.cash<price||kind==='Charm'&&S.charms.length>=3)return false;
-  if(kind==='Bag'&&!bagOk(...bagKey(k)))return false;
   S.cash-=price;sh.sold.push(n);
-  if(kind==='Bag'){(sh.txt||={})[n]=offerOf(k); // keep the card's words as they were when bought
-const [t,x]=k.split(':'), b=S.vb[x]=S.vb[x]||{};
-    if(t==='less')b.w=(b.w||0)-1;else if(t==='more')b.w=(b.w||0)+1;else if(t==='retire')b.r=1;
-    else if(t==='short')b.m=mz(+x)-1;else b.g=1}
-  else if(kind==='Item')S.items[k]++;
+  if(kind==='Item')S.items[k]++;
   else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
   else if(kind==='Charm')S.charms.push(k);
   else if(k==='parx')S.parx++;
@@ -681,7 +685,9 @@ const rerollCost=()=>hasC('gambler')?0:S.shop?.rr||1;
 function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false;S.cash-=c;S.shop={...newShop(),rr:sh.rr+1};return true}
 // a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
 function newState(){
-  S=norm({slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:1,merges:0,over:false});
+  S=norm({slots:Array.from({length:N},()=>[]),open:START,level:C.lv0||1,xp:0,best:1,merges:0,over:false});
+  // starting past level 1: open the grooves you'd have by then (one per boss passed on the map, else by the unlock rule)
+  if(S.level>1){let n=0;if(adv())n=actOf(S.level);else for(let l=2;l<=S.level;l++)if(unlocksAt(l))n++;S.open=Math.min(N,START+n)}
   if(C.items)STARTITEMS.forEach(k=>S.items[k]=1);
   if(C.shop)S.cash=C.cash0;
   if(adv())S.run={b:Object.keys(BOSS).sort(()=>rng()-.5)};
@@ -689,6 +695,7 @@ function newState(){
   S.goal=newGoal();
   const a=addCoins(S), b=addCoins(S);
   for(const i in b)a[i]=(a[i]||0)+b[i];
+  for(const s of S.slots)for(const x of s)S.best=Math.max(S.best,V(x)); // a game started past level 1 already has higher coins
   return a;
 }
 
@@ -838,6 +845,7 @@ function isOver(){
 
 try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;
   if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved);
+  if(C.mode==='bag'&&C.bagv!==2)C=modeCfg('bag'); // the first Bag preset had no items, charms or enchanted grooves
   // a first visit starts in Adventure; anyone with an older game or settings keeps Sandbox (the old default)
   if(!localStorage.getItem(CFGKEY)&&!localStorage.getItem(KEY))C=modeCfg('adventure')}catch(e){}
 let KEYS,COLW,ROWH,WD,HC,T,L,VBH,FS;
@@ -889,8 +897,8 @@ function drawShop(){
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
   const nb=adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
   $('shopnote').textContent=(nb?`Next boss: ${BOSS[nb][0]}. ${BOSS[nb][1]} `:'')+'Tap a card to see it, then Buy. The shop stays open until your next deal.';
-  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=sh.txt?.[n]||offerOf(k), price=cost(k), sold=sh.sold.includes(n), full=kind==='Charm'&&S.charms.length>=3||kind==='Bag'&&!bagOk(...bagKey(k));
-    const tag=sold?'Sold':full?(kind==='Bag'?'Not now':'Slots full'):n===offer?(S.cash<price?`Need $${price}`:`Buy $${price}`):'$'+price;
+  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=offerOf(k), price=cost(k), sold=sh.sold.includes(n), full=kind==='Charm'&&S.charms.length>=3;
+    const tag=sold?'Sold':full?'Slots full':n===offer?(S.cash<price?`Need $${price}`:`Buy $${price}`):'$'+price;
     return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${full&&!sold?' full':''}" data-o="${n}"${sold?' disabled':''}><div class="oh">${ico(k)}<small>${kind}</small></div><strong>${name}</strong><span>${desc}</span><i>${tag}</i></button>`}).join('');
   $('mych').innerHTML=C.charms?[0,1,2].map(n=>{const k=S.charms[n];
     return k?`<div class="mc">${ico(k)}<div><b>${CHARMS[k][0]}</b><br><span>${CHARMS[k][1]}</span></div><button data-sell="${k}">Sell $${sellPrice(k)}</button></div>`:'<div class="mc empty">Empty charm slot</div>'}).join(''):'';
@@ -907,7 +915,6 @@ function buy(n){
   if(offer!==n){offer=n;return render()}
   const k=S.shop.offers[n];
   if(offerOf(k)[0]==='Charm'&&S.charms.length>=3)return toast('Sell a charm first');
-  if(offerOf(k)[0]==='Bag'&&!bagOk(...bagKey(k)))return toast(bagKey(k)[0]==='retire'?'Not now: keep at least 3 values in the deal':'That value can’t go any further');
   if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
   if(doBuy(n)){undo=null;offer=-1;render();save();toast(`Bought ${offerOf(k)[1]}`)}
 }
@@ -918,6 +925,17 @@ $('reroll').onclick=()=>{if(doReroll()){offer=-1;render();save()}};
 $('shopb').onclick=openShop;
 $('shop').onclick=e=>{if(e.target.id==='shop')closeShop()};
 $('deckb').onclick=()=>{$('deck').classList.add('on');drawDeck()};
+// bag sheet: bagV = the value whose changes are showing, bagPick = the change picked (a second tap buys it)
+let bagV=0, bagPick='';
+$('decklist').onclick=e=>{
+  const a=e.target.closest('[data-bk]');
+  if(a){const k=a.dataset.bk;
+    if(bagPick!==k){bagPick=k;return drawDeck()}
+    if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
+    if(doBag(k)){undo=null;bagPick='';render();save();toast(`Bought: ${offerOf(k)[1]}`)}
+    return}
+  const r=e.target.closest('[data-v]');if(!r)return;
+  const v=+r.dataset.v;bagV=bagV===v?0:v;bagPick='';drawDeck()};
 $('deckx').onclick=()=>$('deck').classList.remove('on');
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 function newGame(){
@@ -1039,14 +1057,18 @@ function bagHTML(){
     else if(w)tags.push(w>0?`${2**w}× as often`:`1/${2**-w} as often`);
     if(b.m)tags.push(`Merges at ${b.m} coins`);
     if(b.g)tags.push('Gold: merges pay double XP and $2');
-    return `<div class="dk${b.r&&!e?' gone':''}">${vchip(v)}<div><strong>${v}s</strong><span>${tags.join(' · ')||'Plain'}</span></div><em>${pc?pc+'%':'—'}</em></div>`}).join('');
+    const open=bagV===v, acts=open?BAGK.filter(t=>bagOk(t,v)).map(t=>t+':'+v):[], pk=acts.includes(bagPick)?bagPick:'';
+    const lab={less:'Fewer',more:'More',retire:'Retire',short:`Merge at ${mz(v)-1}`,gval:'Gold'};
+    return `<div class="dk bv${b.r&&!e?' gone':''}${open?' on':''}" data-v="${v}">${vchip(v)}<div><strong>${v}s</strong><span>${tags.join(' · ')||'Plain'}</span></div><em>${pc?pc+'%':'—'}</em></div>`
+      +(open?`<div class="bacts">${acts.length?acts.map(k=>`<button data-bk="${k}" class="${k===pk?'on':''}${S.cash<cost(k)?' poor':''}">${lab[k.split(':')[0]]} <b>${k===pk?'Buy ':''}$${cost(k)}</b></button>`).join(''):'<p class="note">Nothing more to change on this value.</p>'}`
+        +`<p class="note">${pk?offerOf(pk)[2]:'Tap a change to see it, then tap again to buy.'}</p></div>`:'')}).join('');
 }
 function drawDeck(){
   if(!$('deck').classList.contains('on'))return;
   $('deckh').textContent=C.bag?'Your bag':'Your deck';
   const ks=Object.keys(S.bag).filter(k=>S.bag[k]);
   if(C.bag){
-    $('decknote').textContent='Each coin dealt is drawn from this mix. Lower values come out most; a new value joins every few levels. Change the mix in the shop.';
+    $('decknote').textContent=`Each coin dealt is drawn from this mix. Lower values come out most; a new value joins every few levels. Tap a value to change it. You have $${S.cash}.`;
     $('decklist').innerHTML=bagHTML()+(ks.length?'<h3 class="dkh">Special coins</h3>'+ks.map(k=>{const left=S.pile.filter(x=>x===k).length;
       return `<div class="dk">${coinIcon(DECK[k])}<div><strong>${SHOP[k][1]} ×${S.bag[k]}</strong><span>${SHOP[k][2].replace(/ Dealt once a level\.$/,'')}</span></div><em${left?'':' class="out"'}>${left?left+' to deal':'All dealt'}</em></div>`}).join(''):'');
     return;
@@ -1288,7 +1310,7 @@ const SPEC=[['cols','Columns',3,5],['rows','Rows',2,4],['cap','Coins per groove'
 const XSPEC=[['bund','Bundle chance',0,60,5,'%'],['frz','Freeze on level-up',0,100,10,'%'],['ice','Merges to thaw',1,6],
   ['ench','Enchanted grooves',0,1,1,'',['Off','On']],['items','Items',0,1,1,'',['Off','On']],['goals','Level goals',0,2,1,'',['Off','Bonus','Required']],
   ['shop','Cash & shop',0,1,1,'',['Off','On']],['par','Deals per level',0,10],['charms','Charms',0,1,1,'',['Off','On']],
-  ['haz','Hazard on level-up',0,100,10,'%'],['cash0','Starting cash',0,200,10,''],['shopall','Test shop',0,1,1,'',['Off','Everything']]];
+  ['haz','Hazard on level-up',0,100,10,'%'],['cash0','Starting cash',0,200,10,''],['lv0','Start at level',1,30],['shopall','Test shop',0,1,1,'',['Off','Everything']]];
 const DSPEC=[['win','Values in the deal',2,14],['skew','Each value up is dealt',30,100,5,'%'],['strand','Keep dealing leftovers',0,1,1,'',['Off','On']],['mercy','Help when board is full',0,300,50,'%']];
 let D;
 const fmt=([k,,,,,u,o])=>o?o[D[k]]:k==='par'&&!D[k]?'No limit':D[k]+(u||'');

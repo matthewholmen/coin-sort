@@ -17,6 +17,6 @@ module.exports = {
   core: { cfg: { shop: 0, items: 0, goals: 0, bund: 0, frz: 0, ench: 0 } },
   // the modes on the new-game screen (Dec 19 2026); keep in step with MODES in index.html
   adventure: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 } },
-  bag: { cfg: { mode: 'bag', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 1, par: 5, charms: 0, haz: 0, unlock: 0, bag: 1, vals: 3 } },
+  bag: { cfg: { mode: 'bag', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0, bag: 1, vals: 3 } },
   classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },
 };
