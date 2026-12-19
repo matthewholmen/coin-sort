@@ -301,9 +301,13 @@ function addCoins(st){
   const k=Math.min(room.length,Math.max(1,Math.ceil(st.open*C.share/100)));
   const add={}, ot=overtime(st);
   let sp=st.pile?.length?st.pile.pop():null; // one coin from your deck per deal, on top of a pile
+  const hi=range(st.level)[1];
   for(const i of room.slice(0,k)){
-    const s=st.slots[i], mag=st.ench[i]==='magnet'&&top(s);
-    let c=Math.min(CAP-s.length,C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag?top(s):dealValue(st);
+    // Magnet only feeds values the dealer would deal anyway (not above the top value), and never fills the groove
+    // to 10 by itself: the last coin has to come from you. Otherwise pressing Deal alone ratchets it up forever.
+    // Past those limits it's dealt to like any groove.
+    const s=st.slots[i], t=top(s), mag=st.ench[i]==='magnet'&&t&&t<=hi&&s.length<CAP-1?t:0;
+    let c=Math.min(CAP-s.length-(mag?1:0),C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag||dealValue(st);
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
     if(c>=3&&Math.random()<C.bund/100){s.push(-v,-v,-v);c-=3}
@@ -320,7 +324,7 @@ const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;st.gbuy??=0;
-  st.ice||=Array(N).fill(0);st.ench||=Array(N).fill('');st.items||=Object.fromEntries(ITEMKEYS.map(k=>[k,0]));st.streak||=0;
+  st.ice||=Array(N).fill(0);st.ench||=Array(N).fill('');st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;
   return st;
 }
 function newGoal(){
