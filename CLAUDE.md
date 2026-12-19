@@ -14,6 +14,11 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 - Peek: with nothing selected, tapping a buried coin lifts its run for 1.5 s to show its number (Matt's idea).
 - Selecting: only the lifted run rises. No outlines, no dimming, no lifting of matching coins elsewhere (Matt tried all three and found them distracting).
 
+## Code layout: rules block (for the sim)
+- The game logic sits in one block in `index.html` between `// RULES ─` and `// END RULES`: config (`DEF`, `C`), board shape (`shapeCfg()`), the dealer, goals, level-ups, shop, and the moves `newState`, `pourCount`, `doMove`, `doDeal`, `doItem`, `doMerge`, `doBuy`, `doReroll`, `isOver`. Each changes `S` and returns what to show; the UI (`move`, `merge`, `deal`, `useItem`, `buy`, `newGame`, `checkOver`) wraps them with animation, undo, render and toasts (`said(msgs)`).
+- Keep the block free of DOM, `render`, `toast`, `localStorage` and UI state (`sel`, `undo`, `armed`, `goalPop`), and take every random number from `rng()`. `tools/sim/load.js` cuts the block out of the file and runs it in Node, seeded.
+- `tools/sim/replay.js` is a before/after check for refactors: in the browser it seeds `Math.random`, zeroes timers, plays a scripted game by clicking and records the saved state after each step. Run it on a copy of the old page and on the new one with the same seeds and compare (old pages save goal progress a step late; strip `goal.p` when comparing against versions before Dec 18 2026). Verified identical over 12 games when the block was made.
+
 ## Geometry
 - SVG viewBox 360 wide, height from rows; true isometric (30°); `P(o,x,y,z)` projects groove coords (x along the groove, y across the face, z up). Tune `WD`, `HC`, `T` (coin width, height, thickness) and `COLW`/`ROWH` together.
 

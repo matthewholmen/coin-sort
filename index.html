@@ -196,6 +196,10 @@ footer .deal{flex:1}
 <script>
 {
 const KEY='coinsort.v3', CFGKEY='coinsort.cfg';
+// RULES ─ the game's logic, with no DOM: state in S, config in C. tools/sim/ loads this block straight out of
+// this file and plays it with bots, so keep it free of document, window, render, toast and localStorage, and draw
+// every random number from rng() (the sim seeds it).
+let rng=()=>Math.random();
 // Tuning (editable in the Tune panel). share/sw are percents; vals = the top dealt value at level 1 (the window is win, below);
 // step = levels between each rise of the lowest dealt value; unlock = open one more groove per level.
 // unlock: 0 off, 1 every level, 2 after crunch. crunch = levels after a new value arrives during which the old lowest
@@ -211,21 +215,9 @@ const DEF={cols:4,rows:3,cap:10,start:9,share:60,pmin:2,pmax:5,vals:4,sw:45,step
 // board, so leftovers can still reach 10 instead of clogging a groove for good; mercy = once the board is over half
 // full, values sitting on top of a groove get up to (1+mercy%)× weight.
 Object.assign(DEF,{win:10,skew:75,strand:1,mercy:100,share:90});
-let C={...DEF};try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;
-  if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved)}catch(e){}
-let CAP,N,COLS,ROWS,START,ORDER,KEYS,COLW,ROWH,WD,HC,T,L,VBH,FS;
-// 20 colours, [fill, number]. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17).
-const PAL=[['#e4472f','#fff'],['#2f55d4','#fff'],['#f2b422','#4a3200'],['#6fa266','#fff'],['#f39ac0','#5a1736'],
-  ['#139a94','#fff'],['#8a4bb0','#fff'],['#f07b22','#fff'],['#8ccbef','#123a57'],['#8f2b35','#fff'],
-  ['#b9d63f','#2f3a07'],['#26346b','#fff'],['#f0cfa3','#5a3e1a'],['#2f6b3e','#fff'],['#d63a8e','#fff'],
-  ['#aeb3b9','#2b3036'],['#a8742a','#fff'],['#bfaaf0','#3a2470'],['#93e2c4','#11483a'],['#36322e','#fff']];
-const pal=v=>PAL[(v-1)%PAL.length];
-const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.round(c+(m-c)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
-const $=id=>document.getElementById(id);
-const board=$('board');
-const RAIN=['#f4a3a0','#f7c58f','#f6e38c','#b5dc9e','#a3c6f0','#c9b0ec'];
+let C={...DEF};
+let CAP,N,COLS,ROWS,START,ORDER,S;
 const RBN=3; // moves a Rainbow groove stays wild (every move you make counts)
-let S, sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
 // Groove enchantments: [label, floor colour]
 // (Wild used to be a permanent enchantment; Matt found it far too easy to offload onto, so it's now the Rainbow item.)
 const ENCH={gold:['GOLD ×2','#f2cf6b'],magnet:['MAGNET','#f3b3a6']};
@@ -235,28 +227,13 @@ const ITEMKEYS=Object.keys(ITEMS);
 // Per-level goals: one per level, picked from what the board allows. g = {t,n,p,done,v?,e?}
 const GOALS={make:g=>`Make a ${g.v}`,streak:g=>`Merge ${g.n} times without dealing`,empty:g=>`Have ${g.n} empty grooves at once`,
   ench:g=>`Merge on the ${g.e[0].toUpperCase()+g.e.slice(1)} groove`,thaw:()=>'Thaw the ice',bundle:g=>`Move ${g.n} bundles`};
-
-// Isometric geometry in SVG user units. Coins stand on edge with their numbered face toward the viewer;
-// a groove runs from front-right (x=L, the top coin) to back-left (x=0, the bottom coin).
-const VBW=360, INK='#1d1b26';
-function applyCfg(){
+// board shape from the config: N grooves of CAP coins; ORDER = the order grooves unlock in
+function shapeCfg(){
   COLS=C.cols;ROWS=C.rows;N=COLS*ROWS;CAP=C.cap;START=Math.min(C.start,N);
   ORDER=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)ORDER.push(r*COLS+c); // unlock column by column
-  // keyboard: one key per groove, laid out like the board (QWE / ASD / ZXC; a 4th row adds the number row on top)
-  const KB=(ROWS>3?['12345']:[]).concat(['qwert','asdfg','zxcvb']);
-  KEYS=Array.from({length:N},(_,i)=>KB[Math.floor(i/COLS)][i%COLS]);
-  // geometry scales with column width; groove length stays fixed, so more coins per groove = thinner coins
-  COLW=VBW/COLS;const k=COLW/90;WD=34*k;HC=40*k;L=66*k;T=L/CAP;FS=20*k;
-  ROWH=HC+30+.5*(L+WD)+6;VBH=Math.ceil(ROWS*ROWH+4);
-  board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
-  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · Space deals · Backspace undoes`;
 }
-const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
-const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
-const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"${extra}/>`;
-const origin=i=>[(i%COLS)*COLW+.866*WD+1.5,Math.floor(i/COLS)*ROWH+HC+30];
 
-const rnd=n=>Math.floor(Math.random()*n);
+const rnd=n=>Math.floor(rng()*n);
 const need=l=>40+30*l;
 // value pacing: tier t rises every C.step levels; position p within the tier
 const tierOf=l=>[Math.floor((l-1)/C.step),(l-1)%C.step];
@@ -292,7 +269,7 @@ function dealValue(st){
   if(C.strand)for(const v of on)if(v<lo)ws.push([v,1]);
   const k=1+C.mercy/100*Math.max(0,used/(o.length*CAP)-.5)*2;
   let sum=0;for(const w of ws){if(tops.has(w[0]))w[1]*=k;sum+=w[1]}
-  let r=Math.random()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
+  let r=rng()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
   return hi;
 }
 function addCoins(st){
@@ -310,8 +287,8 @@ function addCoins(st){
     let c=Math.min(CAP-s.length-(mag?1:0),C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag||dealValue(st);
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
-    if(c>=3&&Math.random()<C.bund/100){s.push(-v,-v,-v);c-=3}
-    while(c-->0){if(!mag&&Math.random()<C.sw/100)v=dealValue(st);s.push(v)}
+    if(c>=3&&rng()<C.bund/100){s.push(-v,-v,-v);c-=3}
+    while(c-->0){if(!mag&&rng()<C.sw/100)v=dealValue(st);s.push(v)}
     if(extra){s.push(sp==='wild'?9000:(sp==='lucky'?1000:2000)+v);sp=null}
   }
   if(sp)st.pile.push(sp);
@@ -320,7 +297,7 @@ function addCoins(st){
 // deals past par this level drop one more coin per pile each, up to 3
 const par=st=>C.par?C.par+(st.parx||0):0;
 const overtime=st=>par(st)&&st.dealsLv>=par(st)?Math.min(3,st.dealsLv-par(st)+1):0;
-const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>Math.random()-.5)};
+const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>rng()-.5)};
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;st.gbuy??=0;
@@ -347,7 +324,7 @@ function track(ev={}){
   if(g.t==='bundle')g.p=Math.min(g.n,g.p+(ev.bundles||0));
   if(g.t==='empty')g.p=Math.max(g.p,Math.min(g.n,open().filter(i=>!frozen(i)&&!S.slots[i].length).length));
   if(g.p<g.n)return [];
-  g.done=true;goalPop=true;
+  g.done=true;
   const out=['Goal done'];
   if(C.goals===1){const x=15+5*S.level;S.xp+=x;out.push(`+${x} XP`)}
   if(C.shop){S.cash+=3;out.push('$3')}
@@ -364,16 +341,14 @@ function levelUps(r=[]){
     if(unlocksAt(S.level)&&S.open<N){S.open++;msg.push('new groove');
       const g=ORDER[S.open-1];if(C.ench&&!S.ench[g]){S.ench[g]=pick(Object.keys(ENCH));msg[msg.length-1]=`new ${ENCH[S.ench[g]][0].split(' ')[0].toLowerCase()} groove`}}
     if(C.items&&!C.shop){const k=pick(ITEMKEYS);S.items[k]++;msg.push(`${ITEMS[k][0]} item`)}
-    if(Math.random()<C.frz/100){
+    if(rng()<C.frz/100){
       const cand=open().filter(i=>!frozen(i)&&S.slots[i].length&&!r.includes(i)&&!ready(S.slots[i]));
       if(cand.length&&open().filter(i=>!frozen(i)).length>3){const g=pick(cand);S.ice[g]=C.ice;msg.push('a groove froze')}}
     S.goal=newGoal();
   }
-  if(msg.length&&C.shop){fillPile();S.shop=newShop();undo=null}
+  if(msg.length&&C.shop){fillPile();S.shop=newShop()}
   return msg;
 }
-// goal progress outside a merge (moves, items): reward and level up right away
-function goalCheck(ev){const m=track(ev);if(!m.length)return;m.push(...levelUps());render();save();toast(m.join(' · '))}
 // Shop offers: kind item → S.items, coin → your deck (S.bag, dealt once a level), up → upgrades.
 const SHOP={
   hammer:['Item','Smash','Remove a groove’s top run.',4],
@@ -390,7 +365,127 @@ const SHOP={
 // New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…
 const cost=k=>SHOP[k][3]+(k==='groove'?8*(S.gbuy||0):0);
 const shopOk=k=>k==='parx'?C.par>0:k==='ench'?open().some(i=>!S.ench[i]):k==='groove'?S.open<N:ITEMS[k]?C.items:true;
-function newShop(){const ks=Object.keys(SHOP).filter(shopOk).sort(()=>Math.random()-.5);return {offers:ks.slice(0,4),sold:[],rr:1}}
+function newShop(){const ks=Object.keys(SHOP).filter(shopOk).sort(()=>rng()-.5);return {offers:ks.slice(0,4),sold:[],rr:1}}
+// buy shop offer n; false if it's sold or too dear
+function doBuy(n){
+  const sh=S.shop,k=sh.offers[n],kind=SHOP[k][0],price=cost(k);
+  if(sh.sold.includes(n)||S.cash<price)return false;
+  S.cash-=price;sh.sold.push(n);
+  if(kind==='Item')S.items[k]++;
+  else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
+  else if(k==='parx')S.parx++;
+  else if(k==='ench'){const g=pick(open().filter(i=>!S.ench[i]));S.ench[g]=pick(Object.keys(ENCH))}
+  else if(k==='groove'&&S.open<N){S.open++;S.gbuy=(S.gbuy||0)+1;const g=ORDER[S.open-1];if(C.ench&&!S.ench[g])S.ench[g]=pick(Object.keys(ENCH))}
+  return true;
+}
+function doReroll(){const sh=S.shop;if(!sh||S.cash<sh.rr)return false;S.cash-=sh.rr;S.shop={...newShop(),rr:sh.rr+1};return true}
+// a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
+function newState(){
+  S=norm({slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:1,merges:0,over:false});
+  if(C.items)ITEMKEYS.forEach(k=>S.items[k]=1);
+  if(C.shop)S.cash=4;
+  if(C.ench){const g=open().sort(()=>rng()-.5), t=Object.keys(ENCH).sort(()=>rng()-.5);S.ench[g[0]]=t[0];S.ench[g[1]]=t[1]}
+  S.goal=newGoal();
+  const a=addCoins(S), b=addCoins(S);
+  for(const i in b)a[i]=(a[i]||0)+b[i];
+  return a;
+}
+
+// ---- moves. Each changes S and returns the messages to show (goal done, level up…). The UI animates around them.
+// how many coins a pour from f to t moves; 0 = not allowed.
+// Wild coins on top of a run can go on their own where the run can't.
+function pourCount(f,t){
+  if(f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t))return 0;
+  const src=S.slots[f],s=S.slots[t];let n=lift(src,CAP-s.length), mv=top(src.slice(-n));
+  if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&K(src[src.length-1-w])===9)w++;if(w&&w<=CAP-s.length){n=w;mv=0}}
+  return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
+}
+// goal progress outside a merge (moves, items): reward and level up right away
+function goalEv(ev){const m=track(ev);if(m.length)m.push(...levelUps());return m}
+function doMove(f,t,n){
+  const src=S.slots[f],dst=S.slots[t];
+  for(let k=0;k<n;k++)dst.push(src.pop());
+  S.rb=S.rb.map(x=>Math.max(0,x-1));
+  return goalEv({bundles:dst.slice(-n).filter(v=>v<0).length/3});
+}
+function doDeal(){S.streak=0;const add=addCoins(S);S.dealsLv++;return add}
+// use item k on groove i; null if it can't go there
+function doItem(k,i){
+  const s=S.slots[i];
+  if(k==='torch'?!frozen(i):frozen(i)||!s.length&&k!=='rainbow')return null;
+  if(k==='torch')S.ice[i]=0;
+  else if(k==='rainbow')S.rb[i]=RBN;
+  else{const n=runLen(s);
+    if(k==='hammer')s.splice(-n);
+    else for(let p=s.length-n;p<s.length;p++){if(K(s[p])===9)continue;s[p]+=s[p]<0?-1:1;S.best=Math.max(S.best,V(s[p]))}}
+  S.items[k]--;S.over=false;
+  return goalEv(k==='torch'?{thawed:1}:{});
+}
+const mergeable=()=>open().filter(i=>!frozen(i)&&ready(S.slots[i]));
+// merge grooves r (full, one value): each becomes 2 coins one value up (3 with a twin coin)
+function doMerge(r=mergeable()){
+  const add={}, merged=[], pays=[];let gain=0, cash=0;
+  r.forEach(i=>{
+    const s=S.slots[i], v=top(s)+1, g=10*(v-1)*(S.ench[i]==='gold'?2:1), twin=s.some(x=>K(x)===2);
+    const cs=C.shop?1+3*s.filter(x=>K(x)===1).length:0;cash+=cs;
+    S.slots[i]=twin?[v,v,v]:[v,v];add[i]=S.slots[i].length;gain+=g;
+    S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
+  });
+  S.xp+=gain;S.cash+=cash;
+  let thawed=0;
+  // every merge cracks every frozen groove by one
+  open().forEach(i=>{if(frozen(i)){S.ice[i]=Math.max(0,S.ice[i]-r.length);if(!S.ice[i])thawed++}});
+  const msg=thawed?['Thawed']:[];
+  msg.push(...track({merged,thawed}),...levelUps(r));
+  return {add,merged,pays,msg};
+}
+// game over: every open groove full, nothing to merge, and no item that could help
+function isOver(){
+  const free=open().filter(i=>!frozen(i)), it=S.items;
+  const rescue=C.items&&(it.hammer>0||it.up>0||it.torch>0&&open().some(frozen));
+  return free.every(i=>S.slots[i].length>=CAP)&&!free.some(i=>ready(S.slots[i]))&&!rescue;
+}
+// END RULES
+
+try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;
+  if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved)}catch(e){}
+let KEYS,COLW,ROWH,WD,HC,T,L,VBH,FS;
+// 20 colours, [fill, number]. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17).
+const PAL=[['#e4472f','#fff'],['#2f55d4','#fff'],['#f2b422','#4a3200'],['#6fa266','#fff'],['#f39ac0','#5a1736'],
+  ['#139a94','#fff'],['#8a4bb0','#fff'],['#f07b22','#fff'],['#8ccbef','#123a57'],['#8f2b35','#fff'],
+  ['#b9d63f','#2f3a07'],['#26346b','#fff'],['#f0cfa3','#5a3e1a'],['#2f6b3e','#fff'],['#d63a8e','#fff'],
+  ['#aeb3b9','#2b3036'],['#a8742a','#fff'],['#bfaaf0','#3a2470'],['#93e2c4','#11483a'],['#36322e','#fff']];
+const pal=v=>PAL[(v-1)%PAL.length];
+const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.round(c+(m-c)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const $=id=>document.getElementById(id);
+const board=$('board');
+const RAIN=['#f4a3a0','#f7c58f','#f6e38c','#b5dc9e','#a3c6f0','#c9b0ec'];
+let sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
+
+// Isometric geometry in SVG user units. Coins stand on edge with their numbered face toward the viewer;
+// a groove runs from front-right (x=L, the top coin) to back-left (x=0, the bottom coin).
+const VBW=360, INK='#1d1b26';
+function applyCfg(){
+  shapeCfg();
+  // keyboard: one key per groove, laid out like the board (QWE / ASD / ZXC; a 4th row adds the number row on top)
+  const KB=(ROWS>3?['12345']:[]).concat(['qwert','asdfg','zxcvb']);
+  KEYS=Array.from({length:N},(_,i)=>KB[Math.floor(i/COLS)][i%COLS]);
+  // geometry scales with column width; groove length stays fixed, so more coins per groove = thinner coins
+  COLW=VBW/COLS;const k=COLW/90;WD=34*k;HC=40*k;L=66*k;T=L/CAP;FS=20*k;
+  ROWH=HC+30+.5*(L+WD)+6;VBH=Math.ceil(ROWS*ROWH+4);
+  board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
+  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · Space deals · Backspace undoes`;
+}
+const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
+const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
+const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"${extra}/>`;
+const origin=i=>[(i%COLS)*COLW+.866*WD+1.5,Math.floor(i/COLS)*ROWH+HC+30];
+
+
+// goal progress outside a merge (moves, items): reward and level up right away
+function goalCheck(ev){said(goalEv(ev))}
+// show what a rules step reported (goal done, level up…)
+function said(m){if(!m.length)return;if(m.includes('Goal done'))goalPop=true;if(S.shop)undo=null;render();save();toast(m.join(' · '))}
 function drawShop(){
   const sh=S.shop;$('shop').classList.toggle('on',!!sh&&!S.over);if(!sh)return;
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
@@ -400,34 +495,18 @@ function drawShop(){
   $('bag').textContent='Your deck: '+(b.length?b.join(' · '):'no special coins yet');
   $('reroll').textContent=`Reroll $${sh.rr}`;$('reroll').disabled=S.cash<sh.rr;
 }
-function buy(n){
-  const sh=S.shop,k=sh.offers[n],kind=SHOP[k][0],price=cost(k);
-  if(sh.sold.includes(n)||S.cash<price)return;
-  S.cash-=price;sh.sold.push(n);
-  if(kind==='Item')S.items[k]++;
-  else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
-  else if(k==='parx')S.parx++;
-  else if(k==='ench'){const g=pick(open().filter(i=>!S.ench[i]));S.ench[g]=pick(Object.keys(ENCH))}
-  else if(k==='groove'&&S.open<N){S.open++;S.gbuy=(S.gbuy||0)+1;const g=ORDER[S.open-1];if(C.ench&&!S.ench[g])S.ench[g]=pick(Object.keys(ENCH))}
-  render();save();
-}
+function buy(n){if(doBuy(n)){render();save()}}
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
-$('reroll').onclick=()=>{const sh=S.shop;if(!sh||S.cash<sh.rr)return;S.cash-=sh.rr;S.shop={...newShop(),rr:sh.rr+1};render();save()};
+$('reroll').onclick=()=>{if(doReroll()){render();save()}};
 $('deckb').onclick=()=>{$('deck').classList.add('on');drawDeck()};
 $('deckx').onclick=()=>$('deck').classList.remove('on');
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
-$('shopgo').onclick=()=>{S.shop=null;document.activeElement?.blur();render();save();checkOver()};
 function newGame(){
-  S=norm({slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:1,merges:0,over:false});
-  if(C.items)ITEMKEYS.forEach(k=>S.items[k]=1);
-  if(C.shop)S.cash=4;
-  if(C.ench){const g=open().sort(()=>Math.random()-.5), t=Object.keys(ENCH).sort(()=>Math.random()-.5);S.ench[g[0]]=t[0];S.ench[g[1]]=t[1]}
-  S.goal=newGoal();
-  const a=addCoins(S), b=addCoins(S);
-  for(const i in b)a[i]=(a[i]||0)+b[i];
+  const a=newState();
   sel=-1;undo=null;busy=false;peek=null;armed=null;
   render(a);save();
 }
+$('shopgo').onclick=()=>{S.shop=null;document.activeElement?.blur();render();save();checkOver()};
 
 // a strap across a bundled coin: filled band, outlined only along its length so it reads as one tie across 3 coins
 function strap(o,a){const p=a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(','));
@@ -543,36 +622,26 @@ function tap(i,j){
   if(sel<0&&j!=null&&j<s.length-runLen(s))return showPeek(i,j);
   if(sel<0){if(s.length){sel=i;render()}return}
   if(sel===i){sel=-1;render();return}
-  const src=S.slots[sel];let n=lift(src,CAP-s.length), mv=top(src.slice(-n));
-  // wild coins on top of a run can go on their own where the run can't
-  if(!fits(top(s),mv)&&!wild(i)){let w=0;while(w<src.length&&K(src[src.length-1-w])===9)w++;if(w&&w<=CAP-s.length){n=w;mv=0}}
-  if(n>0&&(!s.length||fits(top(s),mv)||wild(i)))return move(sel,i,n);
+  const src=S.slots[sel], n=pourCount(sel,i);
+  if(n)return move(sel,i,n);
   if(s.length<CAP&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
   nope(i);
   if(s.length){sel=i;render()}
 }
 function useItem(k,i){
-  const s=S.slots[i];
-  if(k==='torch'?!frozen(i):frozen(i)||!s.length&&k!=='rainbow')return nope(i);
-  undo=JSON.stringify(S);
-  if(k==='torch')S.ice[i]=0;
-  else if(k==='rainbow')S.rb[i]=RBN;
-  else{const n=runLen(s);
-    if(k==='hammer')s.splice(-n);
-    else for(let p=s.length-n;p<s.length;p++){if(K(s[p])===9)continue;s[p]+=s[p]<0?-1:1;S.best=Math.max(S.best,V(s[p]))}}
-  S.items[k]--;armed=null;sel=-1;S.over=false;
-  render(k==='up'?{[i]:runLen(s)}:{},'pop');save();
-  goalCheck(k==='torch'?{thawed:1}:{});
+  const snap=JSON.stringify(S), m=doItem(k,i);
+  if(!m)return nope(i);
+  undo=snap;armed=null;sel=-1;
+  render(k==='up'?{[i]:runLen(S.slots[i])}:{},'pop');save();
+  said(m);
   if(!autoMerge(420))checkOver();
 }
 function move(f,t,n){
-  const src=S.slots[f],dst=S.slots[t];
   const from=[...el(f).querySelectorAll('.c')].slice(-n).map(e=>e.getBoundingClientRect());
   undo=JSON.stringify(S);
-  for(let k=0;k<n;k++)dst.push(src.pop());
-  S.rb=S.rb.map(x=>Math.max(0,x-1));
+  const m=doMove(f,t,n);
   sel=-1;render();save();
-  goalCheck({bundles:dst.slice(-n).filter(v=>v<0).length/3});
+  said(m);
   autoMerge(420);
   const sc=board.getBoundingClientRect().width/VBW;
   const to=[...el(t).querySelectorAll('.c')].slice(-n);
@@ -582,18 +651,12 @@ function move(f,t,n){
 function deal(){
   if(busy||S.over)return;
   if(S.shop)return;
-  sel=-1;undo=null;peek=null;S.streak=0;
-  const add=addCoins(S);S.dealsLv++;
+  sel=-1;undo=null;peek=null;
+  const add=doDeal();
   render(add);save();
   if(!autoMerge(650))checkOver();
 }
-function checkOver(){
-  const free=open().filter(i=>!frozen(i)), it=S.items;
-  const rescue=C.items&&(it.hammer>0||it.up>0||it.torch>0&&open().some(frozen));
-  S.over=free.every(i=>S.slots[i].length>=CAP)&&!free.some(i=>ready(S.slots[i]))&&!rescue;
-  if(S.over){render();save()}
-}
-const mergeable=()=>open().filter(i=>!frozen(i)&&ready(S.slots[i]));
+function checkOver(){S.over=isOver();if(S.over){render();save()}}
 function autoMerge(wait){
   if(!mergeable().length)return false;
   busy=true;setTimeout(()=>{busy=false;merge()},wait);return true;
@@ -604,20 +667,9 @@ function merge(){
   busy=true;sel=-1;peek=null;armed=null;
   r.forEach(i=>el(i).classList.add('squash'));
   setTimeout(()=>{
-    const add={}, merged=[];let gain=0, cash=0;
-    r.forEach(i=>{
-      const s=S.slots[i], v=top(s)+1, g=10*(v-1)*(S.ench[i]==='gold'?2:1), twin=s.some(x=>K(x)===2);
-      const cs=C.shop?1+3*s.filter(x=>K(x)===1).length:0;cash+=cs;
-      S.slots[i]=twin?[v,v,v]:[v,v];add[i]=S.slots[i].length;gain+=g;
-      S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);
-      const b=el(i).getBoundingClientRect();floatText(`+${g}`+(cs?`  $${cs}`:''),b.left+b.width/2,b.top);
-    });
-    S.xp+=gain;S.cash+=cash;
-    let thawed=0;
-    // every merge cracks every frozen groove by one
-    open().forEach(i=>{if(frozen(i)){S.ice[i]=Math.max(0,S.ice[i]-r.length);if(!S.ice[i])thawed++}});
-    const msg=thawed?['Thawed']:[];
-    msg.push(...track({merged,thawed}),...levelUps(r));
+    const {add,pays,msg}=doMerge(r);
+    pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();floatText(`+${g}`+(cs?`  $${cs}`:''),b.left+b.width/2,b.top)});
+    if(msg.includes('Goal done'))goalPop=true;if(S.shop)undo=null;
     busy=false;render(add,'pop');save();
     if(msg.length)toast(msg.join(' · '));
     checkOver();
