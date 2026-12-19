@@ -1,5 +1,7 @@
 # Items, charms and deck coins
 
+*Dec 18 2026: everything in the New consumables, New charms and New deck coins tables below is built (see CLAUDE.md, "Second batch"). So are the hazards in [board-rules.md](board-rules.md).*
+
 ## Shop rebalance (do now)
 Current prices: Smash $4, +1 $5, Thaw $3, Rainbow $5, Wild coin $6, Lucky coin $4, Twin coin $6, Extra deal $8, Enchant $7, New groove $12.
 

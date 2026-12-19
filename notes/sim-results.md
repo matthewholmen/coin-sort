@@ -2,6 +2,18 @@
 
 Run with `tools/sim/run.js` (see [tools/sim/README.md](../tools/sim/README.md)). Newest first.
 
+## Dec 18 2026 · Second batch (charms, new items and coins, hazards)
+
+25 seeds, today's defaults. The bots don't buy or use any of the new things, so this only measures the hazards and the new shop (6 offers).
+
+| Bot | Level p10 / median / p90 |
+|---|---|
+| careful | 22 / **28** / 46 |
+| sloppy | 25 / **29** / 46 |
+
+- Hazards at 30% per level-up cost the careful bot about 5 levels (33 → 28). Skill gap still ~1×.
+- Gate as first built (every pour must use it while it holds coins) was brutal: median 9, some runs dead at level 2. Switched to "first pour after each deal": median 24 with Gate as the only hazard. The other hazards alone: Sticky 30, One-way 28, Wall 25, Decay 32, Shrink 27, Lodestone 35 (12 seeds each, 30%).
+
 ## Dec 18 2026 · Baseline: mistakes don't cost anything, dealing early does
 
 100 seeds per bot (hasty: 40), today's defaults (`base`) and the bare puzzle with no extras (`core`: no shop, items, goals, bundles, ice or enchantments).

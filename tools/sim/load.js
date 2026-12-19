@@ -29,7 +29,8 @@ function seeded(seed) {
 const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'shapeCfg', 'need', 'tierOf', 'range', 'K', 'V', 'top', 'fits', 'runLen', 'lift', 'ready', 'open', 'isOpen', 'frozen', 'wild',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
-  'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver'];
+  'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
+  'CHARMS', 'HAZ', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'dealTick', 'sortGroove', 'doSell', 'hasC'];
 
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
 // Each find must appear exactly once.

@@ -5,6 +5,7 @@
 // a copy of the game state, fast (bots copy it thousands of times a game). Keep in step with the fields of S.
 const clone = S => ({ ...S, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(),
   items: { ...S.items }, bag: { ...S.bag }, pile: S.pile.slice(), goal: S.goal && { ...S.goal },
+  charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()),
   shop: S.shop && { ...S.shop, offers: S.shop.offers.slice(), sold: S.shop.sold.slice() } });
 
 // every pour the page would allow: [from, to, coins]
@@ -20,7 +21,7 @@ function legalMoves(G) {
 const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length && !G.S.slots[t].length));
 
 function settle(G) { let k = 0; while (G.mergeable().length) { G.doMerge(); k++; } return k; }
-const canDeal = G => G.open().some(i => G.S.slots[i].length < G.CAP && !G.frozen(i));
+const canDeal = G => G.open().some(i => G.roomOf(i) > 0 && !G.frozen(i));
 
 function apply(G, a) {
   if (a.type === 'move') G.doMove(...a.m);

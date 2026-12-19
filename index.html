@@ -78,7 +78,7 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 #shop h2{margin:0}
 .shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
 .shead b{font-size:22px}
-.offers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
 .offer{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;box-shadow:0 3px 0 var(--ink)}
 .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .oh svg{width:32px;height:32px;flex:none}
@@ -87,11 +87,42 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 .offer span{font-size:12px;color:var(--mute);flex:1;line-height:1.3}
 .offer i{font-style:normal;font-weight:700;align-self:flex-start;background:var(--sun);border:1.5px solid var(--ink);border-radius:6px;padding:2px 8px}
 .offer:disabled{opacity:.4;cursor:default}
+.offer.on{background:#fff6dc;box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--sun)}
+.offer.on i{background:var(--ink);color:var(--paper)}
+.offer.full i{background:#efe3d2}
+#shop .card{max-height:calc(100dvh - 32px);overflow:auto}
+#shop h3{margin:4px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#shop .note{font-size:12px;color:var(--mute);margin:4px 0 0}
+.mych{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mc{display:flex;align-items:center;gap:8px;font-size:13px}
+.mc .ico{width:26px;height:26px;flex:none}
+.mc div{flex:1;line-height:1.25}
+.mc span{color:var(--mute);font-size:12px}
+.mc button{border:1.5px solid var(--ink);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;background:#fffaf2}
+.mc.empty{color:var(--mute);font-size:12px}
 .offer.sold{opacity:.35;box-shadow:none}
 .bag{font-size:12px;color:var(--mute);margin:0 0 12px}
-.items{display:flex;gap:8px;justify-content:center;padding-top:6px}
+.items{display:flex;gap:8px;justify-content:safe center;padding:8px 8px 4px;margin:-8px -10px 0;overflow-x:auto;scrollbar-width:none}
+.items::-webkit-scrollbar{display:none}
+.charms{display:flex;gap:6px;justify-content:center;margin-top:-4px}
+.charms:empty,.fc:empty{display:none}
+.ch{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border:1.5px solid var(--ink);border-radius:14px;background:#fffaf2;font-size:12px;font-weight:700}
+.ch .ico{width:18px;height:18px}
+.fc{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-4px 0}
+.fc span{display:flex;gap:2px}
+.chip{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1.2px solid var(--ink);border-radius:4px;font-size:11px;font-weight:700;font-style:normal}
+.tray{flex:none;width:96px;height:50px;border:1.5px dashed var(--ink);border-radius:10px;background:#efe3d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.tray span{display:flex;gap:2px;min-height:20px}
+.tray.on{background:var(--sun);border-style:solid;color:var(--ink)}
+.shopb{position:relative;display:none}
+.shopb.on{display:grid;background:var(--sun);animation:shopb 1.2s ease-in-out infinite}
+@keyframes shopb{50%{transform:translateY(-3px)}}
+.shopb b{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:11px;background:#8f2b35;color:#fff;font-size:13px;display:grid;place-items:center}
+.shopb svg{width:30px;height:30px}
+.bar.near{animation:near 1s ease-in-out infinite alternate}
+@keyframes near{to{box-shadow:0 0 0 3px #f2b42266}}
 .items:empty{display:none}
-.it{position:relative;flex:1;max-width:86px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--ink);border-radius:10px;background:#fffaf2;box-shadow:0 3px 0 var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
+.it{position:relative;flex:none;width:78px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--ink);border-radius:10px;background:#fffaf2;box-shadow:0 3px 0 var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
 .it .ico{width:22px;height:22px;flex:none}
 .it b{position:absolute;top:-8px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:11px;display:grid;place-items:center}
 .it.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
@@ -157,12 +188,15 @@ footer .deal{flex:1}
     <button class="menu" id="menu" aria-label="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
   </header>
   <div class="goal" id="goal" aria-live="polite"></div>
+  <div class="charms" id="charms"></div>
   <div class="stage"><svg id="board" viewBox="0 0 360 382" role="group" aria-label="Coin grooves"></svg></div>
   <p class="hint"><small id="hint">Tap a pile, then tap where it goes</small><small class="keys" id="keys"></small></p>
+  <div class="fc" id="fc"></div>
   <div class="items" id="items"></div>
   <footer>
     <button class="undo" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="undo deckb" id="deckb" aria-label="Your deck"><span id="deckic"></span><b id="deckn"></b></button>
+    <button class="undo shopb" id="shopb" aria-label="Open the shop"><span id="shopic"></span><b>!</b></button>
     <button class="big deal" id="deal">Deal</button>
   </footer>
 </main>
@@ -180,14 +214,17 @@ footer .deal{flex:1}
   <p class="note">Values in the deal: how far below the top value the deal reaches (4 = the old dealer). Each value up is dealt: 100% = every value equally, lower = low values come far more often and the top values mostly come from merges. Keep dealing leftovers: values that have dropped below the window are still dealt while any sit on the board, so they can still be merged. Help when board is full: past half full, values already on top of a groove get dealt more, up to this much extra when the board is full.</p>
   <h3>Experiments</h3>
   <div id="xdraft"></div>
-  <p class="note">Bundles: 3 tied coins that only move together. Freeze: on level-up a groove may ice over until that many merges happen anywhere. Enchanted grooves: two at start and every newly unlocked groove (Gold pays 2×, Magnet is only dealt its own top value). Items: Smash, +1, Thaw and Rainbow (a groove takes any coin for 3 moves); one of each at start, one more per level. Level goals: one per level; Bonus pays XP and an item, Required holds the level until it's done. Cash & shop: merges pay $1, a shop opens after every level (items, deck coins, upgrades) and replaces free level-up items. Deals per level: past it, each deal drops extra coins (overtime); unused deals pay $1.</p>
+  <p class="note">Bundles: 3 tied coins that only move together. Freeze: on level-up a groove may ice over until that many merges happen anywhere. Enchanted grooves: two at start and every newly unlocked groove (Gold pays 2×, Magnet is only dealt its own top value). Items: Smash, +1, Thaw and Rainbow (a groove takes any coin for 3 moves); one of each at start, one more per level. Level goals: one per level; Bonus pays XP and an item, Required holds the level until it's done. Cash & shop: merges pay $1, a shop opens after every level (items, deck coins, upgrades) and replaces free level-up items. Deals per level: past it, each deal drops extra coins (overtime); unused deals pay $1. Charms: 3 slots of always-on bonuses bought in the shop. Hazard: chance a groove gets a hazard (Gate, One-way, Wall, Sticky, Shrinking, Lodestone, Decay) at a level-up; it lasts 2 levels. Test shop: every offer at once, handy with lots of starting cash.</p>
   <div class="row"><button class="big ghost" id="tdef">Defaults</button><button class="big deal" id="tgo">Restart</button></div>
 </div></div>
 <div class="modal" id="shop"><div class="card">
   <div class="shead"><h2 id="shopt">Shop</h2><b id="shopc">$0</b></div>
+  <p class="note" id="shopnote">Tap a card to see it, then Buy. The shop stays open until your next deal.</p>
   <div class="offers" id="offers"></div>
+  <h3>Your charms</h3>
+  <div class="mych" id="mych"></div>
   <p class="bag" id="bag"></p>
-  <div class="row"><button class="big ghost" id="reroll">Reroll</button><button class="big deal" id="shopgo">Next level</button></div>
+  <div class="row"><button class="big ghost" id="reroll">Reroll</button><button class="big deal" id="shopgo">Play on</button></div>
 </div></div>
 <div class="modal" id="deck"><div class="card">
   <div class="th"><h2>Your deck</h2><button id="deckx" aria-label="Close">×</button></div>
@@ -218,15 +255,52 @@ const DEF={cols:4,rows:3,cap:10,start:9,share:60,pmin:2,pmax:5,vals:4,sw:45,step
 // board, so leftovers can still reach 10 instead of clogging a groove for good; mercy = once the board is over half
 // full, values sitting on top of a groove get up to (1+mercy%)× weight.
 Object.assign(DEF,{win:10,skew:75,strand:1,mercy:100,share:90});
+// Dec 18 2026, second batch (notes/items.md, notes/board-rules.md): charms = 3 always-on slots bought in the shop;
+// haz = % chance per level-up that a groove gets a hazard for 2 levels; shopall = test shop that offers everything;
+// cash0 = cash at the start.
+Object.assign(DEF,{charms:1,haz:30,shopall:0,cash0:4});
 let C={...DEF};
 let CAP,N,COLS,ROWS,START,ORDER,S;
 const RBN=3; // moves a Rainbow groove stays wild (every move you make counts)
+const TR=99; // the Spare tray charm's slot: S.tray, 3 coins, never dealt to, never merges
+const TRAYCAP=3;
 // Groove enchantments: [label, floor colour]
 // (Wild used to be a permanent enchantment; Matt found it far too easy to offload onto, so it's now the Rainbow item.)
 const ENCH={gold:['GOLD ×2','#f2cf6b'],magnet:['MAGNET','#f3b3a6']};
-// Consumable items: [button label, hint while armed]
-const ITEMS={hammer:['Smash','Tap a groove to smash its top run'],up:['+1','Tap a groove: its top run goes up one value'],torch:['Thaw','Tap a frozen groove to thaw it'],rainbow:['Rainbow',`Tap a groove to make it wild for ${RBN} moves`]};
+// Consumable items: [button label, hint while armed]. INSTANT ones act on tap, with no groove to pick.
+const ITEMS={hammer:['Smash','Tap a groove to smash its top run'],up:['+1','Tap a groove: its top run goes up one value'],
+  torch:['Thaw','Tap a frozen groove to thaw it'],rainbow:['Rainbow',`Tap a groove to make it wild for ${RBN} moves`],
+  down:['−1','Tap a groove: its top run goes down one value'],swap:['Swap','Tap two grooves to swap their coins'],
+  sort:['Sort','Tap a groove to group its coins by value'],siphon:['Siphon','Tap a groove: matching top runs everywhere jump onto it'],
+  fuse:['Fuse','Tap a groove with 7+ matching coins on top to merge it now'],dyna:['Dynamite','Tap a groove to empty it'],
+  forecast:['Forecast',''],hold:['Hold',''],rewind:['Rewind','']};
 const ITEMKEYS=Object.keys(ITEMS);
+const INSTANT=['forecast','hold','rewind'];
+const STARTITEMS=['hammer','up','torch','rainbow'];
+// Charms: always on while you hold them, 3 slots. [name, what it does]
+const CHARMS={piggy:['Piggy bank','At each level-up, $1 interest per $5 you hold (up to $5).'],
+  chain:['Chain','Each merge since your last deal pays $1 more than the one before.'],
+  lean:['Lean deals','Piles are 1 coin smaller, but values rise one level sooner.'],
+  collector:['Collector','Merging the top value on the board pays double XP.'],
+  undertaker:['Undertaker','Every coin you smash or blow up pays $1.'],
+  tray:['Spare tray','A 3-coin tray to park coins in. Nothing is dealt there and it never merges.'],
+  echo:['Echo','A merge on a Gold groove drops a free coin of the new value on a neighbour.'],
+  insure:['Insurance','Your first overtime deal each level is a normal deal.'],
+  heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
+  frost:['Frostbite','Ice cracks twice as fast, and every thaw pays $2.'],
+  steady:['Steady hand','Every 5th move pays $1. Undo resets the count.'],
+  gambler:['Gambler','Shop rerolls are free, but prices are $1 higher.']};
+const CHARMKEYS=Object.keys(CHARMS);
+const hasC=(c,st=S)=>!!st.charms?.includes(c);
+// Groove hazards (notes/board-rules.md): one may land on a groove at a level-up and lasts 2 levels. [label, rule]
+const HAZ={gate:['GATE','After each deal, your first pour must go to the Gate or come from it (while it holds coins).'],
+  oneway:['ONE-WAY','You can pour into it, never out of it.'],
+  wall:['WALL','Pours only to and from grooves in its own row.'],
+  sticky:['STICKY','Coins poured in stay put until the next deal.'],
+  shrink:['SHRINK','Holds 2 fewer coins each level.'],
+  lode:['LODESTONE','Pour out of it and it becomes a Magnet until the next deal.'],
+  decay:['DECAY','Every 3rd deal, its coins drop one value.']};
+const HAZKEYS=Object.keys(HAZ);
 // Per-level goals: one per level, picked from what the board allows. g = {t,n,p,done,v?,e?}
 const GOALS={make:g=>`Make a ${g.v}`,streak:g=>`Merge ${g.n} times without dealing`,empty:g=>`Have ${g.n} empty grooves at once`,
   ench:g=>`Merge on the ${g.e[0].toUpperCase()+g.e.slice(1)} groove`,thaw:()=>'Thaw the ice',bundle:g=>`Move ${g.n} bundles`};
@@ -241,28 +315,45 @@ const need=l=>40+30*l;
 // value pacing: tier t rises every C.step levels; position p within the tier
 const tierOf=l=>[Math.floor((l-1)/C.step),(l-1)%C.step];
 const crunchLen=()=>Math.min(C.crunch,C.step-1);
-// hi = the top dealt value (starts at vals, +1 per tier); the window reaches win values down from it
-const range=l=>{const [t,p]=tierOf(l), hi=t+C.vals;return [Math.max(1,hi-C.win+1-(t>0&&p<crunchLen()?1:0)),hi]};
+// hi = the top dealt value (starts at vals, +1 per tier); the window reaches win values down from it.
+// Lean deals reads the board one level ahead.
+const range=l=>{if(S&&hasC('lean'))l++;const [t,p]=tierOf(l), hi=t+C.vals;return [Math.max(1,hi-C.win+1-(t>0&&p<crunchLen()?1:0)),hi]};
 const unlocksAt=l=>{const [t,p]=tierOf(l);return C.unlock===1||C.unlock===2&&t>0&&p===crunchLen()};
 // level at which the k-th still-locked groove (0-based) opens, or 0 if never
 const unlockLevel=k=>{if(!C.unlock)return 0;for(let l=S.level+1,n=0;l<S.level+400;l++)if(unlocksAt(l)&&n++===k)return l;return 0};
 // A coin is its value; a negative number is a bundled coin. Bundles are 3 tied coins of one value that only move
 // together, so every unbroken block of same-value bundled coins has a length divisible by 3.
-// Special deck coins add 1000×kind: 1 lucky (its merge pays $3), 2 twin (its merge makes 3 coins), 9 wild (9000, no value,
-// matches anything). V() is the value, 0 for wild; top() is the top run's value (the first non-wild from the top).
+// Special deck coins add 1000×kind (see COINK): 1 lucky, 2 twin, 3 key, 4 bomb, 5 seed, 6 lead, 7 mimic, 8 copper,
+// 9 wild, 11–13 ghost (with 1–3 deals left). Wild (9000) and an unplayed mimic (7000) have no value and match anything.
+// V() is the value, 0 for those; top() is the top run's value (the first valued coin from the top).
+const COINK={lucky:1,twin:2,key:3,bomb:4,seed:5,lead:6,mimic:7,copper:8,wild:9,ghost:13};
 const K=x=>Math.floor((x<0?-x:x)/1000);
-const V=x=>K(x)===9?0:(x<0?-x:x)%1000;
+const isW=x=>{const k=K(x);return k===9||k===7&&(x%1000)===0};
+const V=x=>isW(x)?0:(x<0?-x:x)%1000;
+const GH=x=>{const k=K(x);return k>=11&&k<=13?k-10:0};
 const top=s=>{for(let p=s.length-1;p>=0;p--){const v=V(s[p]);if(v)return v}return 0};
 const fits=(a,b)=>!a||!b||a===b;
 const runLen=s=>{let k=0;const t=top(s);while(k<s.length&&fits(V(s[s.length-1-k]),t))k++;return k};
-// how many coins of the top run can move into `room` spaces without splitting a bundle
-const lift=(s,room=CAP)=>{if(!s.length)return 0;const t=top(s);let n=0,p=s.length-1;while(p>=0&&fits(V(s[p]),t)){const k=s[p]<0?3:1;if(n+k>room)break;n+=k;p-=k}return n};
-const ready=s=>s.length===CAP&&top(s)>0&&s.every(v=>fits(V(v),top(s)));
+// a lead coin counts as 2 toward a merge
+const sz=s=>{let n=s.length;for(const x of s)if(K(x)===6)n++;return n};
+const slot=i=>i===TR?S.tray:S.slots[i];
+const hz=i=>S.hz[i]?.t;
+const capOf=(i,st=S)=>i===TR?TRAYCAP:CAP-(st.hz[i]?.t==='shrink'?st.hz[i].n:0);
+const roomOf=(i,st=S)=>Math.max(0,capOf(i,st)-sz(i===TR?st.tray:st.slots[i]));
+// how many coins of the top run can move into `room` spaces without splitting a bundle; lead coins never move,
+// so nothing under one can either
+const lift=(s,room=CAP)=>{if(!s.length)return 0;const t=top(s);let n=0,p=s.length-1;while(p>=0&&fits(V(s[p]),t)&&K(s[p])!==6){const k=s[p]<0?3:1;if(n+k>room)break;n+=k;p-=k}return n};
+const ready=s=>sz(s)>=CAP&&top(s)>0&&s.every(v=>fits(V(v),top(s)));
 const open=()=>ORDER.slice(0,S.open);
-const isOpen=i=>ORDER.indexOf(i)<S.open;
+const isOpen=i=>i===TR?hasC('tray'):ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<S.open;
 const frozen=i=>S.ice[i]>0;
 const wild=i=>S.rb[i]>0;
 const pick=a=>a[rnd(a.length)];
+const rowOf=i=>Math.floor(i/COLS);
+// grid neighbours that are open
+const nbrs=i=>[i-COLS,i+COLS,i%COLS?i-1:-1,(i+1)%COLS?i+1:-1].filter(j=>j>=0&&j<N&&isOpen(j));
+// the bottom value of a coin, with its sign and kind kept: shift(x, d) moves a coin's value by d
+const shift=(x,d)=>isW(x)?x:x<0?x-d:x+d;
 
 // the value of one dealt coin (see skew / strand / mercy above)
 function dealValue(st){
@@ -275,36 +366,40 @@ function dealValue(st){
   let r=rng()*sum;for(const [v,w] of ws)if((r-=w)<=0)return v;
   return hi;
 }
+// how many grooves a deal drops piles on
+const pilesOf=st=>Math.max(1,Math.ceil(st.open*C.share/100));
 function addCoins(st){
-  const room=ORDER.slice(0,st.open).filter(i=>st.slots[i].length<CAP&&!(st.ice[i]>0));
+  const room=ORDER.slice(0,st.open).filter(i=>roomOf(i,st)>0&&!(st.ice[i]>0));
   for(let i=room.length-1;i>0;i--){const j=rnd(i+1);[room[i],room[j]]=[room[j],room[i]]}
-  const k=Math.min(room.length,Math.max(1,Math.ceil(st.open*C.share/100)));
-  const add={}, ot=overtime(st);
+  const k=Math.min(room.length,pilesOf(st));
+  const add={}, ot=overtime(st), q=st.fq?.length?st.fq.shift():null; // Forecast: the piles' values were set in advance
   let sp=st.pile?.length?st.pile.pop():null; // one coin from your deck per deal, on top of a pile
   const hi=range(st.level)[1];
-  for(const i of room.slice(0,k)){
+  room.slice(0,k).forEach((i,n)=>{
     // Magnet only feeds values the dealer would deal anyway (not above the top value), and never fills the groove
     // to 10 by itself: the last coin has to come from you. Otherwise pressing Deal alone ratchets it up forever.
-    // Past those limits it's dealt to like any groove.
-    const s=st.slots[i], t=top(s), mag=st.ench[i]==='magnet'&&t&&t<=hi&&s.length<CAP-1?t:0;
-    let c=Math.min(CAP-s.length-(mag?1:0),C.pmin+rnd(C.pmax-C.pmin+1)+ot), v=mag||dealValue(st);
+    // Past those limits it's dealt to like any groove. A Lodestone you poured out of acts as a Magnet till the deal.
+    const s=st.slots[i], t=top(s), mg=st.ench[i]==='magnet'||st.hz[i]?.t==='lode'&&st.hz[i].n;
+    const mag=mg&&t&&t<=hi&&roomOf(i,st)>1?t:0;
+    let c=Math.min(roomOf(i,st)-(mag?1:0),Math.max(1,C.pmin+rnd(C.pmax-C.pmin+1)+ot-(hasC('lean',st)?1:0))), v=mag||(q?q[n%q.length]:dealValue(st));
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
     if(c>=3&&rng()<C.bund/100){s.push(-v,-v,-v);c-=3}
-    while(c-->0){if(!mag&&rng()<C.sw/100)v=dealValue(st);s.push(v)}
-    if(extra){s.push(sp==='wild'?9000:(sp==='lucky'?1000:2000)+v);sp=null}
-  }
+    while(c-->0){if(!mag&&!q&&rng()<C.sw/100)v=dealValue(st);s.push(v)}
+    if(extra){s.push(sp==='wild'?9000:sp==='mimic'?7000:COINK[sp]*1000+v);sp=null}
+  });
   if(sp)st.pile.push(sp);
   return add;
 }
-// deals past par this level drop one more coin per pile each, up to 3
+// deals past par this level drop one more coin per pile each, up to 3 (Insurance forgives the first)
 const par=st=>C.par?C.par+(st.parx||0):0;
-const overtime=st=>par(st)&&st.dealsLv>=par(st)?Math.min(3,st.dealsLv-par(st)+1):0;
+const overtime=st=>{const d=st.dealsLv-(hasC('insure',st)?1:0);return par(st)&&d>=par(st)?Math.min(3,d-par(st)+1):0};
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>rng()-.5)};
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
-  st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={wild:0,lucky:0,twin:0};st.pile||=[];st.shop??=null;st.gbuy??=0;
-  st.ice||=Array(N).fill(0);st.ench||=Array(N).fill('');st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;
+  st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
+  st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;
+  st.charms||=[];st.hz||=Array(N).fill(null);st.tray||=[];st.fq||=[];st.steady||=0;
   return st;
 }
 function newGoal(){
@@ -331,62 +426,113 @@ function track(ev={}){
   const out=['Goal done'];
   if(C.goals===1){const x=15+5*S.level;S.xp+=x;out.push(`+${x} XP`)}
   if(C.shop){S.cash+=3;out.push('$3')}
-  else if(C.items){const k=pick(ITEMKEYS);S.items[k]++;out.push(`${ITEMS[k][0]} item`)}
+  else if(C.items){const k=pick(STARTITEMS);S.items[k]++;out.push(`${ITEMS[k][0]} item`)}
   return out;
+}
+// hazards age at each level-up; a new one may land
+function hazards(msg,r){
+  for(const i of open()){const h=S.hz[i];if(!h)continue;
+    if(--h.lv<=0){S.hz[i]=null;continue}
+    if(h.t==='shrink')h.n=Math.min(CAP-2,h.n+2)}
+  if(rng()<C.haz/100){
+    const cand=open().filter(i=>!S.hz[i]&&!frozen(i)&&!r.includes(i));
+    if(cand.length){const g=pick(cand), t=pick(HAZKEYS);S.hz[g]={t,lv:2,n:t==='shrink'?2:t==='gate'?1:0,d:0};msg.push(`${HAZ[t][0].toLowerCase()} groove`)}}
 }
 // advance levels while XP allows (and, in Required mode, the goal is done)
 function levelUps(r=[]){
   const msg=[];
   while(S.xp>=need(S.level)&&!(C.goals===2&&S.goal&&!S.goal.done)){S.xp-=need(S.level);S.level++;msg.push(`Level ${S.level}`);
     if(C.shop&&par(S)){const b=Math.max(0,par(S)-S.dealsLv);if(b){S.cash+=b;msg.push(`$${b} for unused deals`)}}
+    if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push(`$${b} interest`)}}
     S.dealsLv=0;
     const [t,p]=tierOf(S.level);if(t>0&&p===0)msg.push(`${t+C.vals}s arrive`);
     if(unlocksAt(S.level)&&S.open<N){S.open++;msg.push('new groove');
       const g=ORDER[S.open-1];if(C.ench&&!S.ench[g]){S.ench[g]=pick(Object.keys(ENCH));msg[msg.length-1]=`new ${ENCH[S.ench[g]][0].split(' ')[0].toLowerCase()} groove`}}
-    if(C.items&&!C.shop){const k=pick(ITEMKEYS);S.items[k]++;msg.push(`${ITEMS[k][0]} item`)}
+    if(C.items&&!C.shop){const k=pick(STARTITEMS);S.items[k]++;msg.push(`${ITEMS[k][0]} item`)}
     if(rng()<C.frz/100){
       const cand=open().filter(i=>!frozen(i)&&S.slots[i].length&&!r.includes(i)&&!ready(S.slots[i]));
       if(cand.length&&open().filter(i=>!frozen(i)).length>3){const g=pick(cand);S.ice[g]=C.ice;msg.push('a groove froze')}}
+    if(C.haz)hazards(msg,r);
     S.goal=newGoal();
   }
-  if(msg.length&&C.shop){fillPile();S.shop=newShop()}
+  if(msg.length&&C.shop){fillPile();S.shop=newShop();msg.push('Shop open')}
   return msg;
 }
-// Shop offers: kind item → S.items, coin → your deck (S.bag, dealt once a level), up → upgrades.
+// Shop offers: [kind, name, description, price]. Item → S.items, Coin → your deck (S.bag, dealt once a level),
+// Charm → S.charms (3 slots), Upgrade → right away.
 const SHOP={
   hammer:['Item','Smash','Remove a groove’s top run.',4],
   up:['Item','+1','A groove’s top run goes up one value: 3s become 4s.',7],
+  down:['Item','−1','A groove’s top run goes down one value: 4s become 3s.',5],
   torch:['Item','Thaw','Clear the ice off a groove.',3],
   rainbow:['Item','Rainbow',`A groove takes any coin for ${RBN} moves.`,5],
+  swap:['Item','Swap','Two grooves swap their coins. Enchantments stay put.',5],
+  sort:['Item','Sort','Group one groove’s coins by value, biggest group on top.',8],
+  siphon:['Item','Siphon','Pick a groove: every top run of its value jumps onto it, as many as fit.',6],
+  fuse:['Item','Fuse','Merge a groove now if 7 or more matching coins sit on top.',6],
+  dyna:['Item','Dynamite','Empty a whole groove.',9],
+  forecast:['Item','Forecast','Shows the values of your next 3 deals.',3],
+  hold:['Item','Hold','Skip a deal: it counts as a deal but drops nothing.',4],
+  rewind:['Item','Rewind','Undo back to before your last deal.',6],
   wild:['Coin','Wild coin','Matches any value. Dealt once a level.',6],
   lucky:['Coin','Lucky coin','The merge it’s part of pays $3. Dealt once a level.',4],
   twin:['Coin','Twin coin','The merge it’s part of makes 3 coins, not 2. Dealt once a level.',6],
+  key:['Coin','Key coin','The merge it’s part of opens the next locked groove ($5 if none). Dealt once a level.',10],
+  bomb:['Coin','Bomb coin','Its merge knocks the top coin off each neighbouring groove. Dealt once a level.',6],
+  seed:['Coin','Seed coin','Goes up one value at every deal it sits on top. Dealt once a level.',5],
+  lead:['Coin','Lead coin','Counts as 2 toward a merge, but never moves once landed. Dealt once a level.',5],
+  ghost:['Coin','Ghost coin','Vanishes after 3 deals. Dealt once a level.',3],
+  mimic:['Coin','Mimic coin','Matches anything until you move it, then becomes what it lands on. Dealt once a level.',4],
+  copper:['Coin','Copper coin','Pays $1 every time you move it. Dealt once a level.',3],
   parx:['Upgrade','Extra deal','+1 deal per level before overtime.',8],
   ench:['Upgrade','Enchant','A random plain groove gets an enchantment.',7],
   groove:['Upgrade','New groove','Open the next locked groove now. Costs $8 more each time.',12],
+  piggy:['Charm',...CHARMS.piggy,6],chain:['Charm',...CHARMS.chain,7],lean:['Charm',...CHARMS.lean,8],
+  collector:['Charm',...CHARMS.collector,6],undertaker:['Charm',...CHARMS.undertaker,5],tray:['Charm',...CHARMS.tray,8],
+  echo:['Charm',...CHARMS.echo,6],insure:['Charm',...CHARMS.insure,5],heavy:['Charm',...CHARMS.heavy,5],
+  frost:['Charm',...CHARMS.frost,4],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
 };
-// New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…
-const cost=k=>SHOP[k][3]+(k==='groove'?8*(S.gbuy||0):0);
-const shopOk=k=>k==='parx'?C.par>0:k==='ench'?open().some(i=>!S.ench[i]):k==='groove'?S.open<N:ITEMS[k]?C.items:true;
-function newShop(){const ks=Object.keys(SHOP).filter(shopOk).sort(()=>rng()-.5);return {offers:ks.slice(0,4),sold:[],rr:1}}
-// buy shop offer n; false if it's sold or too dear
+// New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…; Gambler adds $1 to everything
+const cost=k=>SHOP[k][3]+(k==='groove'?8*(S.gbuy||0):0)+(hasC('gambler')?1:0);
+const shopOk=k=>{const t=SHOP[k][0];
+  return k==='parx'?C.par>0:k==='ench'?C.ench&&open().some(i=>!S.ench[i]):k==='groove'?S.open<N:
+    t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
+const SHOPN=6;
+// a fresh shop: 6 random offers, at least one of them a charm (the test shop offers everything)
+function newShop(){
+  const ks=Object.keys(SHOP).filter(shopOk);
+  if(C.shopall)return {offers:ks,sold:[],rr:1};
+  ks.sort(()=>rng()-.5);
+  const o=ks.slice(0,SHOPN), ch=ks.find(k=>SHOP[k][0]==='Charm');
+  if(ch&&!o.some(k=>SHOP[k][0]==='Charm'))o[SHOPN-1]=ch;
+  return {offers:o,sold:[],rr:1};
+}
+// buy shop offer n; false if it's sold, too dear, or (a charm) every slot is full
 function doBuy(n){
   const sh=S.shop,k=sh.offers[n],kind=SHOP[k][0],price=cost(k);
-  if(sh.sold.includes(n)||S.cash<price)return false;
+  if(sh.sold.includes(n)||S.cash<price||kind==='Charm'&&S.charms.length>=3)return false;
   S.cash-=price;sh.sold.push(n);
   if(kind==='Item')S.items[k]++;
   else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
+  else if(kind==='Charm')S.charms.push(k);
   else if(k==='parx')S.parx++;
   else if(k==='ench'){const g=pick(open().filter(i=>!S.ench[i]));S.ench[g]=pick(Object.keys(ENCH))}
   else if(k==='groove'&&S.open<N){S.open++;S.gbuy=(S.gbuy||0)+1;const g=ORDER[S.open-1];if(C.ench&&!S.ench[g])S.ench[g]=pick(Object.keys(ENCH))}
   return true;
 }
-function doReroll(){const sh=S.shop;if(!sh||S.cash<sh.rr)return false;S.cash-=sh.rr;S.shop={...newShop(),rr:sh.rr+1};return true}
+// sell a charm for half its price; the Spare tray has to be empty first
+const sellPrice=k=>Math.floor(SHOP[k][3]/2);
+function doSell(k){
+  if(!hasC(k)||k==='tray'&&S.tray.length)return false;
+  S.charms=S.charms.filter(c=>c!==k);S.cash+=sellPrice(k);return true;
+}
+const rerollCost=()=>hasC('gambler')?0:S.shop?.rr||1;
+function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false;S.cash-=c;S.shop={...newShop(),rr:sh.rr+1};return true}
 // a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
 function newState(){
   S=norm({slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:1,merges:0,over:false});
-  if(C.items)ITEMKEYS.forEach(k=>S.items[k]=1);
-  if(C.shop)S.cash=4;
+  if(C.items)STARTITEMS.forEach(k=>S.items[k]=1);
+  if(C.shop)S.cash=C.cash0;
   if(C.ench){const g=open().sort(()=>rng()-.5), t=Object.keys(ENCH).sort(()=>rng()-.5);S.ench[g[0]]=t[0];S.ench[g[1]]=t[1]}
   S.goal=newGoal();
   const a=addCoins(S), b=addCoins(S);
@@ -395,58 +541,129 @@ function newState(){
 }
 
 // ---- moves. Each changes S and returns the messages to show (goal done, level up…). The UI animates around them.
-// how many coins a pour from f to t moves; 0 = not allowed.
+// Why a pour from f to t isn't allowed (a hazard's name), or '' if hazards allow it.
+function blocked(f,t){
+  if(hz(f)==='oneway')return 'oneway';
+  if((hz(f)==='wall'||hz(t)==='wall')&&rowOf(f)!==rowOf(t))return 'wall';
+  if(hz(f)==='sticky'&&S.hz[f].n)return 'sticky';
+  const g=open().filter(i=>hz(i)==='gate'&&S.hz[i].n&&S.slots[i].length&&!frozen(i));
+  if(g.length&&!g.includes(f)&&!g.includes(t))return 'gate';
+  return '';
+}
+// how many coins a pour from f to t moves; 0 = not allowed. f or t may be the tray (TR).
 // Wild coins on top of a run can go on their own where the run can't.
 function pourCount(f,t){
-  if(f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t))return 0;
-  const src=S.slots[f],s=S.slots[t];let n=lift(src,CAP-s.length), mv=top(src.slice(-n));
-  if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&K(src[src.length-1-w])===9)w++;if(w&&w<=CAP-s.length){n=w;mv=0}}
+  if(f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t)||blocked(f,t))return 0;
+  const src=slot(f),s=slot(t),rm=roomOf(t);let n=lift(src,rm), mv=top(src.slice(-n));
+  if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&isW(src[src.length-1-w]))w++;if(w&&w<=rm){n=w;mv=0}}
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
 // goal progress outside a merge (moves, items): reward and level up right away
 function goalEv(ev){const m=track(ev);if(m.length)m.push(...levelUps());return m}
 function doMove(f,t,n){
-  const src=S.slots[f],dst=S.slots[t];
+  const src=slot(f),dst=slot(t), out=[];
   for(let k=0;k<n;k++)dst.push(src.pop());
+  // a mimic becomes the value it landed on; copper pays when moved
+  const tv=top(dst);let cu=0;
+  for(let p=dst.length-n;p<dst.length;p++){if(K(dst[p])===7&&isW(dst[p])&&tv)dst[p]=tv;if(K(dst[p])===8)cu++}
+  if(C.shop&&cu){S.cash+=cu;out.push(`Copper +$${cu}`)}
+  for(const i of open())if(hz(i)==='gate')S.hz[i].n=0; // the first pour after a deal is done
+  if(hz(t)==='sticky')S.hz[t].n=1;
+  if(hz(f)==='lode')S.hz[f].n=1;
+  if(hasC('steady')&&C.shop&&++S.steady%5===0){S.cash++;out.push('Steady hand +$1')}
   S.rb=S.rb.map(x=>Math.max(0,x-1));
-  return goalEv({bundles:dst.slice(-n).filter(v=>v<0).length/3});
+  return out.concat(goalEv({bundles:dst.slice(-n).filter(v=>v<0).length/3}));
 }
-function doDeal(){S.streak=0;const add=addCoins(S);S.dealsLv++;return add}
-// use item k on groove i; null if it can't go there
-function doItem(k,i){
-  const s=S.slots[i];
-  if(k==='torch'?!frozen(i):frozen(i)||!s.length&&k!=='rainbow')return null;
-  if(k==='torch')S.ice[i]=0;
-  else if(k==='rainbow')S.rb[i]=RBN;
-  else{const n=runLen(s);
-    if(k==='hammer')s.splice(-n);
-    else for(let p=s.length-n;p<s.length;p++){if(K(s[p])===9)continue;s[p]+=s[p]<0?-1:1;S.best=Math.max(S.best,V(s[p]))}}
+// what happens at every deal before coins drop (Hold too): ghosts fade, seeds grow, decay bites, sticky and lodestone reset
+function dealTick(){
+  S.streak=0;
+  for(const i of open()){
+    const s=S.slots[i], h=S.hz[i];
+    for(let p=s.length-1;p>=0;p--){const g=GH(s[p]);if(g===1)s.splice(p,1);else if(g)s[p]+=s[p]<0?1000:-1000}
+    const l=s.length-1;if(l>=0&&K(s[l])===5){s[l]=shift(s[l],1);S.best=Math.max(S.best,V(s[l]))}
+    if(h){h.n=h.t==='shrink'?h.n:h.t==='gate'?1:0;if(h.t==='decay'&&++h.d%3===0)S.slots[i]=s.map(x=>V(x)>1?shift(x,-1):x)}
+  }
+}
+function doDeal(){dealTick();S.shop=null;const add=addCoins(S);S.dealsLv++;return add}
+// a groove's coins grouped by value: biggest group on top, bundles kept in threes, wild coins on the very top
+function sortGroove(s){
+  const g=new Map();for(const x of s){if(isW(x))continue;const v=V(x);if(!g.has(v))g.set(v,[]);g.get(v).push(x)}
+  const gs=[...g.values()].map(a=>a.filter(x=>x<0).concat(a.filter(x=>x>0))).sort((a,b)=>a.length-b.length);
+  return gs.flat().concat(s.filter(isW));
+}
+const pay=n=>{if(C.shop&&hasC('undertaker')&&n){S.cash+=n;return [`Undertaker +$${n}`]}return []};
+// use item k on groove i (and j, for Swap); null if it can't go there. Rewind is the UI's job (it holds the history).
+function doItem(k,i,j){
+  let out=[];
+  if(k==='forecast'){if(S.fq.length)return null;S.fq=[0,1,2].map(()=>Array.from({length:pilesOf(S)},()=>dealValue(S)))}
+  else if(k==='hold'){dealTick();S.shop=null;S.dealsLv++;out.push('Deal skipped')}
+  else if(INSTANT.includes(k))return null;
+  else{
+    const s=S.slots[i];
+    if(i==null||!isOpen(i)||i===TR)return null;
+    if(k==='torch'){if(!frozen(i))return null;S.ice[i]=0;if(hasC('frost')&&C.shop){S.cash+=2;out.push('Frostbite +$2')}}
+    else if(frozen(i))return null;
+    else if(k==='rainbow')S.rb[i]=RBN;
+    else if(k==='swap'){if(j==null||j===i||!isOpen(j)||j===TR||frozen(j))return null;[S.slots[i],S.slots[j]]=[S.slots[j],S.slots[i]]}
+    else if(!s.length)return null;
+    else if(k==='sort')S.slots[i]=sortGroove(s);
+    else if(k==='dyna'){out=pay(s.length);S.slots[i]=[]}
+    else if(k==='siphon'){
+      const v=top(s);let moved=0;if(!v)return null;
+      for(const f of open()){const a=S.slots[f];if(f===i||frozen(f)||top(a)!==v)continue;
+        const n=lift(a,roomOf(i));for(let c=0;c<n;c++)s.push(a.pop());moved+=n}
+      if(!moved)return null;
+    }
+    else if(k==='fuse'){const n=runLen(s);if(n<7||!top(s))return null;
+      S.items[k]--;S.over=false;const m=doMerge([i],{[i]:s.length-n});return out.concat(m.msg)}
+    else{const n=runLen(s);
+      if(k==='hammer'){out=pay(n);s.splice(-n)}
+      else if(k==='up'||k==='down'){const d=k==='up'?1:-1;if(d<0&&top(s)<2)return null;
+        for(let p=s.length-n;p<s.length;p++){s[p]=shift(s[p],d);S.best=Math.max(S.best,V(s[p]))}}
+      else return null}
+  }
   S.items[k]--;S.over=false;
-  return goalEv(k==='torch'?{thawed:1}:{});
+  return out.concat(goalEv(k==='torch'?{thawed:1}:{}));
 }
 const mergeable=()=>open().filter(i=>!frozen(i)&&ready(S.slots[i]));
-// merge grooves r (full, one value): each becomes 2 coins one value up (3 with a twin coin)
-function doMerge(r=mergeable()){
-  const add={}, merged=[], pays=[];let gain=0, cash=0;
+// merge grooves r (full, one value): each becomes 2 coins one value up (3 with a twin coin, 4 with Heavy pockets).
+// keep[i] = coins at the bottom of groove i that stay (Fuse merges only the top run).
+function doMerge(r=mergeable(),keep={}){
+  const add={}, merged=[], pays=[], bombs=[], msg=[];let gain=0, cash=0;
+  let hiB=0;for(const i of open())for(const x of S.slots[i])hiB=Math.max(hiB,V(x));
   r.forEach(i=>{
-    const s=S.slots[i], v=top(s)+1, g=10*(v-1)*(S.ench[i]==='gold'?2:1), twin=s.some(x=>K(x)===2);
-    const cs=C.shop?1+3*s.filter(x=>K(x)===1).length:0;cash+=cs;
-    S.slots[i]=twin?[v,v,v]:[v,v];add[i]=S.slots[i].length;gain+=g;
+    const s=S.slots[i], b=keep[i]||0, run=s.slice(b), v=top(run)+1, has=kd=>run.filter(x=>K(x)===kd).length;
+    let g=10*(v-1)*(S.ench[i]==='gold'?2:1);if(hasC('collector')&&v-1>=hiB)g*=2;
+    const cs=C.shop?1+3*has(1)+(hasC('chain')?S.streak:0):0;cash+=cs;
+    const made=has(2)?(hasC('heavy')?4:3):2;
+    S.slots[i]=s.slice(0,b).concat(Array(made).fill(v));add[i]=made;gain+=g;
     S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
+    if(has(3)){if(S.open<N){S.open++;msg.push('Key: new groove');const n=ORDER[S.open-1];if(C.ench&&!S.ench[n])S.ench[n]=pick(Object.keys(ENCH))}else if(C.shop){cash+=5;msg.push('Key +$5')}}
+    if(has(4))bombs.push(i);
+    if(hasC('echo')&&S.ench[i]==='gold'){
+      const nb=nbrs(i).filter(j=>!frozen(j)&&!r.includes(j)&&roomOf(j)>0&&fits(top(S.slots[j]),v));
+      if(nb.length){const j=nb.find(j=>top(S.slots[j])===v)??nb[0];S.slots[j].push(v);add[j]=1;msg.push('Echo')}}
   });
+  let boom=0;
+  for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n}
+  if(bombs.length)msg.push('Boom',...pay(boom));
   S.xp+=gain;S.cash+=cash;
   let thawed=0;
-  // every merge cracks every frozen groove by one
-  open().forEach(i=>{if(frozen(i)){S.ice[i]=Math.max(0,S.ice[i]-r.length);if(!S.ice[i])thawed++}});
-  const msg=thawed?['Thawed']:[];
+  // every merge cracks every frozen groove by one (two with Frostbite)
+  open().forEach(i=>{if(frozen(i)){S.ice[i]=Math.max(0,S.ice[i]-r.length*(hasC('frost')?2:1));if(!S.ice[i]){thawed++;if(hasC('frost')&&C.shop)S.cash+=2}}});
+  if(thawed)msg.unshift('Thawed');
   msg.push(...track({merged,thawed}),...levelUps(r));
   return {add,merged,pays,msg};
 }
-// game over: every open groove full, nothing to merge, and no item that could help
+// game over: no room for a deal anywhere, nothing to merge, no item or shop offer that could help
 function isOver(){
   const free=open().filter(i=>!frozen(i)), it=S.items;
-  const rescue=C.items&&(it.hammer>0||it.up>0||it.torch>0&&open().some(frozen));
-  return free.every(i=>S.slots[i].length>=CAP)&&!free.some(i=>ready(S.slots[i]))&&!rescue;
+  if(free.some(i=>roomOf(i)>0)||free.some(i=>ready(S.slots[i])))return false;
+  if(hasC('tray')&&free.some(i=>pourCount(i,TR)))return false;
+  if(C.items&&(it.hammer>0||it.up>0||it.dyna>0||it.torch>0&&open().some(frozen)
+    ||it.down>0&&free.some(i=>top(S.slots[i])>1)||it.fuse>0&&free.some(i=>top(S.slots[i])&&runLen(S.slots[i])>=7)))return false;
+  if(S.shop&&S.shop.offers.some((k,n)=>!S.shop.sold.includes(n)&&cost(k)<=S.cash&&['hammer','up','dyna','groove'].includes(k)))return false;
+  return true;
 }
 // END RULES
 
@@ -464,6 +681,9 @@ const $=id=>document.getElementById(id);
 const board=$('board');
 const RAIN=['#f4a3a0','#f7c58f','#f6e38c','#b5dc9e','#a3c6f0','#c9b0ec'];
 let sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
+// armA = Swap's first groove; rw = the state before the last deal (for the Rewind item);
+// shopOn = shop sheet showing; offer = the card picked in the shop (buying is pick, then Buy); shopT = when it opened
+let armA=-1, rw=null, shopOn=false, offer=-1, shopT=0;
 
 // Isometric geometry in SVG user units. Coins stand on edge with their numbered face toward the viewer;
 // a groove runs from front-right (x=L, the top coin) to back-left (x=0, the bottom coin).
@@ -477,7 +697,7 @@ function applyCfg(){
   COLW=VBW/COLS;const k=COLW/90;WD=34*k;HC=40*k;L=66*k;T=L/CAP;FS=20*k;
   ROWH=HC+30+.5*(L+WD)+6;VBH=Math.ceil(ROWS*ROWH+4);
   board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
-  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · Space deals · Backspace undoes`;
+  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · Space deals · Backspace undoes · P opens the shop`;
 }
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -488,57 +708,83 @@ const origin=i=>[(i%COLS)*COLW+.866*WD+1.5,Math.floor(i/COLS)*ROWH+HC+30];
 // goal progress outside a merge (moves, items): reward and level up right away
 function goalCheck(ev){said(goalEv(ev))}
 // show what a rules step reported (goal done, level up…)
-function said(m){if(!m.length)return;if(m.includes('Goal done'))goalPop=true;if(S.shop)undo=null;render();save();toast(m.join(' · '))}
+function said(m){if(!m.length)return;if(m.includes('Goal done'))goalPop=true;render();save();toast(m.join(' · '))}
 function drawShop(){
-  const sh=S.shop;$('shop').classList.toggle('on',!!sh&&!S.over);if(!sh)return;
+  const sh=S.shop;if(!sh)shopOn=false;
+  $('shop').classList.toggle('on',shopOn&&!S.over);
+  $('shopb').classList.toggle('on',!!sh&&!S.over);
+  $('shopb').setAttribute('aria-label',sh?'Open the shop (closes when you deal)':'Shop');
+  if(!sh||!shopOn)return;
   $('shopt').textContent=`Shop · level ${S.level}`;$('shopc').textContent='$'+S.cash;
-  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=SHOP[k], price=cost(k), sold=sh.sold.includes(n);
-    return `<button class="offer${sold?' sold':''}" data-o="${n}"${sold||S.cash<price?' disabled':''}><div class="oh">${ico(k)}<small>${kind}</small></div><strong>${name}</strong><span>${desc}</span><i>${sold?'Sold':'$'+price}</i></button>`}).join('');
+  $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name,desc]=SHOP[k], price=cost(k), sold=sh.sold.includes(n), full=kind==='Charm'&&S.charms.length>=3;
+    const tag=sold?'Sold':full?'Slots full':n===offer?(S.cash<price?`Need $${price}`:`Buy $${price}`):'$'+price;
+    return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${full&&!sold?' full':''}" data-o="${n}"${sold?' disabled':''}><div class="oh">${ico(k)}<small>${kind}</small></div><strong>${name}</strong><span>${desc}</span><i>${tag}</i></button>`}).join('');
+  $('mych').innerHTML=C.charms?[0,1,2].map(n=>{const k=S.charms[n];
+    return k?`<div class="mc">${ico(k)}<div><b>${CHARMS[k][0]}</b><br><span>${CHARMS[k][1]}</span></div><button data-sell="${k}">Sell $${sellPrice(k)}</button></div>`:'<div class="mc empty">Empty charm slot</div>'}).join(''):'';
+  $('mych').previousElementSibling.style.display=C.charms?'':'none';
   const b=Object.entries(S.bag).filter(([,n])=>n).map(([k,n])=>`${SHOP[k][1]} ×${n}`);
   $('bag').textContent='Your deck: '+(b.length?b.join(' · '):'no special coins yet');
-  $('reroll').textContent=`Reroll $${sh.rr}`;$('reroll').disabled=S.cash<sh.rr;
+  const rc=rerollCost();$('reroll').textContent=rc?`Reroll $${rc}`:'Reroll free';$('reroll').disabled=S.cash<rc;
 }
-function buy(n){if(doBuy(n)){render();save()}}
+function openShop(){if(!S.shop||S.over)return;shopOn=true;offer=-1;shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
+function closeShop(){shopOn=false;offer=-1;document.activeElement?.blur();render();save();checkOver()}
+// first tap picks a card, a second tap on the picked card buys it; taps in the first 350 ms after opening are ignored
+function buy(n){
+  if(Date.now()-shopT<350)return;
+  if(offer!==n){offer=n;return render()}
+  const k=S.shop.offers[n];
+  if(SHOP[k][0]==='Charm'&&S.charms.length>=3)return toast('Sell a charm first');
+  if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
+  if(doBuy(n)){undo=null;offer=-1;render();save();toast(`Bought ${SHOP[k][1]}`)}
+}
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
-$('reroll').onclick=()=>{if(doReroll()){render();save()}};
+$('mych').onclick=e=>{const b=e.target.closest('[data-sell]');if(!b)return;const k=b.dataset.sell;
+  if(k==='tray'&&S.tray.length)return toast('Empty the tray first');if(doSell(k)){undo=null;render();save();toast(`Sold ${CHARMS[k][0]}`)}};
+$('reroll').onclick=()=>{if(doReroll()){offer=-1;render();save()}};
+$('shopb').onclick=openShop;
+$('shop').onclick=e=>{if(e.target.id==='shop')closeShop()};
 $('deckb').onclick=()=>{$('deck').classList.add('on');drawDeck()};
 $('deckx').onclick=()=>$('deck').classList.remove('on');
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 function newGame(){
   const a=newState();
-  sel=-1;undo=null;busy=false;peek=null;armed=null;
+  sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;
   render(a);save();
 }
-$('shopgo').onclick=()=>{S.shop=null;document.activeElement?.blur();render();save();checkOver()};
+$('shopgo').onclick=closeShop;
 
 // a strap across a bundled coin: filled band, outlined only along its length so it reads as one tie across 3 coins
 function strap(o,a){const p=a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(','));
   return `<polygon points="${p.join(' ')}" fill="#fffaf2"/><polyline points="${p[0]} ${p[1]}" fill="none" stroke="${INK}" stroke-width="1"/><polyline points="${p[3]} ${p[2]}" fill="none" stroke="${INK}" stroke-width="1"/>`}
+// deck coins: top edge colour and badge by kind (see COINK); ghosts show how many deals they have left
+const COINTOP={1:'#f2cf6b',2:'#ffffff',3:'#f2cf6b',4:'#36322e',5:'#9bd08a',6:'#8d9198',7:'#fffaf2',8:'#d98b4f',9:'#ffffff'};
+const BADGE={1:'$',2:'+',3:'K',4:'✱',5:'↑',6:'2',8:'¢'};
 // tie = true on the frontmost coin of a bundle: it carries the strap for all three
 function coinSVG(o,raw,j,cls,d,num,tie){
-  const v=V(raw), kd=K(raw);
-  const [c,t]=kd===9?['#fffaf2',INK]:pal(v), x0=j*T, x1=x0+T;
-  // lucky coins have a gold top edge, twin coins a white one, so they show even when buried
-  const tp=kd===1?'#f2cf6b':kd===2?'#ffffff':kd===9?'#ffffff':shade(c,1,.3);
-  let g=`<g class="c${cls}" data-j="${j}" style="--d:${d}ms">`
-    +poly(o,[[x0,WD,0],[x1,WD,0],[x1,WD,HC],[x0,WD,HC]],kd===9?'#e6d8c4':shade(c,0,.32))
+  const v=V(raw), kd=K(raw), w=isW(raw), gh=GH(raw);
+  const [c,t]=w?['#fffaf2',INK]:pal(v), x0=j*T, x1=x0+T;
+  // each deck coin has its own top edge colour, so it shows even when buried; ghosts are see-through
+  const tp=COINTOP[kd]||shade(c,1,.3);
+  let g=`<g class="c${cls}" data-j="${j}" style="--d:${d}ms${gh?';opacity:.55':''}">`
+    +poly(o,[[x0,WD,0],[x1,WD,0],[x1,WD,HC],[x0,WD,HC]],w?'#e6d8c4':shade(c,0,.32))
     +poly(o,[[x0,0,HC],[x1,0,HC],[x1,WD,HC],[x0,WD,HC]],tp)
     +poly(o,[[x1,0,0],[x1,WD,0],[x1,WD,HC],[x1,0,HC]],c);
   if(tie){const xa=x0-2*T;g+=strap(o,[[xa,WD*.36,HC],[x1,WD*.36,HC],[x1,WD*.64,HC],[xa,WD*.64,HC]])
     +strap(o,[[xa,WD,HC*.36],[x1,WD,HC*.36],[x1,WD,HC*.64],[xa,WD,HC*.64]])
     +strap(o,[[x1,WD*.36,HC],[x1,WD*.36,HC-7],[x1,WD*.64,HC-7],[x1,WD*.64,HC]])}
-  if(kd===1||kd===2){const [bx,by]=P(o,x1,WD*.84,HC*.86);
-    g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5*FS/20).toFixed(1)}" fill="${kd===1?'#f2cf6b':'#fff'}" stroke="${INK}" stroke-width="1"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(8*FS/20).toFixed(1)}" font-weight="700" fill="${INK}">${kd===1?'$':'+'}</text>`}
+  const bd=gh?String(gh):BADGE[kd];
+  if(bd){const [bx,by]=P(o,x1,WD*.84,HC*.86);
+    g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5*FS/20).toFixed(1)}" fill="${gh?'#fffaf2':COINTOP[kd]}" stroke="${INK}" stroke-width="1"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(8*FS/20).toFixed(1)}" font-weight="700" fill="${kd===4?'#fff':INK}">${bd}</text>`}
   if(v>PAL.length)g+=poly(o,[[x1,5,5],[x1,WD-5,5],[x1,WD-5,HC-5],[x1,5,HC-5]],'none',' stroke="#f6d36b" stroke-width="2"');
   if(num){const [cx,cy]=P(o,x1,WD/2,HC/2);
-    g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${kd===9?'★':v}</text>`}
+    g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${w?(kd===7?'?':'★'):v}</text>`}
   return g+'</g>';
 }
 // a short stack of one kind of coin, for the deck button and the deck sheet
 function coinIcon(raw,n=4){const w=.866*(n*T+WD), h=HC+.5*(n*T+WD);let g='';
-  for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,K(raw)===9&&j===n-1);
+  for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,isW(raw)&&j===n-1);
   return `<svg viewBox="${(-.866*WD-2).toFixed(1)} ${(-HC-2).toFixed(1)} ${(w+4).toFixed(1)} ${(h+4).toFixed(1)}" aria-hidden="true">${g}</svg>`}
-const DECK={wild:9000,lucky:1016,twin:2016}; // how each deck coin is drawn (grey face, kind's top and badge)
+const DECK={wild:9000,lucky:1016,twin:2016,key:3016,bomb:4016,seed:5016,lead:6016,mimic:7000,copper:8016,ghost:13016}; // how each deck coin is drawn (grey face, kind's top and badge)
 // Line icons (24×24, ink stroke) for items, upgrades and enchantments. Deck coins use coinIcon instead.
 const ICO={
   hammer:'<path d="M4.5 19.5l8-8"/><path d="M9.6 6.4l4-4 8 8-4 4z" fill="#d9cbb6"/><path d="M13.6 10.4l-2.8-2.8"/>',
@@ -551,6 +797,42 @@ const ICO={
   lucky:'<circle cx="12" cy="12" r="9" fill="#f2cf6b"/><path d="M14.8 8.6c-.6-.8-1.6-1.2-2.8-1.2-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.6 5.8 4.6 0 1.4-1.3 2.3-3 2.3-1.3 0-2.4-.5-3-1.4M12 5.8v1.6M12 16.4V18"/>',
   twin:'<circle cx="9" cy="10" r="6.5" fill="#fffaf2"/><circle cx="15" cy="14" r="6.5" fill="#fffaf2"/><path d="M15 11v6M12 14h6"/>',
   wild:'<circle cx="12" cy="12" r="9" fill="#fffaf2"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9L12 15l-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="'+INK+'"/>',
+  down:'<circle cx="12" cy="12" r="9" fill="#f4a3a0"/><path d="M12 7v9.5M7.5 12.5 12 17l4.5-4.5"/>',
+  swap:'<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>',
+  sort:'<rect x="3.5" y="14" width="4.5" height="6.5" rx="1" fill="#a3c6f0"/><rect x="9.75" y="9" width="4.5" height="11.5" rx="1" fill="#a3c6f0"/><rect x="16" y="3.5" width="4.5" height="17" rx="1" fill="#a3c6f0"/>',
+  siphon:'<path d="M3.5 4h17l-6.5 8v6.5l-4 2V12z" fill="#a3c6f0"/>',
+  fuse:'<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z" fill="#f6e38c"/>',
+  dyna:'<rect x="7" y="9" width="10" height="12" rx="1.5" fill="#e46b5c"/><path d="M7 13h10M12 9c0-2.5 1.5-4 4-4.5"/><path d="M18 2.5l.5 1.5M20.5 4l-1.5.5M19.5 6.5l-.8-.8"/>',
+  forecast:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="#fffaf2"/><circle cx="12" cy="12" r="3.2" fill="#a3c6f0"/>',
+  hold:'<circle cx="12" cy="12" r="9" fill="#fffaf2"/><path d="M9.5 8.5v7M14.5 8.5v7"/>',
+  rewind:'<path d="M11 6 4.5 12l6.5 6zM19.5 6 13 12l6.5 6z" fill="#c9b0ec"/>',
+  piggy:'<path d="M4 12.5c0-3.6 3.6-6 8-6 1.8 0 3.4.4 4.6 1.1L19 6v3.4c.9.9 1.5 2 1.5 3.1v1H19c-.5 1.2-1.4 2.2-2.5 2.9V20h-3v-2.2a10 10 0 0 1-3 0V20h-3v-2.8A5.5 5.5 0 0 1 4 12.5z" fill="#f4a3a0"/><path d="M10 6.7h4"/><circle cx="16" cy="10.5" r=".7" fill="'+INK+'"/>',
+  chain:'<rect x="2.5" y="8.5" width="11" height="7" rx="3.5"/><rect x="10.5" y="8.5" width="11" height="7" rx="3.5"/>',
+  lean:'<rect x="9" y="3.5" width="6" height="17" rx="1.5" fill="#b5dc9e"/><path d="M3.5 12h3M17.5 12h3M5 10l1.5 2L5 14M19 10l-1.5 2 1.5 2"/>',
+  collector:'<path d="M7 3.5h10V9a5 5 0 0 1-10 0z" fill="#f2cf6b"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4.4M12 14v4.5M8 20.5h8"/>',
+  undertaker:'<path d="M6 21V10a6 6 0 0 1 12 0v11z" fill="#d9cbb6"/><path d="M12 8.5v6M9.5 11h5M3.5 21h17"/>',
+  tray:'<path d="M3 12.5h5l1.5 2.5h5l1.5-2.5h5V20H3z" fill="#d9cbb6"/><path d="M5.5 12.5V4.5h13v8"/>',
+  echo:'<circle cx="7" cy="12" r="3.2" fill="#f2cf6b"/><path d="M12.5 7.5a6.5 6.5 0 0 1 0 9M16 4.5a10.5 10.5 0 0 1 0 15"/>',
+  insure:'<path d="M12 2.5 4.5 5.5v6c0 5 3.3 8.3 7.5 10 4.2-1.7 7.5-5 7.5-10v-6z" fill="#a3c6f0"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  heavy:'<path d="M6.5 9h11l2.5 11.5H4z" fill="#9ea2a9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/>',
+  frost:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3"/>',
+  steady:'<circle cx="12" cy="12" r="9" fill="#fffaf2"/><circle cx="12" cy="12" r="5" fill="#f4a3a0"/><circle cx="12" cy="12" r="1.4" fill="'+INK+'"/>',
+  gambler:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#fffaf2"/><circle cx="8.5" cy="8.5" r="1.4" fill="'+INK+'" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="'+INK+'" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="'+INK+'" stroke="none"/>',
+  key:'<circle cx="8" cy="12" r="4.5" fill="#f2cf6b"/><path d="M12.5 12h9M18 12v3.5M21 12v2.5"/>',
+  bomb:'<circle cx="11" cy="14" r="7" fill="#36322e"/><path d="M15.5 9l2.5-2.5"/><path d="M19 3v1.5M21.5 5H20M21 2.8l-1 1" stroke-width="1.5"/>',
+  seed:'<path d="M12 21v-8"/><path d="M12 13c0-4-3-6.5-7.5-6.5 0 4 3 6.5 7.5 6.5zM12 11c0-3.5 2.5-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5z" fill="#b5dc9e"/>',
+  lead:'<circle cx="12" cy="12" r="9" fill="#9ea2a9"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="'+INK+'" stroke="none">Pb</text>',
+  ghost:'<path d="M5 20.5V10a7 7 0 0 1 14 0v10.5l-2.3-1.8-2.4 1.8-2.3-1.8-2.3 1.8-2.4-1.8z" fill="#fffaf2"/><circle cx="9.5" cy="10.5" r="1.1" fill="'+INK+'" stroke="none"/><circle cx="14.5" cy="10.5" r="1.1" fill="'+INK+'" stroke="none"/>',
+  mimic:'<circle cx="12" cy="12" r="9" fill="#fffaf2" stroke-dasharray="3 2.2"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="'+INK+'" stroke="none">?</text>',
+  copper:'<circle cx="12" cy="12" r="9" fill="#d98b4f"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="'+INK+'" stroke="none">¢</text>',
+  gate:'<path d="M4 21V9l8-5.5L20 9v12" fill="#fffaf2"/><path d="M8.5 21v-7.5h7V21M12 13.5V21"/>',
+  oneway:'<path d="M12 3v12M7 10l5 5 5-5M4 20.5h16"/>',
+  wall:'<rect x="3" y="5" width="18" height="14" rx="1" fill="#f4a3a0"/><path d="M3 12h18M9 5v7M15 12v7"/>',
+  sticky:'<path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z" fill="#f6e38c"/>',
+  shrink:'<path d="M2.5 12h6M5.5 9l3 3-3 3M21.5 12h-6M18.5 9l-3 3 3 3M12 4v16"/>',
+  lode:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#c9c2b6"/><path d="M4.5 7.5h5M14.5 7.5h5"/>',
+  decay:'<path d="M6.5 3h11M6.5 21h11M7.5 3v2.5c0 3 4.5 4.5 4.5 6.5s-4.5 3.5-4.5 6.5V21M16.5 3v2.5c0 3-4.5 4.5-4.5 6.5s4.5 3.5 4.5 6.5V21" fill="#f6e38c"/>',
+  shop:'<path d="M5 12.5V20h14v-7.5" fill="#fffaf2"/><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M3.5 9.5h17a2.8 2.8 0 0 1-5.7 0 2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.7 0z" fill="#f2cf6b"/><path d="M10 20v-4.5h4V20"/>',
   gold:'<circle cx="12" cy="12" r="9" fill="#f2cf6b"/><path d="M12 7l1.5 3.4 3.6.3-2.8 2.4.9 3.6L12 14.8l-3.2 1.9.9-3.6-2.8-2.4 3.6-.3z" fill="#fffaf2"/>',
   magnet:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#e46b5c"/><path d="M4.5 7.5h5M14.5 7.5h5"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#fffaf2" stroke="none"/>',
 };
@@ -570,13 +852,15 @@ function laneSVG(i,add,kind){
     const [cx,cy]=P(o,L/2,WD/2,0);
     return `<g class="lane lock" aria-label="Locked groove">${poly(o,floor,'none',' stroke-dasharray="3 3" opacity=".45"')}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" letter-spacing="1.2" fill="${INK}" opacity=".5">${(u=>u?'LV '+u:'LOCKED')(unlockLevel(ORDER.indexOf(i)-S.open))}</text></g>`;
   }
-  const s=S.slots[i], up=i===sel?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+4)/6;
+  const s=S.slots[i], up=i===sel||i===armA?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+4)/6, h=S.hz[i];
   const [kx,ky]=P(o,L+2,WD+2,0), [ex,ey]=P(o,4,WD+3,0);
   let pk=null;
   if(peek&&peek.i===i){const pv=V(s[peek.j]);let b=peek.j,e=peek.j;while(b>0&&V(s[b-1])===pv)b--;while(e<s.length-1&&V(s[e+1])===pv)e++;pk=[b,e]}
   const hull=[[0,0,HC],[L,0,HC],[L,0,0],[L,WD,0],[0,WD,0],[0,WD,HC]];
-  let g=`<g class="lane${ready(s)&&!ice?' rdy':''}${ice?' ice':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${s.length?s.length+' coins, top '+top(s):'empty'}${ice?', frozen for '+ice+' merges':''}${i===sel?', selected':''}">`
-    +poly(o,floor,en?en[1]:'#e3d5c1')+(rb?RAIN.map((c,n)=>`<polygon points="${pts(o,[[-2,-2+n*bw,0],[L+2,-2+n*bw,0],[L+2,-2+(n+1)*bw,0],[-2,-2+(n+1)*bw,0]])}" fill="${c}"/>`).join('')+poly(o,floor,'none'):'')+`<polygon points="${pts(o,hull)}" fill="transparent"/>`
+  let g=`<g class="lane${ready(s)&&!ice?' rdy':''}${ice?' ice':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${s.length?s.length+' coins, top '+top(s):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+' for '+h.lv+' more level'+(h.lv>1?'s':''):''}${i===sel?', selected':''}">`
+    +poly(o,floor,en?en[1]:'#e3d5c1')+(rb?RAIN.map((c,n)=>`<polygon points="${pts(o,[[-2,-2+n*bw,0],[L+2,-2+n*bw,0],[L+2,-2+(n+1)*bw,0],[-2,-2+(n+1)*bw,0]])}" fill="${c}"/>`).join('')+poly(o,floor,'none'):'')+(h?`<polygon points="${pts(o,[[0,0,0],[L,0,0],[L,WD,0],[0,WD,0]])}" fill="#8f2b3514" stroke="#8f2b35" stroke-width="1.8" stroke-dasharray="5 3"/>`:'')
+    +(h?.t==='shrink'?(x=>poly(o,[[x,-2,0],[x,WD+2,0],[x,WD+2,HC*.55],[x,-2,HC*.55]],'#e7b3b3'))(capOf(i)*T+1):'')
+    +`<polygon points="${pts(o,hull)}" fill="transparent"/>`
     +`<text class="key" x="${(kx-4).toFixed(1)}" y="${(ky+3).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="${INK}" opacity=".45">${KEYS[i].toUpperCase()}</text>`
 ;
   let blk=0; // position within the current block of bundled coins
@@ -595,8 +879,11 @@ function laneSVG(i,add,kind){
     g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(.866,.5,-.866,.5,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${FS*.9}" font-weight="700" fill="#2a6f93">${ice}</text>`;
   }
   // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
-  if(rb||en)g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)"><svg x="-1" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[rb?'rainbow':S.ench[i]]}</svg>`
-    +`<text x="12" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="1" fill="${INK}" opacity=".75">${rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:en[0]}</text></g>`;
+  // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
+  const ics=[rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
+  if(ics.length){const lab=h?HAZ[h.t][0]+(h.t==='shrink'?` −${h.n}`:'')+` · ${h.lv} LV`:rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:en[0];
+    g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
+    +`<text x="${ics.length*12}" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="1" fill="${h?'#8f2b35':INK}" opacity="${h?1:.75}">${lab}</text></g>`}
   return g+'</g>';
 }
 function render(add={},kind='in'){
@@ -604,29 +891,37 @@ function render(add={},kind='in'){
   $('lvl').textContent=S.level;
   $('xp').style.width=Math.min(100,S.xp/need(S.level)*100)+'%';
   const gate=C.goals===2&&S.goal&&!S.goal.done&&S.xp>=need(S.level);
-  $('xpt').textContent=gate?'Finish the goal to level up':`${S.xp} / ${need(S.level)}`;
+  $('xpt').textContent=gate?'Finish the goal to level up':`${S.xp} / ${need(S.level)}`+(C.shop?' → shop':'');
+  $('xp').parentElement.classList.toggle('near',!!C.shop&&!S.shop&&S.xp/need(S.level)>=.75);
   const G=S.goal, ge=$('goal');
   ge.className='goal'+(G?.done?' done':'')+(goalPop?' pop':'');goalPop=false;
   ge.innerHTML=C.goals&&G?`<small>Goal</small><span>${GOALS[G.t](G)}</span><em>${G.done?'✓ Done':(G.n>1?G.p+'/'+G.n+' · ':'')+(C.goals===2?'to level up':'bonus')}</em>`:'';
   const [bc,bt]=pal(S.best);
   $('best').textContent=S.best;$('best').style.setProperty('--c',bc);$('best').style.setProperty('--t',bt);
-  const room=open().some(i=>S.slots[i].length<CAP&&!frozen(i));
+  const room=open().some(i=>roomOf(i)>0&&!frozen(i));
   $('deal').disabled=!room;
   const pr=par(S), ot=overtime(S);
   $('deal').classList.toggle('ot',!!ot);
-  $('deal').innerHTML='Deal'+(pr?`<span class="dl">${ot?`Overtime · +${ot} coin${ot>1?'s':''} a pile`:`${pr-S.dealsLv} of ${pr} left`}</span>`:'');
+  $('deal').innerHTML='Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${ot?`Overtime · +${ot} coin${ot>1?'s':''} a pile`:`${pr-S.dealsLv} of ${pr} left`}</span>`:'');
+  $('charms').innerHTML=C.charms?S.charms.map(k=>`<button class="ch" data-ch="${k}">${ico(k)}${CHARMS[k][0]}</button>`).join(''):'';
+  $('fc').innerHTML=S.fq.length?'<small>Next deals</small>'+S.fq.map(q=>`<span>${q.slice().sort((a,b)=>a-b).map(chip).join('')}</span>`).join(''):'';
   $('cashb').style.display=C.shop?'':'none';$('cash').textContent='$'+S.cash;
   drawShop();
   $('deckb').style.display=C.shop?'':'none';
+  $('shopic').innerHTML=ico('shop');
   if(C.shop){$('deckic').innerHTML=coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
     $('deckb').setAttribute('aria-label',`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
-  $('hint').textContent=armed?ITEMS[armed][1]:sel>=0?'Tap an empty groove or a matching coin':S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
-  $('items').innerHTML=C.items?ITEMKEYS.map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}"${S.items[k]?'':' disabled'}>${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'';
+  const sh=sel>=0&&sel!==TR&&S.hz[sel];
+  $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?HAZ[sh.t][1]:sel===TR?'Tap a groove to pour the tray onto':sel>=0?'Tap an empty groove or a matching coin':S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
+  $('items').innerHTML=(hasC('tray')?`<button class="tray${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">Spare tray<span>${S.tray.map(chip).join('')}</span></button>`:'')
+    +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
   $('over').classList.toggle('on',S.over);
   if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`;
 }
 const el=i=>board.querySelector(`[data-i="${i}"]`);
+// a small flat coin for the tray, the forecast and the like
+const chip=x=>{const v=V(x),[c,t]=v?pal(v):['#fffaf2',INK];return `<i class="chip" style="background:${c};color:${t}">${v||(K(x)===7?'?':'★')}</i>`};
 function nope(i){const e=el(i);if(!e)return;e.classList.remove('no');void e.getBBox();e.classList.add('no')}
 
 function showPeek(i,j){
@@ -634,50 +929,66 @@ function showPeek(i,j){
   peekT=setTimeout(()=>{peek=null;render()},1500);
 }
 function tap(i,j){
-  if(busy||S.over||S.shop||!isOpen(i))return;
-  const s=S.slots[i];
+  if(busy||S.over||shopOn||!isOpen(i))return;
+  const s=slot(i);
   if(peek){clearTimeout(peekT);peek=null}
-  if(armed)return useItem(armed,i);
+  if(armed){
+    if(armed==='swap'&&armA<0){if(i===TR||frozen(i))return nope(i);armA=i;return render()}
+    return armA>=0?useItem(armed,armA,i):useItem(armed,i);
+  }
   if(frozen(i)){nope(i);toast(`Frozen · ${S.ice[i]} more merge${S.ice[i]>1?'s':''}`);return}
   // with nothing selected, a tap on a buried coin (below the top run) just peeks at it
-  if(sel<0&&j!=null&&j<s.length-runLen(s))return showPeek(i,j);
+  if(i!==TR&&sel<0&&j!=null&&j<s.length-runLen(s))return showPeek(i,j);
   if(sel<0){if(s.length){sel=i;render()}return}
   if(sel===i){sel=-1;render();return}
-  const src=S.slots[sel], n=pourCount(sel,i);
+  const src=slot(sel), n=pourCount(sel,i);
   if(n)return move(sel,i,n);
-  if(s.length<CAP&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
+  const why=sel!==TR&&blocked(sel,i);
+  if(why)toast(HAZ[why][1]);
+  else if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
+  else if(roomOf(i)>0&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
   nope(i);
   if(s.length){sel=i;render()}
 }
-function useItem(k,i){
-  const snap=JSON.stringify(S), m=doItem(k,i);
-  if(!m)return nope(i);
-  undo=snap;armed=null;sel=-1;
-  render(k==='up'?{[i]:runLen(S.slots[i])}:{},'pop');save();
+function useItem(k,i,j){
+  const snap=JSON.stringify(S), m=doItem(k,i,j);
+  if(!m){if(k==='forecast')return toast('The forecast is already showing');if(armA>=0){armA=-1;render()}return nope(j??i)}
+  undo=k==='hold'?null:snap;if(k==='hold')rw=snap;armed=null;armA=-1;sel=-1;
+  render(k==='up'||k==='down'?{[i]:runLen(S.slots[i])}:{},'pop');save();
   said(m);
   if(!autoMerge(420))checkOver();
 }
+// Rewind: back to the state before the last deal, minus the Rewind used
+function rewind(){
+  if(!rw)return toast('Nothing to rewind yet: deal first');
+  const left=S.items.rewind-1;S=norm(JSON.parse(rw));S.items.rewind=left;S.over=false;
+  rw=null;undo=null;sel=-1;armed=null;armA=-1;peek=null;shopOn=false;
+  render();save();toast('Rewound to before the deal');
+}
 function move(f,t,n){
-  const from=[...el(f).querySelectorAll('.c')].slice(-n).map(e=>e.getBoundingClientRect());
+  const fe=el(f), from=fe?[...fe.querySelectorAll('.c')].slice(-n).map(e=>e.getBoundingClientRect()):null;
   undo=JSON.stringify(S);
   const m=doMove(f,t,n);
   sel=-1;render();save();
   said(m);
   autoMerge(420);
+  const te=el(t);if(!from||!te)return; // the tray isn't on the board: no flight
   const sc=board.getBoundingClientRect().width/VBW;
-  const to=[...el(t).querySelectorAll('.c')].slice(-n);
-  to.forEach((e,k)=>{const a=from[n-1-k],b=e.getBoundingClientRect();e.style.transition='none';e.style.transform=`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`});
+  const to=[...te.querySelectorAll('.c')].slice(-n);
+  to.forEach((e,k)=>{const a=from[n-1-k],b=e.getBoundingClientRect();if(!a)return;e.style.transition='none';e.style.transform=`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`});
   requestAnimationFrame(()=>requestAnimationFrame(()=>to.forEach((e,k)=>{e.style.transition=`transform .34s cubic-bezier(.3,.75,.3,1) ${k*28}ms`;e.style.transform=''})));
 }
+// the first Deal after a level-up warns that it closes a shop you haven't looked at
+function shopWarn(){if(S.shop&&!S.shop.seen){S.shop.seen=1;save();render();toast('Deal again to skip the shop');return true}return false}
 function deal(){
-  if(busy||S.over)return;
-  if(S.shop)return;
-  sel=-1;undo=null;peek=null;
+  if(busy||S.over||shopOn||shopWarn())return;
+  sel=-1;armed=null;armA=-1;peek=null;
+  rw=JSON.stringify(S);undo=null;
   const add=doDeal();
   render(add);save();
   if(!autoMerge(650))checkOver();
 }
-function checkOver(){S.over=isOver();if(S.over){render();save()}}
+function checkOver(){S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){render();save()}}
 function autoMerge(wait){
   if(!mergeable().length)return false;
   busy=true;setTimeout(()=>{busy=false;merge()},wait);return true;
@@ -690,14 +1001,14 @@ function merge(){
   setTimeout(()=>{
     const {add,pays,msg}=doMerge(r);
     pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();floatText(`+${g}`+(cs?`  $${cs}`:''),b.left+b.width/2,b.top)});
-    if(msg.includes('Goal done'))goalPop=true;if(S.shop)undo=null;
+    if(msg.includes('Goal done'))goalPop=true;if(msg.includes('Shop open'))undo=null;
     busy=false;render(add,'pop');save();
     if(msg.length)toast(msg.join(' · '));
     checkOver();
   },320);
 }
 function floatText(t,x,y){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.left=x-18+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),950)}
-let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.toggle('hi',!!S.shop);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.toggle('hi',shopOn);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
 function valid(d){return d&&Array.isArray(d.slots)&&d.slots.length===N&&typeof d.level==='number'}
@@ -705,15 +1016,24 @@ function valid(d){return d&&Array.isArray(d.slots)&&d.slots.length===N&&typeof d
 board.addEventListener('click',e=>{const l=e.target.closest('.lane[data-i]');if(!l)return;const c=e.target.closest('.c');tap(+l.dataset.i,c?+c.dataset.j:null)});
 board.addEventListener('keydown',e=>{const l=e.target.closest('.lane[data-i]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+l.dataset.i,null)}});
 $('deal').onclick=deal;
-$('undo').onclick=()=>{if(!undo||busy)return;S=norm(JSON.parse(undo));undo=null;sel=-1;peek=null;armed=null;render();save()};
-$('items').onclick=e=>{const b=e.target.closest('[data-it]');if(!b||busy||S.over)return;const k=b.dataset.it;if(!S.items[k])return;armed=armed===k?null:k;sel=-1;render()};
+$('undo').onclick=()=>{if(!undo||busy)return;S=norm(JSON.parse(undo));S.steady=0;undo=null;sel=-1;peek=null;armed=null;armA=-1;render();save()};
+$('items').onclick=e=>{
+  if(busy||S.over||shopOn)return;
+  if(e.target.closest('[data-tray]'))return tap(TR,null);
+  const b=e.target.closest('[data-it]');if(!b)return;const k=b.dataset.it;if(!S.items[k])return;
+  if(k==='rewind')return rewind();
+  if(k==='hold'&&shopWarn())return;
+  if(INSTANT.includes(k)){armed=null;armA=-1;sel=-1;return useItem(k)}
+  armed=armed===k?null:k;armA=-1;sel=-1;render()};
+$('charms').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)toast(CHARMS[b.dataset.ch][1])};
 $('menu').onclick=()=>$('ask').classList.add('on');
 const SPEC=[['cols','Columns',3,5],['rows','Rows',2,4],['cap','Coins per groove',6,12],['start','Open at start',1,20],
   ['share','Grooves dealt to',20,100,10,'%'],['pmin','Coins per pile, min',1,8],['pmax','Coins per pile, max',1,10],
   ['vals','Top value at start',2,7],['sw','Switch value chance',0,90,5,'%'],['step','Values rise every',1,9,1,' lv'],['unlock','Unlock grooves',0,2,1,'',['Off','Each level','After crunch']],['crunch','Crunch levels',0,3,1,' lv']];
 const XSPEC=[['bund','Bundle chance',0,60,5,'%'],['frz','Freeze on level-up',0,100,10,'%'],['ice','Merges to thaw',1,6],
   ['ench','Enchanted grooves',0,1,1,'',['Off','On']],['items','Items',0,1,1,'',['Off','On']],['goals','Level goals',0,2,1,'',['Off','Bonus','Required']],
-  ['shop','Cash & shop',0,1,1,'',['Off','On']],['par','Deals per level',0,10]];
+  ['shop','Cash & shop',0,1,1,'',['Off','On']],['par','Deals per level',0,10],['charms','Charms',0,1,1,'',['Off','On']],
+  ['haz','Hazard on level-up',0,100,10,'%'],['cash0','Starting cash',0,200,10,''],['shopall','Test shop',0,1,1,'',['Off','Everything']]];
 const DSPEC=[['win','Values in the deal',2,14],['skew','Each value up is dealt',30,100,5,'%'],['strand','Keep dealing leftovers',0,1,1,'',['Off','On']],['mercy','Help when board is full',0,300,50,'%']];
 let D;
 const fmt=([k,,,,,u,o])=>o?o[D[k]]:k==='par'&&!D[k]?'No limit':D[k]+(u||'');
@@ -752,8 +1072,9 @@ $('no').onclick=()=>$('ask').classList.remove('on');
 $('yes').onclick=()=>{$('ask').classList.remove('on');newGame()};
 $('again').onclick=newGame;
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('ask').classList.remove('on');$('deck').classList.remove('on');$('tune').classList.remove('on');if(sel>=0||armed){sel=-1;armed=null;render()}return}
-  if(e.defaultPrevented||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||S.shop)return;
+  if(e.key==='Escape'){$('ask').classList.remove('on');$('deck').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(e.defaultPrevented||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
+  if(e.key==='p'&&S.shop){openShop();return}
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();$('undo').click();return}
   if(mod||e.altKey)return;
