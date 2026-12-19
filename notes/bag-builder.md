@@ -100,6 +100,38 @@ What this changes in the sketch above:
 ## Built (Dec 19 2026): first prototype
 Bag mode in the New game picker. Ratio dealer over 1..top value, starting at 1–3; shop offers on values (Fewer, More, Retire, Short merge, Gold value); "Your bag" sheet; short-merge tag and gold star on the coins. Left out for now: flaws, items, charms, thicker coins. Details in CLAUDE.md under "Bag mode".
 
+## Second pass (Dec 19 2026, after Matt played the prototype)
+- The bag is always there, not only at the shop: the deck button opens "Your bag" in Bag mode, and you can spend cash on a value at any time (tap a value, tap a change, tap again to buy).
+- The shop is its own thing again, at the shop stop as in Adventure, with the usual items, charms, deck coins and upgrades. Enchanted grooves are back (Matt likes how often they show up). Bag mode = Adventure + the bag.
+- Tune → Experiments → "Start at level" (1–30): a new game starts at that level, with the values and opened grooves you'd have by then, to try the bag with more values in it. It doesn't place the map's hazards if you start on a hazard level.
+
+## Scaling and chain reactions (Matt, Dec 19 2026)
+Matt: "I'm trying to think about some of the explosive chain reaction and/or exponential or scaling effects. I think scaling effects are good." Ideas so far, as bag changes on a value:
+- **Exponential chip**: a value whose merges pay more each time they happen this run (×1.5 per merge, or +1 XP multiplier per merge). Starts weak, gets huge if you keep feeding it; a reason to keep a low value around instead of retiring it.
+- **Doubling value**: merging N makes 4 coins of N+1 instead of 2, so one merge sets up the next one. Natural chain fuel.
+- **Cascade**: when a merge of this value leaves the groove ready to merge again (the 2 new coins land on 8 matching ones), the second merge pays double. Rewards stacking a groove two merges deep.
+- **Compound interest**: each merge of this value raises its own XP by 10 for the rest of the run (a Balatro-style "this joker grows" scaler). The bag sheet shows its current pay.
+- **Echo value**: a merge of this value drops one coin of the new value on a neighbouring groove (today's Echo charm, but on a value).
+- **Chain bonus across values**: if a merge produces a value that is also Gold/short, the next merge within the same move pays ×2, ×3… (a combo counter shown on the board).
+Readability test still applies: each needs a mark on the coin, and the bag sheet row says the current number ("7s: merges pay ×3.4").
+
+## Counters to hazards, and movement rules (Matt, Dec 19 2026, loose notes)
+Matt: as the board gets more obstacles and "negative enchantments", the bag could hold power-ups on a value that let those coins ignore them. Each counter answers one hazard, so the build becomes "which hazards do I plan to ignore".
+- **Slippery** (vs Sticky): this value never sticks; it can leave a Sticky groove before the deal.
+- **Jumpy** (vs Wall): this value can be poured across a Wall.
+- **Gatecrasher** (vs Gate): pouring this value doesn't have to go through the Gate first.
+- **Climber** (vs One-way): this value can be poured out of a One-way groove.
+- **Warm** (vs ice): a merge of this value thaws the nearest frozen groove outright.
+- **Stable** (vs Decay): this value never decays.
+Mark: a small icon on the coin face, the same icon as the hazard it beats, crossed out or in a different colour, so the match reads at a glance.
+
+**Movement range (very loose):** certain values can only move certain distances. Ideas to make that concrete:
+- Each value has a reach in grooves (1s move anywhere, high values only to a neighbour), so big coins are heavy and need to be built where they'll merge.
+- Or the reverse as a bag upgrade: "7s move 1 groove further", a value-level Jumpy.
+- Distance could be grid steps (up/down/left/right like `nbrs()`) or just "same row/column".
+- Readability risk: the player needs to see the reach before tapping, e.g. grooves out of reach dim when you lift coins (the way hazards dim forbidden grooves today).
+
+## Open questions
 - Draw size: fixed (12) or the old "90% of grooves get a pile"? Fixed is easier to count.
 - Does the round refill happen at a level-up instead of when empty? Level-up refill is simpler; empty-refill makes counting matter more.
 - Does XP stay, or is a level "empty the bag N times"? A level = one bag round is very readable ("finish the bag").
