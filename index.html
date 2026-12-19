@@ -60,7 +60,8 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-ite
 .float{position:fixed;pointer-events:none;font-size:20px;font-weight:700;color:var(--ink);animation:float .9s ease-out forwards;z-index:9}
 @keyframes float{to{transform:translateY(-44px);opacity:0}}
 
-.hint{text-align:center;margin:-4px 0 0;min-height:14px}
+.hint{text-align:center;margin:-4px 0 0}
+#hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
 .goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:14px;font-weight:700;margin-top:-4px}
 .goal small{flex:none}
 .goal span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -334,7 +335,7 @@ const CHARMS={piggy:['Piggy bank','At each level-up, $1 interest per $5 you hold
 const CHARMKEYS=Object.keys(CHARMS);
 const hasC=(c,st=S)=>!!st.charms?.includes(c);
 // Groove hazards (notes/board-rules.md): one may land on a groove at a level-up and lasts 2 levels. [label, rule]
-const HAZ={gate:['GATE','After each deal, your first pour must go to the Gate or come from it (while it holds coins).'],
+const HAZ={gate:['GATE','Your first pour after each deal must go into or out of the Gate.'],
   oneway:['ONE-WAY','You can pour into it, never out of it.'],
   wall:['WALL','Pours only to and from grooves in its own row.'],
   sticky:['STICKY','Coins poured in stay put until the next deal.'],
@@ -352,7 +353,7 @@ const ADVHAZ=['gate','oneway','wall','sticky'];
 // ($8 if none are locked); past it you're in overtime and get nothing.
 const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value is dealt.',9],
   frost:['The Frost','Each deal freezes a groove. Every merge cracks the ice.',7],
-  trick:['The Trickster','Coins are dealt face-down. You only see a coin once it reaches the top (or you peek).',7]};
+  trick:['The Trickster','Coins are dealt face-down until they reach the top. Tap one to peek.',7]};
 const adv=()=>C.mode==='adventure';
 const stopOf=l=>STOPS[(l-1)%ACTLEN];
 const actOf=l=>Math.floor((l-1)/ACTLEN);
@@ -464,7 +465,7 @@ const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
-  st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;
+  st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
   st.charms||=[];st.hz||=Array(N).fill(null);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;
   return st;
 }
@@ -570,7 +571,7 @@ const SHOP={
   lead:['Coin','Lead coin','Counts as 2 toward a merge, but never moves once landed. Dealt once a level.',5],
   ghost:['Coin','Ghost coin','Vanishes after 3 deals. Dealt once a level.',3],
   mimic:['Coin','Mimic coin','Matches anything until you move it, then becomes what it lands on. Dealt once a level.',4],
-  copper:['Coin','Copper coin','Pays $1 every time you move it. Dealt once a level.',3],
+  copper:['Coin','Copper coin','Pays $1 the first time you move it after each deal. Dealt once a level.',3],
   parx:['Upgrade','Extra deal','+1 deal per level before overtime.',8],
   ench:['Upgrade','Enchant','A random plain groove gets an enchantment.',7],
   groove:['Upgrade','New groove','Open the next locked groove now. Costs $8 more each time.',12],
@@ -651,14 +652,18 @@ function pourCount(f,t){
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
 // goal progress outside a merge (moves, items): reward and level up right away
+const coppers=()=>S.slots.concat([S.tray||[]]).reduce((a,s)=>a+s.filter(x=>K(x)===8).length,0);
 function goalEv(ev){const m=track(ev);if(m.length)m.push(...levelUps());return m}
 function doMove(f,t,n){
   const src=slot(f),dst=slot(t), out=[];
   for(let k=0;k<n;k++)dst.push(src.pop());
-  // a mimic becomes the value it landed on; copper pays when moved
+  // a mimic becomes the value it landed on; copper pays when moved, once per copper coin per deal (S.cu counts
+  // this deal's payouts), so shuffling it between two empty grooves isn't a money printer
   const tv=top(dst);let cu=0;
   for(let p=dst.length-n;p<dst.length;p++){if(K(dst[p])===7&&isW(dst[p])&&tv)dst[p]=tv;if(K(dst[p])===8)cu++}
-  if(C.shop&&cu){S.cash+=cu;out.push(`Copper +$${cu}`)}
+  cu=Math.min(cu,coppers()-S.cu);
+  if(C.shop&&cu>0){S.cash+=cu;S.cu+=cu;out.push(`Copper +$${cu}`)}
+  S.fz=-1;
   for(const i of open())if(hz(i)==='gate')S.hz[i].n=0; // the first pour after a deal is done
   if(hz(t)==='sticky')S.hz[t].n=1;
   if(hz(f)==='lode')S.hz[f].n=1;
@@ -669,7 +674,7 @@ function doMove(f,t,n){
 }
 // what happens at every deal before coins drop (Hold too): ghosts fade, seeds grow, decay bites, sticky and lodestone reset
 function dealTick(){
-  S.streak=0;
+  S.streak=0;S.cu=0;S.fz=-1;
   for(const i of open()){
     const s=S.slots[i], h=S.hz[i];
     for(let p=s.length-1;p>=0;p--){const g=GH(s[p]);if(g===1)s.splice(p,1);else if(g)s[p]+=s[p]<0?1000:-1000}
@@ -680,7 +685,7 @@ function dealTick(){
 function doDeal(){dealTick();S.shop=null;const add=addCoins(S);S.dealsLv++;
   // the Frost freezes a groove at each deal (never more than 3 at once)
   if(bossOf(S.level)==='frost'&&open().filter(frozen).length<3){
-    const c=open().filter(i=>!frozen(i)&&S.slots[i].length&&!ready(S.slots[i]));if(c.length)S.ice[pick(c)]=2}
+    const c=open().filter(i=>!frozen(i)&&S.slots[i].length&&!ready(S.slots[i]));if(c.length){S.fz=pick(c);S.ice[S.fz]=2}}
   return add}
 // a groove's coins grouped by value: biggest group on top, bundles kept in threes, wild coins on the very top
 function sortGroove(s){
@@ -747,7 +752,8 @@ function doMerge(r=mergeable(),keep={}){
   S.xp+=gain;S.cash+=cash;
   let thawed=0;
   // every merge cracks every frozen groove by one (two with Frostbite)
-  open().forEach(i=>{if(frozen(i)){S.ice[i]=Math.max(0,S.ice[i]-r.length*(hasC('frost')?2:1));if(!S.ice[i]){thawed++;if(hasC('frost')&&C.shop)S.cash+=2}}});
+  // (not the groove the Frost just froze: the deal's own auto-merges would melt it before you saw it)
+  open().forEach(i=>{if(frozen(i)&&i!==S.fz){S.ice[i]=Math.max(0,S.ice[i]-r.length*(hasC('frost')?2:1));if(!S.ice[i]){thawed++;if(hasC('frost')&&C.shop)S.cash+=2}}});
   if(thawed)msg.unshift('Thawed');
   reveal();
   msg.push(...track({merged,thawed}),...levelUps(r));
@@ -1137,7 +1143,7 @@ function deal(){
   sel=-1;armed=null;armA=-1;peek=null;
   rw=JSON.stringify(S);undo=null;
   const add=doDeal();
-  render(add);save();
+  render(add);save();if(S.fz>=0)toast('The Frost froze a groove');
   if(!autoMerge(650))checkOver();
 }
 function checkOver(){S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){render();save()}}
