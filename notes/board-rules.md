@@ -12,8 +12,13 @@ Frozen grooves say "you can't use this one". Matt's ideas flip that into rules a
 | **Shrinking** | Holds 2 fewer coins each level until it thaws | Slow pressure |
 | **Magnetized-on-use** | The groove you pour from becomes Magnet until the next deal | See The Magnet in [dealers.md](dealers.md) |
 | **Decay** | Coins sitting here drop one value every N deals | Counterweight to stalling |
+| **Narrow** (built Dec 19) | Holds 6 coins, not 10, so it can't merge | A parking spot with a lid |
+| **Lane** (built Dec 19) | Only takes coins from its own column; a merge breaks it | The Wall turned sideways |
+| **Mirror** (built Dec 19) | A pour into it drops a copy coin on the far groove of its row; a merge breaks it | Every pour has a side effect to plan for |
 
 Best introduced as boss rules first (one level, then gone), and later as permanent groove types if they're fun.
+
+Built so far (Dec 19 2026): Gate, One-way, Wall, Sticky, Shrinking (Shrink), Decay, Lodestone, Narrow, Lane, Mirror. One-way, Lane and Mirror break when you merge in their groove.
 
 ## Paths
 Matt: "There's something about the motion of them moving in a certain direction." A route like X → D → W.

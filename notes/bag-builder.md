@@ -141,11 +141,17 @@ What these have in common, as a test for new ones: one rule, drawn on the board,
 - **Constraints (like Wall):** Gate, One-way and Sticky already fit. New ones: Narrow (holds 6, not 10, so it can't merge until a short-merge value lives there), Lane (only takes coins from its own column), Mirror (every pour into it also pours one coin into the groove opposite).
 - **Echo family (chain reactions):** Echo is the cleanest scaling effect so far because you see it happen. Variants: Echo on a value instead of a groove ("7s echo"), Echo that chains (the echoed coin can complete a merge, which echoes again), Echo that goes in a direction (an arrow on the groove floor, ties into Matt's "motion in a certain direction" idea in board-rules.md).
 
-**Status and build plan (Dec 19 2026, not built yet):**
-- In the game today: Gold and Magnet (enchantments, `ENCH`); Gate, One-way, Wall, Sticky, plus Shrink, Lodestone and Decay in Sandbox (hazards, `HAZ`); Echo only as a charm that fires on Gold grooves.
-- New and unbuilt: Bank, Spring, Forge, Safe; Narrow, Lane, Mirror; Echo values, chaining Echo, directional Echo.
-- How they'd slot in: new helpful grooves join `ENCH` (dealt at the start and on newly opened grooves, like Gold and Magnet); new blockers join `HAZ` and `ADVHAZ` (Adventure hazard levels and Sandbox's random hazards); Echo becomes a groove type in `ENCH` and a value change in the bag (`BAGK`). Each gets an icon, a board label and a hint, like the current ones.
-- Matt's call, open: build all three groups at once, or one at a time.
+**Status (Dec 19 2026): built, all three groups at once.** Details in CLAUDE.md ("Keepers").
+- Helpful grooves in `ENCH`: Bank, Spring, Forge, Safe, Echo (next to Gold and Magnet). A new game always gets a Gold groove plus one other.
+- Blockers in `HAZ` and `ADVHAZ`: Narrow (holds 6), Lane (own column only), Mirror (a pour into it drops a copy on the groove opposite). Lane and Mirror break on a merge in their groove, like One-way; Narrow can't merge, so it stays timed.
+- Echo family: Echo groove; Echo value in Bag mode ("Echo 7s", $6 in the bag sheet, a lilac echo badge on the coin face); chains (an echoed or sprung coin that completes a groove merges at once, up to 6 in a row).
+- Choices made while building, open to Matt's playtest:
+  - Spring and Echo aim automatically (matching top first, else empty; up, down, left, right) and an arrow badge between the grooves shows where they'd land right now. That's the "aim": you prepare the neighbour. A fixed-direction Echo wasn't built.
+  - "Opposite" for the Mirror = the far groove of the same row (columns mirrored: 1↔4, 2↔3 on a 4-wide board). It's marked with a dashed red outline and a red mirror badge.
+  - Mirror copies are new coins (clutter), not taken from the source: that's what makes it a blocker.
+  - Bank pays its bonus on top of the usual $1 per merge: 1st merge there +$1, 2nd +$2…
+- Puzzle mode (Dec 20): to try them all quickly, a short mode where every groove is enchanted and the layout is re-dealt each level; clear 5 levels in as few deals as you can. See CLAUDE.md.
+- Still open: whether any of these should become defaults (always on the board) like Gold, and whether the "breaks on a merge" rule should spread to Wall, Gate and Sticky.
 
 ## Open questions
 - Draw size: fixed (12) or the old "90% of grooves get a pile"? Fixed is easier to count.

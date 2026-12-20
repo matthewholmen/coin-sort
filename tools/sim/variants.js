@@ -18,5 +18,15 @@ module.exports = {
   // the modes on the new-game screen (Dec 19 2026); keep in step with MODES in index.html
   adventure: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 } },
   bag: { cfg: { mode: 'bag', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0, bag: 1, vals: 3 } },
+  // Adventure before the Dec 19 keepers: only Gold and Magnet grooves, only Gate / One-way / Wall / Sticky hazards
+  advold: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 },
+    patches: [
+      ["const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror'];", "const ADVHAZ=['gate','oneway','wall','sticky'];"],
+      ["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['gold','magnet'];"],
+    ] },
+  // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
+  newench: { cfg: { mode: 'sandbox', haz: 0 }, patches: [["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['bank','spring','forge','safe','echo'];"]] },
+  newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ);", "const HAZKEYS=['narrow','lane','mirror'];"]] },
+  puzzle: { cfg: { mode: 'puzzle', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 0, haz: 0, unlock: 0, start: 12, puz: 1 } },
   classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },
 };
