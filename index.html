@@ -373,17 +373,17 @@ const CHARMS={piggy:['Piggy bank','At each level-up, $1 interest per $5 you hold
 const CHARMKEYS=Object.keys(CHARMS);
 const hasC=(c,st=S)=>!!st.charms?.includes(c);
 // Groove hazards (notes/board-rules.md): one may land on a groove at a level-up and lasts 2 levels. [label, rule]
-const HAZ={gate:['GATE','Your first pour after each deal must go into or out of the Gate.'],
-  oneway:['ONE-WAY','Pour in, never out. A merge in it breaks the One-way.'],
-  wall:['WALL','Pours only to and from grooves in its own row.'],
-  sticky:['STICKY','Coins poured in stay put until the next deal.'],
+const HAZ={gate:['GATE','Your first move after each deal must go into or out of the Gate.'],
+  oneway:['ONE-WAY','Coins go in, never out. A merge in it breaks the One-way.'],
+  wall:['WALL','Moves only to and from grooves in its own row.'],
+  sticky:['STICKY','Coins moved in stay put until the next deal.'],
   shrink:['SHRINK','Holds 2 fewer coins each level.'],
-  lode:['LODESTONE','Pour out of it and it becomes a Magnet until the next deal.'],
+  lode:['LODESTONE','Move coins out of it and it becomes a Magnet until the next deal.'],
   decay:['DECAY','Every 3rd deal, its coins drop one value.'],
   // Dec 19 2026 keepers: three more plain "no"s in the spirit of the Wall
   narrow:['NARROW','Holds only 6 coins, so nothing merges here.'],
   lane:['LANE','Takes coins only from its own column. A merge in it breaks the Lane.'],
-  mirror:['MIRROR','A pour into it drops one more coin on the groove opposite. A merge breaks it.']};
+  mirror:['MIRROR','A move into it drops one more coin on the groove opposite. A merge breaks it.']};
 const HAZKEYS=Object.keys(HAZ);
 const NARROW=6;
 const BREAKS=['oneway','lane','mirror']; // hazards that a merge in their groove breaks for good
@@ -908,7 +908,7 @@ function isOver(){
 // keeps it only if puzSolve() finds it solvable in at least `min` pours (≤ max). The limit is the fewest pours + slack.
 // S.pz = {n: index in PZL, g: goal, mv: pours made, lim, par: fewest possible, run: merges since the last pour,
 // ch: longest chain, ec: echoes, sp: springs, mk: highest coin merged, res: 'win' | 'lose' | null, init: the board}.
-const PZGOAL={echo:g=>'Set off the Echo',chain:g=>`${g.n} merges from one pour`,make:g=>`Make a ${g.v}`};
+const PZGOAL={echo:g=>'Set off the Echo',chain:g=>`${g.n} merges in one move`,make:g=>`Make a ${g.v}`};
 function puzDone(st=S){const p=st.pz, g=p?.g;return !!g&&(g.t==='echo'?p.ec>=g.n:g.t==='chain'?p.ch>=g.n:g.t==='make'?p.mk>=g.v:false)}
 const pzClone=st=>({...st,slots:st.slots.map(a=>a.slice()),hz:st.hz.map(h=>h&&{...h}),rb:st.rb.slice(),ice:st.ice.slice(),bk:st.bk.slice(),pz:{...st.pz},items:{...st.items}});
 // fewest pours (1..max) that reach the goal from S, or -1. Iterative deepening over every legal pour; merges settle
@@ -961,15 +961,15 @@ function pzDomino(){
 // [id, chapter, title, icons, rule (the intro card and the hint), goal, make(), {min, max, slack, fixed}]
 const PZL=[
   {id:'c1',ch:'Chain reactions',t:'Echo',ic:['echo'],rule:ENCH.echo[2],
-    goal:{t:'echo',n:1},slack:0,fixed:1,make(){S.ench[1]='echo';S.slots=[[3],Array(9).fill(3),[4,4,4],[],[2,2],[]]}},
-  {id:'c2',ch:'Chain reactions',t:'Aim the echo',ic:['echo'],rule:'The arrow shows where the free coin lands. Clear the way to a merge.',
-    goal:{t:'chain',n:2},min:2,make(){pzAim('echo',9)}},
+    gt:'Merge on the Echo groove',goal:{t:'echo',n:1},slack:0,fixed:1,make(){S.ench[1]='echo';S.slots=[[3],Array(9).fill(3),[4,4,4],[],[2,2],[]]}},
+  {id:'c2',ch:'Chain reactions',t:'Aim the echo',ic:['echo'],rule:'The arrow shows where its coin lands (✕: nowhere). Aim it at a merge.',
+    gt:'Echo finishes a groove',gd:'Make the echo’s free coin finish another groove',goal:{t:'chain',n:2},min:2,make(){pzAim('echo',9)}},
   {id:'c3',ch:'Chain reactions',t:'Spring',ic:['spring'],rule:'A Spring throws its new coins next door, to a match before an empty.',
-    goal:{t:'chain',n:2},min:2,make(){pzAim('spring',8)}},
+    gt:'Spring finishes a groove',gd:'Make the Spring’s coins finish another groove',goal:{t:'chain',n:2},min:2,make(){pzAim('spring',8)}},
   {id:'c4',ch:'Chain reactions',t:'Forge',ic:['forge'],rule:'A Forge groove’s merge makes 3 coins, not 2. Count what you need.',
     goal:{t:'make',v:0},min:2,make(){pzForge()}},
   {id:'c5',ch:'Chain reactions',t:'Domino',ic:['echo','spring'],rule:'The Echo feeds the Spring, the Spring feeds its neighbour: three merges.',
-    goal:{t:'chain',n:3},min:1,make(){pzDomino()}},
+    gt:'3 merges in 1 move',gd:'Set off three merges with a single move',goal:{t:'chain',n:3},min:1,make(){pzDomino()}},
 ];
 // deal puzzle n into S (a recipe tries boards until one passes the solver); returns S
 function puzStart(n){
@@ -1020,7 +1020,8 @@ try{PR={best:{},...JSON.parse(localStorage.getItem('coinsort.puz'))}}catch(e){}
 const savePR=()=>{try{localStorage.setItem('coinsort.puz',JSON.stringify(PR))}catch(e){}};
 const pzOk=k=>k===0||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
 const pzNext=()=>{const k=PZL.findIndex(P=>PR.best[P.id]==null);return k<0?0:k};
-const pzGoalText=()=>PZGOAL[S.pz.g.t](S.pz.g);
+const pzGoalLong=()=>PZL[S.pz.n].gd||pzGoalText(); // the card's full sentence
+const pzGoalText=()=>PZL[S.pz.n].gt||PZGOAL[S.pz.g.t](S.pz.g); // a puzzle's own goal words (gt) win
 // start puzzle n (a fresh board for a recipe), with its intro card
 function puzGo(n){const a=Object.fromEntries(newState(n).slots.map((s,i)=>[i,s.length]));sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;pzCard=true;render(a);save()}
 // after every pour and merge chain: solved, or out of moves?
@@ -1034,7 +1035,7 @@ function drawCard(){
   const on=pzCard&&C.puz&&!!S.pz;$('pzc').classList.toggle('on',on);if(!on)return;
   const P=PZL[S.pz.n];$('pzch').textContent=`${P.ch} · ${S.pz.n+1} of ${PZL.length}`;$('pzh').textContent=P.t;
   $('pzi').innerHTML=P.ic.map(ico).join('');$('pzr').textContent=P.rule;
-  $('pzg').textContent=`Goal: ${pzGoalText()} in ${S.pz.lim} pour${S.pz.lim>1?'s':''}.`}
+  $('pzg').textContent=`Goal: ${pzGoalLong()}. You have ${S.pz.lim} move${S.pz.lim>1?'s':''}.`}
 $('pzgo').onclick=()=>{pzCard=false;render()};
 
 // Isometric geometry in SVG user units. Coins stand on edge with their numbered face toward the viewer;
@@ -1337,6 +1338,9 @@ function overSVG(){
     if(!sp&&!ec)continue;
     const j=aimOf(i,v+1,sp?2+(s.some(x=>K(x)===2)?1:0):1);
     if(j>=0)g+=arrow(mid(i),mid(j),sp?ENCH.spring[1]:ENCH.echo[1]);
+    // nowhere to land right now: a grey ✕ badge by the front corner, so a missing arrow isn't a mystery
+    else if(e==='spring'||e==='echo'){const [x,y]=P(origin(i),L+9,WD*.5,0), k=4;
+      g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#e4ddd2" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2 2"/><path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`}
   }
   const ch=(x,y,d)=>`<polyline points="${(x-6).toFixed(1)},${(y-3*d).toFixed(1)} ${x.toFixed(1)},${(y+3*d).toFixed(1)} ${(x+6).toFixed(1)},${(y-3*d).toFixed(1)}" fill="none" stroke="#8f2b35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const i of open())if(hz(i)==='lane'){const o=origin(i), [x]=mid(i), [bx,by]=P(o,L+10,WD*.45,0);g+=ch(x,P(o,0,0,HC)[1]-7,1)+ch(bx,by,-1)}
@@ -1357,7 +1361,7 @@ function render(add={},kind='in'){
   drawMap();
   const G=S.goal, ge=$('goal');
   ge.className='goal'+(G?.done?' done':'')+(goalPop?' pop':'');goalPop=false;
-  if(pz){const p=S.pz, d=puzDone();ge.className='goal'+(d?' done':'');ge.innerHTML=`<span>${pzGoalText()}</span><em>${d?'✓ Done':`${Math.max(0,p.lim-p.mv)} pour${p.lim-p.mv===1?'':'s'} left`}</em>`} // no 'Goal' label: room at 320px
+  if(pz){const p=S.pz, d=puzDone();ge.className='goal'+(d?' done':'');ge.innerHTML=`<span>${pzGoalText()}</span><em>${d?'✓ Done':`${Math.max(0,p.lim-p.mv)} move${p.lim-p.mv===1?'':'s'} left`}</em>`} // no 'Goal' label: room at 320px
   else ge.innerHTML=C.goals&&G?`<small>Goal</small><span>${GOALS[G.t](G)}</span><em>${G.done?'✓ Done':(G.n>1?G.p+'/'+G.n+' · ':'')+(C.goals===2?'to level up':'bonus')}</em>`:'';
   const [bc,bt]=pal(S.best);
   $('best').textContent=S.best;$('best').style.setProperty('--c',bc);$('best').style.setProperty('--t',bt);
@@ -1377,22 +1381,22 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
-  $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?HAZ[sh.t][1]:sel===TR?'Tap a groove to pour the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: pour these into the Gate'
+  $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?HAZ[sh.t][1]:sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?ENCH[S.ench[sel]][2]
     :sel>=0?'Tap an empty groove or a matching coin'
-    :gates().length?'Gate: your first pour this deal must go into it or out of it':pz?PZL[S.pz.n].rule:bk?BOSS[bk][1]:S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
+    :gates().length?'Gate: your first move this deal must go into it or out of it':pz?PZL[S.pz.n].rule:bk?BOSS[bk][1]:S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
   $('items').innerHTML=(hasC('tray')?`<button class="tray${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">Spare tray<span>${S.tray.map(chip).join('')}</span></button>`:'')
     +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
   $('over').classList.toggle('on',S.over||win||!!res);
-  $('overh').textContent=res?(res==='win'?'Solved!':'Out of pours'):win?'Run won!':'No room left';
+  $('overh').textContent=res?(res==='win'?'Solved!':'Out of moves'):win?'Run won!':'No room left';
   $('again').textContent=res?(res==='win'?(S.pz.n<PZL.length-1?'Next puzzle':'Back to puzzle 1'):'Try again'):win?'Keep going':'Play again';
   const fx=pz&&PZL[S.pz.n].fixed;$('again2').style.display=res&&!(fx&&res==='lose')?'':'none';
   if(res)$('again2').textContent=res==='win'?(fx?'Play it again':'New board'):'New board';
   if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`+(adv()?` Act ${actOf(S.level)+1}.`:'');
   if(win)$('overt').textContent=`You beat all ${ACTS} bosses. Keep going for a higher coin: the bosses come round again.`;
-  if(res){const p=S.pz;$('overt').textContent=res==='win'?`In ${p.mv} pour${p.mv>1?'s':''}. `+(p.mv<=p.par?'That’s the fewest possible.':`It can be done in ${p.par}.`)+(p.n===PZL.length-1?' Chapter complete! More chapters to come.':'')
-    :`${pzGoalText()} in ${p.lim} pour${p.lim>1?'s':''}. Try the same board again, or deal a new one.`}
+  if(res){const p=S.pz;$('overt').textContent=res==='win'?`In ${p.mv} move${p.mv>1?'s':''}. `+(p.mv<=p.par?'That’s the fewest possible.':`It can be done in ${p.par}.`)+(p.n===PZL.length-1?' Chapter complete! More chapters to come.':'')
+    :`Goal: ${pzGoalLong()}, in ${p.lim} move${p.lim>1?'s':''}. Try again, or get a new board.`}
   drawCard();
 }
 // the Adventure strip: this act's 6 stops, and what's ahead
