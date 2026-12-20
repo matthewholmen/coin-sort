@@ -141,6 +141,12 @@ What these have in common, as a test for new ones: one rule, drawn on the board,
 - **Constraints (like Wall):** Gate, One-way and Sticky already fit. New ones: Narrow (holds 6, not 10, so it can't merge until a short-merge value lives there), Lane (only takes coins from its own column), Mirror (every pour into it also pours one coin into the groove opposite).
 - **Echo family (chain reactions):** Echo is the cleanest scaling effect so far because you see it happen. Variants: Echo on a value instead of a groove ("7s echo"), Echo that chains (the echoed coin can complete a merge, which echoes again), Echo that goes in a direction (an arrow on the groove floor, ties into Matt's "motion in a certain direction" idea in board-rules.md).
 
+**Status and build plan (Dec 19 2026, not built yet):**
+- In the game today: Gold and Magnet (enchantments, `ENCH`); Gate, One-way, Wall, Sticky, plus Shrink, Lodestone and Decay in Sandbox (hazards, `HAZ`); Echo only as a charm that fires on Gold grooves.
+- New and unbuilt: Bank, Spring, Forge, Safe; Narrow, Lane, Mirror; Echo values, chaining Echo, directional Echo.
+- How they'd slot in: new helpful grooves join `ENCH` (dealt at the start and on newly opened grooves, like Gold and Magnet); new blockers join `HAZ` and `ADVHAZ` (Adventure hazard levels and Sandbox's random hazards); Echo becomes a groove type in `ENCH` and a value change in the bag (`BAGK`). Each gets an icon, a board label and a hint, like the current ones.
+- Matt's call, open: build all three groups at once, or one at a time.
+
 ## Open questions
 - Draw size: fixed (12) or the old "90% of grooves get a pile"? Fixed is easier to count.
 - Does the round refill happen at a level-up instead of when empty? Level-up refill is simpler; empty-refill makes counting matter more.
