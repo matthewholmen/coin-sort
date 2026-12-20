@@ -56,6 +56,6 @@ With no shop buys, the ratio dealer (all values 1..top, no window, no items) las
 
 ## Keepers and Puzzle mode (Dec 20 2026, 40 seeds, careful / sloppy bots)
 - Adventure before the keepers (`advold`): median level 16 / 16. After (`adventure`): 17 / 17. The new grooves and blockers add a little room; nothing breaks, skill gap still ~1×.
-- Puzzle (`puzzle`): median level 17 / 17; p10 11 (careful) and 8 (sloppy), so the lookahead bots nearly always clear the 5 levels. A greedy bot cleared 7 of 10 in 15–27 deals. The deal count is the real score.
+- Puzzle, first version (one dense board, since replaced): median level 17 / 17, so the lookahead bots nearly always cleared its 5 levels. The chapter puzzles that replaced it are checked by `tools/sim/puzzles.js` instead.
 - Stress tests, greedy bot, 20 seeds: `newench` (only the new grooves) median 8; `newhaz` (a new blocker every level) median 5; `bag` 6. All games end normally.
 - Bug found by the first run: two Safe grooves let `isOver` see a Safe→Safe pour as a way out, so a full board never ended (the sim looped). Fixed: only a pour from a groove a deal can reach counts.

@@ -150,7 +150,7 @@ What these have in common, as a test for new ones: one rule, drawn on the board,
   - "Opposite" for the Mirror = the far groove of the same row (columns mirrored: 1↔4, 2↔3 on a 4-wide board). It's marked with a dashed red outline and a red mirror badge.
   - Mirror copies are new coins (clutter), not taken from the source: that's what makes it a blocker.
   - Bank pays its bonus on top of the usual $1 per merge: 1st merge there +$1, 2nd +$2…
-- Puzzle mode (Dec 20): to try them all quickly, a short mode where every groove is enchanted and the layout is re-dealt each level; clear 5 levels in as few deals as you can. See CLAUDE.md.
+- Puzzle mode (Dec 20): first tried as one dense board with every groove enchanted ("way too many things"); now chapters of small puzzles that teach one groove at a time, a hand-made first board then solver-checked random ones. Chapter 1 = Echo, Spring, Forge. See CLAUDE.md.
 - Still open: whether any of these should become defaults (always on the board) like Gold, and whether the "breaks on a merge" rule should spread to Wall, Gate and Sticky.
 
 ## Open questions

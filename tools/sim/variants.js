@@ -27,6 +27,5 @@ module.exports = {
   // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
   newench: { cfg: { mode: 'sandbox', haz: 0 }, patches: [["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['bank','spring','forge','safe','echo'];"]] },
   newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ);", "const HAZKEYS=['narrow','lane','mirror'];"]] },
-  puzzle: { cfg: { mode: 'puzzle', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 0, haz: 0, unlock: 0, start: 12, puz: 1 } },
   classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },
 };
