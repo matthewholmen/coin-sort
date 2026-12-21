@@ -99,3 +99,6 @@ A Sonnet 5.5 subagent can take the steps one by one, using this file as its brie
 - **Gold pays $3 a merge** (no XP bonus). Special trays by chapter: `CENCH`. Shop stock by chapter: `SHOPCH`. Items capped at 5, drop in the shop. New games start with $0 and no items; the first shop gives a free Smash.
 - **Obstacles** on level 3: (act number) of them, new ones first, repeats from the ones already taught; leftovers cleared when the boss starts. Face-down is an obstacle too (about half the piles).
 - Live plays only the campaign; a save from another mode starts fresh. Rewording, title screen, square item bar and roads still to do (steps 3+).
+
+## Step 4 as built (Dec 21 2026)
+Words done in `dev/index.html` (every table, toast, card, hint, aria-label and static HTML string); the vocabulary, the limits and how the campaign Guide works are in CLAUDE.md ("Words"). `node tools/words.js` lists the jargon left (only code keys and XP in the old modes). Not in the table above, also changed: Reroll → New offers, coin value → number, the shop title ("Shop · Ch. 8"), "Overtime" on the Deal button → "Out of deals". Challenges are not hidden until act 1 is cleared (the campaign has none yet; dev shows them as before).
