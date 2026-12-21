@@ -1624,7 +1624,7 @@ function drawDeck(){
 // Curses are built, not tinted: each is a solid shape that acts out its rule, lit like the coins (light top, base face, dark
 // side), so the board reads without the labels. Floor colour is kept for the helpful grooves. curseArt() returns the parts:
 // under (before the floor), back (behind the coins), front (over them), sink (how far the coins sit below the board), drop (room
-// the label needs under a thick slab). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready, cap = coins that fit.
+// the label needs under a thick slab). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready, cap = coins that fit, n = coins in it.
 const CLAY=['#efaea5','#dd8d86','#bd6c69'], PALE=['#fffaf2','#f0e5d5','#d9cbb6'], STONE=['#b3b0ad','#96938f','#74716e'], IRON=['#f08a78','#e46b5c','#b94f45'], GLASS='#a9d3e6';
 function box(o,x0,x1,y0,y1,z0,z1,[t,f,d]){
   return poly(o,[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],d)+poly(o,[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],f)+poly(o,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],t)}
@@ -1651,8 +1651,11 @@ function curseArt(o,t,st={}){
     A.back=box(o,-2-p,-2,-2-p,-2,0,z,c)+box(o,-2-p,-2,Y-p,Y,0,z,c)+box(o,-3-p,-1,-6-p,Y+3,z,z+p*1.4,c);
   }else if(t==='sticky'){ // a honey puddle; once coins have stuck, a slab of it over them
     A.under=blob(o,[[-9,-7],[L*.3,-10],[L*.6,-5],[L+8,-9],[L+11,WD*.4],[L+6,WD*.8],[L+13,WD+10],[L*.75,WD+6],[L*.5,WD+15],[L*.25,WD+6],[-6,WD+11],[-10,WD*.5]],'#f2c94c');A.drop=6;
-    if(st.on){const Z=HC*.42, q=' fill-opacity=".62"';
-      A.front=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,Z],[-2,Y,Z]],'#e8b93a',q)+poly(o,[[X,-2,0],[X,Y,0],[X,Y,Z],[X,-2,Z]],'#f2cf6b',q)+poly(o,[[-2,-2,Z],[X,-2,Z],[X,Y,Z],[-2,Y,Z]],'#f6e38c',q)}
+    if(st.on){ // the coins stand in it: its surface behind them goes under the coins, the rest (from the front coin on, and the sides) over
+      const Z=HC*.25, q=' fill-opacity=".55"', x=st.n?st.n*T:-2;
+      if(st.n)A.back=poly(o,[[-2,-2,Z],[x,-2,Z],[x,WD,Z],[-2,WD,Z]],'#f6e38c');
+      A.front=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,Z],[-2,Y,Z]],'#e8b93a',q)+poly(o,[[X,-2,0],[X,Y,0],[X,Y,Z],[X,-2,Z]],'#f2cf6b',q)
+        +poly(o,st.n?[[x,-2,Z],[X,-2,Z],[X,Y,Z],[-2,Y,Z],[-2,WD,Z],[x,WD,Z]]:[[-2,-2,Z],[X,-2,Z],[X,Y,Z],[-2,Y,Z]],'#f6e38c',q)}
   }else if(t==='mirror'){ // a tall sheet of glass behind the coins
     const z=HC*1.28, y=-3, gl=(a,b)=>line(o,[[L*a,y,z*.62],[L*b,y,z*.9]],2.2,'#fff');
     A.back=box(o,-2,X,y-3,y,0,z,['#fffaf2','#8fb9cc',st.on?GLASS:'#ddd6cb'])+gl(.62,.74)+gl(.72,.84);
@@ -1669,7 +1672,7 @@ function curseArt(o,t,st={}){
   return A;
 }
 // how curse h on groove i looks right now
-const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,cap:capOf(i)});
+const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,cap:capOf(i),n:S.slots[i].length});
 // a curse's shape on an empty groove, for the Compendium and the level-up card
 function curseTile(t){
   const o=[0,0], A=curseArt(o,t,{on:t!=='sticky',cap:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'?1.6:t==='mirror'?1.3:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+20;
