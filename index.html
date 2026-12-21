@@ -467,7 +467,7 @@ const hasC=(c,st=S)=>!!st.charms?.includes(c);
 const HAZ={gate:['GATE','Your first move after each deal must go into or out of the Gate.'],
   oneway:['ONE-WAY','Coins go in, never out.'],
   wall:['ROW ONLY','Moves only to and from grooves in its own row.'],
-  sticky:['STICKY','Coins moved in stay put until the next deal.'],
+  sticky:['STICKY','Coins moved in stay put until you deal, or merge there.'],
   shrink:['SHRINK','Holds 2 fewer coins each level.'],
   lode:['LODESTONE','Move coins out of it and it becomes a Magnet until the next deal.'],
   decay:['DECAY','Every 3rd deal, its coins drop one value.'],
@@ -503,7 +503,7 @@ const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value i
   twins:['The Twins','Both side columns are Mirrors. Each copies a coin once a deal.',[4,5,7],()=>layAll(c=>c===0||c===COLS-1?'mirror':'')],
   vise:['The Vise','The four corners hold only 6 coins, so nothing merges there.',[5,7,10],()=>layAll((c,r)=>corner(c,r)?'narrow':'')],
   rot:['The Rot','Every deal, coins in the four corners drop one value.',[5,6,8],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
-  bees:['The Beekeeper','Sticky corners and centre. Coins moved there stay till you deal.',[5,7,9],()=>layAll((c,r)=>corner(c,r)||!edge(c,r)?'sticky':'')],
+  bees:['The Beekeeper','Sticky corners and centre. Coins moved there stay till a deal or merge.',[5,7,9],()=>layAll((c,r)=>corner(c,r)||!edge(c,r)?'sticky':'')],
   jester:['The Jester','Four random curses, reshuffled with every deal.',[5,7,9],()=>{
     const m={}, gs=open().sort(()=>rng()-.5);
     for(const t of ADVHAZ.slice().sort(()=>rng()-.5).slice(0,4)){const k=gs.findIndex(i=>t!=='mirror'||isOpen(opp(i)));if(k>=0)m[gs.splice(k,1)[0]]=t}
@@ -1053,6 +1053,7 @@ function doMerge(r=mergeable(),keep={}){
     if(pl.sp>=0){msg.push('Spring');if(S.pz)S.pz.sp++}
     if(ec){msg.push(ec>1?`Echo ×${ec}`:'Echo');if(S.pz)S.pz.ec++}
     S.slots[i]=s.slice(0,b);gain+=g;
+    if(hz(i)==='sticky')S.hz[i].n=0; // a merge frees a Sticky groove until the next move into it
     if(pl.sp<0){S.slots[i].push(...Array(made).fill(v));add[i]=(add[i]||0)+made} // otherwise they spring away
     for(const [j,n] of pl.to){S.slots[j].push(...Array(n).fill(v));add[j]=(add[j]||0)+n;fly.push([i,j,n])}
     S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
@@ -1881,7 +1882,7 @@ function tap(i,j){
   if(frozen(i)){nope(i);toast(`Frozen · ${S.ice[i]} more merge${S.ice[i]>1?'s':''}`);return}
   // with nothing selected, a tap on a buried coin (below the top run) just peeks at it
   if(i!==TR&&sel<0&&j!=null&&j<s.length-runLen(s))return showPeek(i,j);
-  if(sel<0){const ns=noSource(i);if(ns&&s.length){nope(i);return toast(ns==='sticky'?'Stuck until the next deal':HAZ[ns][1])}
+  if(sel<0){const ns=noSource(i);if(ns&&s.length){nope(i);return toast(ns==='sticky'?'Stuck until you deal, or merge here':HAZ[ns][1])}
     if(s.length){sel=i;render()}return}
   if(sel===i){sel=-1;render();return}
   const src=slot(sel), n=pourCount(sel,i);
