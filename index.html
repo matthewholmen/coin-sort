@@ -703,9 +703,9 @@ function endChap(msg,beat){
   swept={slots:S.slots.map(a=>a.slice()),ice:S.ice.slice(),hz:S.hz.map(h=>h&&{...h}),rb:S.rb.slice(),tray:S.tray.slice()};
   S.slots=Array.from({length:N},()=>[]);S.ice=Array(N).fill(0);S.hz=Array(N).fill(null);S.rb=Array(N).fill(0);S.tray=[];
   Object.assign(S,{aim:{},fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,dealsLv:0,level:S.level+1});
-  if(beat){const e=gainGroove();if(e!==null)msg.push({ic:b,t:`You beat ${BOSS[b][0]}`,d:'Your reward is a new groove.'},grooveRow(e));
-    else{S.cash+=8;msg.push({ic:b,t:`You beat ${BOSS[b][0]}: +$8`,d:'Every groove is open, so it pays cash.'})}}
-  else msg.push({ic:b,red:1,t:`${BOSS[b][0]} won`,d:'You went past the deal limit, so no reward.'});
+  if(beat){const e=gainGroove();if(e!==null)msg.push({ic:b,t:`You beat ${BOSS[b][0]}`,d:'Your reward is a new groove.',lo:3},grooveRow(e));
+    else{S.cash+=8;msg.push({ic:b,t:`You beat ${BOSS[b][0]}: +$8`,d:'Every groove is open, so it pays cash.',lo:3})}}
+  else msg.push({ic:b,red:1,t:`${BOSS[b][0]} won`,d:'You went past the deal limit, so no reward.',lo:3});
   if(k===CHAPS.length-1&&!S.won)S.won=1;
   if(chIdx(S.level)>=CHAPS.length){const n=chIdx(S.level)-CHAPS.length, was=n?S.eb[n-1]:CHAPS.at(-1).b;S.eb=S.eb.slice(0,n);S.eb[n]=pick(Object.keys(BOSS).filter(x=>x!==was))}
   // a new kind of special tray joins the pool: one plain open tray becomes one
@@ -1601,8 +1601,9 @@ function tell(m){
   }
   if(txt.length)toast(txt.join(' · '));
 }
-// Campaign cards hold at most 3 rows: the cash and shop rows go first (lo 1), then the goal, which the header shows anyway (lo 2)
-function campRows(rows){rows=rows.slice();while(rows.length>3){let k=rows.findIndex(x=>x.lo===1);if(k<0)k=rows.findIndex(x=>x.lo===2);if(k<0)break;rows.splice(k,1)}return rows.slice(0,3)}
+// Campaign cards hold at most 3 rows. Only rows marked lo can go: cash and shop first (1), then the goal, which the header shows anyway (2),
+// then "You beat…" (3). A row that explains a new tray, boss, obstacle or groove choice is never dropped, even if that leaves 4.
+function campRows(rows){rows=rows.slice();for(let lo=1;lo<=3;lo++)while(rows.length>3){const k=rows.findIndex(x=>x.lo===lo);if(k<0)break;rows.splice(k,1)}return rows}
 function drawNews(){
   const on=!!news&&!S.over&&S.won!==1;$('news').classList.toggle('on',on);if(!on)return;
   const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New groove':C.camp?`Chapter ${chIdx(S.level)+1} · level ${lvIn(S.level)+1}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':C.camp?'Play':'Play on';
