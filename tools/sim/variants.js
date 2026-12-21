@@ -27,5 +27,7 @@ module.exports = {
   // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
   newench: { cfg: { mode: 'sandbox', haz: 0 }, patches: [["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['bank','spring','forge','safe','echo'];"]] },
   newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ);", "const HAZKEYS=['narrow','lane','mirror'];"]] },
+  // the 4×3 board every result before Dec 20 2026 used, with today's rules
+  adv43: { cfg: { mode: 'adventure', cols: 4, start: 9, bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 } },
   classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },
 };

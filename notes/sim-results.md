@@ -59,3 +59,9 @@ With no shop buys, the ratio dealer (all values 1..top, no window, no items) las
 - Puzzle, first version (one dense board, since replaced): median level 17 / 17, so the lookahead bots nearly always cleared its 5 levels. The chapter puzzles that replaced it are checked by `tools/sim/puzzles.js` instead.
 - Stress tests, greedy bot, 20 seeds: `newench` (only the new grooves) median 8; `newhaz` (a new blocker every level) median 5; `bag` 6. All games end normally.
 - Bug found by the first run: two Safe grooves let `isOver` see a Safe→Safe pour as a way out, so a full board never ended (the sim looped). Fixed: only a pour from a groove a deal can reach counts.
+
+## Dec 20 2026: 3×3 board, curses break after 3 merges, vows
+Careful bot, Adventure, median level (p10–p90), 20–24 seeds. Old rules: 4×3 22 (12–25); 3×3 with 6 / 7 / 8 / 9 open: 4 / 10 / 12 / 12.
+New rules, 3×3: 6 open 5, 7 open 10, 8 open 13; starting at top value 3: 6 open 7, **7 open 12 (11–17), the new default**.
+Other modes on the new default: Classic 17, Sandbox 18, Bag 14. Vows: Tall grooves 1 = 11; rank 1 of all eight = 2.
+Echo/Spring landings in random play: 12,244 of 12,336 on the arrow shown before the move; the rest had a covered or full target, or were a bonus echo that no longer fit.
