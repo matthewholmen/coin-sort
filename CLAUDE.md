@@ -7,6 +7,7 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 - To ship a change: edit `index.html` here, then republish it with `publish_files` (slug above, `as: index.html`, base_version from `get_artifact`).
 - GitHub (public, for phone testing): repo `matthewholmen/coin-sort`, GitHub Pages from `main` at https://matthewholmen.github.io/coin-sort/. This folder is its own git repo (the home folder is also a repo; don't commit there). To ship: commit and `git push`; Pages redeploys in a minute or two.
 - Home-screen icon: a groove of blue/yellow/red coins with a white "1", same isometric style. `tools/icon.py` writes `icon.svg`, then `swift tools/png.swift` renders `apple-touch-icon.png` (180), `icon-192/512.png`, `favicon-32.png`. `manifest.webmanifest` + `apple-mobile-web-app-capable` make the home-screen launch run full screen.
+- Offline (Dec 21 2026, for playing on flights): `sw.js` keeps a copy of the page, font and icons. Online the newest page wins; after 2.5 s without an answer the saved copy opens. A new file the page needs must be added to `FILES` in `sw.js`. The font is now local (`dm-sans.woff2`, variable), so include it when republishing the artifact.
 - Local preview: `.claude/launch.json` → `coinsort` (python http.server on port 8799).
 
 ## Coin colours

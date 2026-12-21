@@ -14,9 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3e9dc">
 <meta name="claude:search" content="An ad-free coin sorting puzzle game for phones. Tap a pile of numbered coins, tap another pile to pour matching coins onto it, deal new coins, and full piles of ten merge automatically into higher-value coins. Minimal isometric look: thick three-tone coins with thin ink outlines stand on edge in grooves on cream paper. Similar to coin sort, merge and stack-sorting mobile games.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
 :root{color-scheme:light;--paper:#f3e9dc;--ink:#1d1b26;--sun:#f2b422;--mute:#1d1b26a0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -2141,6 +2140,8 @@ const h=window.claude?.hot;
 h?.snapshot?.(()=>({S}));
 h?.ready?h.ready(start):start(h?.data??{});
 }
+// Offline copy (sw.js); not inside a Claude artifact
+if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
