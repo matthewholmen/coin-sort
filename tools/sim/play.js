@@ -20,7 +20,9 @@ function legalMoves(G) {
 // drop moves that can't change anything: a whole one-value groove poured into an empty one
 const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length && !G.S.slots[t].length));
 
-function settle(G) { let k = 0; while (G.mergeable().length) { G.doMerge(); k++; } return k; }
+// bots don't choose where a new groove opens: always the first locked one
+const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
+function settle(G) { let k = 0; place(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; } return k; }
 const canDeal = G => G.open().some(i => G.dealable(i)); // room, no ice, not a Safe groove
 
 function apply(G, a) {
@@ -56,7 +58,7 @@ function playGame(G, bot, { maxDeals = 1500, maxMovesPerDeal = 60 } = {}) {
   let sinceDeal = 0;
   for (;;) {
     settle(G);
-    if (G.S.shop) { bot.shop(G, r); G.S.shop = null; }
+    if (G.S.shop) { bot.shop(G, r); G.S.shop = null; place(G); }
     if (G.isOver()) break;
     if (r.deals >= maxDeals) { r.end = 'cap'; break; }
     let a = sinceDeal < maxMovesPerDeal ? bot.choose(G, r) : { type: 'deal' };

@@ -52,6 +52,14 @@ Matt: vows made it properly challenging; park progression (sketch: pick a vow af
 - Balance check: `node tools/sim/bosses.js` (~50 s, 6 processes; `--only conductor,weaver` for a few; `--limits` for real overtime).
 - **Grooves open column by column, left to right** (QAZ, WSX, EDC). Matt tried rows from the bottom left for a day and switched back: columns felt more natural. `reorder()` converts saves from that day (`ov:2`).
 
+## Choosing which groove opens (Dec 20 2026, Matt's idea; replaces the fixed order for unlocks)
+- Every unlock (level-up, beaten boss, shop's New groove, Key coin) lets the player pick the locked groove. The enchantment is rolled first and shown on the news card, so you know what you're placing next to what.
+- `S.order` = this game's opening order (starts as `ORDER`, column by column; the first `S.open` are open). Use `open()`, `openOf(st)`, `locked()`, never `ORDER` directly. `S.pick` = grooves won but not placed, each as its enchantment ('' = plain); it's saved, so a reload keeps the choice.
+- `gainGroove()` wins one (null if none are locked), `openGroove(i)` places it. The last locked groove opens by itself.
+- While `S.pick` has something: locked grooves show OPEN HERE in the enchantment's colour; moves, items, Deal and the shop wait. Undo right after choosing takes the choice back. `tell()` shows the card (`grooveRow`); a card with only groove rows is titled "New groove".
+- Locked grooves read "NEXT · LV n" (the next unlock, not that groove's) or "BEAT A BOSS".
+- The sim always takes the first locked groove (`place()` in `play.js`), so its results match the old order. Tune's Unlocked grooves stepper also still opens the next in order.
+
 ## Icons (Dec 20 2026)
 - Library: Tabler Icons (MIT, 24×24 stroke; keep the credit comment). Used for Vows (header, New game, one per vow as `v_<vow id>`) and the bag (`ICO.bag`: Bag mode's footer button and mode picker). Copy single paths into `ICO`, add one flat fill, no library loaded. SVGs: `https://unpkg.com/@tabler/icons/icons/outline/<name>.svg`. The deck button outside Bag mode keeps its coin stack.
 
@@ -148,6 +156,15 @@ The first version (one big board, every groove enchanted, a new layout each leve
 - Wording (Dec 20 2026, Matt): say "move", never "pour", in anything the player reads. Each puzzle states its goal in plain words: `gt` = short goal for the strip (fits 320px, ~24 chars), `gd` = full sentence for the intro and result cards (`pzGoalLong()`). Matt found "2 merges from 1 pour" meaningless: say what to do ("Echo finishes a groove"), not the counter behind it.
 - Check: `node tools/sim/puzzles.js [--runs 100]` deals each puzzle from many seeds and reports par, limit, unsolved boards and ms per board (all ~1 ms, none unsolved on 100 seeds).
 - Next chapters (from the plan): Money (Gold, Bank), Traffic (Wall, Lane, One-way, Gate), Tight spaces (Narrow, Safe, Sticky), Reflections (Mirror), Bag values.
+
+### Chapter 2, Get out (Dec 20 2026, prototype for Matt to compare three ideas)
+Matt noticed Walls and Lanes feel like escape puzzles (move pieces to open a lane), and liked checkers-style captures and "higher value to enter a higher row". 3×3 boards; goal type `exit`: get the key coin (`KEYC` = 10099, value 99, matches nothing, so it only lands in empty grooves) into the green exit groove. Other coins may sit in the exit and block it.
+- Shared rule (`S.pz.r` set → `blocked()` returns `road`): coins can't cross other piles; `reach()` = next door, or on through empty grooves.
+- **Make way**: just that. **Leapfrog** (`r.jump`): a pile may jump one lower pile in a straight line and captures its top run (`jumped()`, `res.cap`; pink arrow over the jumped pile; a jump wins over walking round; the key can't jump). **Stairs** (`r.min` = lowest value per row, [4,3,0]): coins can't enter or pass a row above their value, so you merge low coins to lift them; the key goes anywhere.
+- While holding coins only the grooves you can move to stay lit (`pourCount`, not just `blocked`), unlike the rest of the game.
+- Boards are baked into `PZL[].boards` ('fewest|exit|groove,groove,…', K = key), 7 each, easiest first; New board goes to the next. Limit = fewest + 2. `node tools/sim/escape.js` checks them with the game's rules, and that Leapfrog needs a jump and Stairs needs a merge; `--find g2` searches for more (run a few `--seed`s at once).
+- `C.rows` follows the puzzle (`P.rows`, default 2); `puzGo` saves it and calls `applyCfg()`. The intro card has a button per chapter; `PR.ch` remembers the last one. `free:1` = playable without solving the one before.
+- Not in Adventure or Bosses: deals fill the board, so roads would close all the time. If one is fun, a boss is next (maybe the count-down boss, with coins leaving through the exit).
 
 ## Compendium (Dec 20 2026)
 Matt asked for a visual compendium of everything in the game. Book button in the header (`#bookb`) opens `#book`: tabs (`BOOKTABS`) for Basics, Grooves, Hazards, Items, Charms, Coins, Upgrades, Bosses, Bag. `bookData()` builds every row from the live tables (`ENCH`, `HAZ`, `SHOP`, `CHARMS`, `DECK`, `BOSS`), so a new entry in those shows up on its own; only Basics and Bag are written out by hand. Each row: a picture (grooves and hazards get `miniGroove(fill, icon, haz)`, a little iso floor in their board colour with the icon; coins use `coinIcon`; bag changes use `vchip`-style marks), name, rule, and a tag (price, "Breaks on a merge" / "Lasts 2 levels", deal limit). The header got tighter gaps under 380px and 340px to fit the seventh button.

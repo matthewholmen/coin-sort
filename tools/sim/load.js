@@ -31,7 +31,7 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
   'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
   'CHARMS', 'HAZ', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'dealTick', 'sortGroove', 'doSell', 'hasC',
-  'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset'];
+  'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset'];
 
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
 // Each find must appear exactly once.

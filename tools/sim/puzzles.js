@@ -8,6 +8,7 @@ const cfg = { mode: 'puzzle', cols: 3, rows: 2, cap: 10, start: 6, bund: 0, frz:
 const G0 = loadRules({ cfg });
 console.log('puzzle            par: min  avg  max   limit  unsolved  ms/board (max)');
 G0.PZL.forEach((P, n) => {
+  if (P.boards) return; // baked boards: node tools/sim/escape.js
   const par = [], lim = [], ms = [];let bad = 0;
   for (let s = 1; s <= runs; s++) {
     const G = loadRules({ seed: s, cfg }), t = Date.now();
