@@ -97,3 +97,9 @@ Targets were about 90 / 60 / 30. Act 2 came out easier than the target because t
 - Biggest remaining hot spots: chapters 11–14 level 4 (45–68 lost of 36 runs' attempts), chapter 5 level 4.
 - Tried and dropped: scoring the bot on coins made (`WMK`) or on level (`WLEVEL`): act 3 went 38 → 28–37% and the Rot got worse, so both default to 0.
 - Other modes were checked unchanged (see the commit message): 40 seeded bot games over adventure, classic, bag, three boss fights and vows give identical final states with the old and new rules (`RULES_HTML=` in `load.js` points the sim at another copy of the page).
+
+## Campaign, act 2 made harder (Dec 21 2026)
+Careful bot, full runs from chapter 1, 24 seeds, first-try clear. Before: act 1 91%, act 2 93%. After: act 1 92%, act 2 60% (Trickster 95, Conductor 50, Tollkeeper 39, Twins 61, Rot 56). Act 3 untouched: 34% on the last full run.
+- Wider number ranges make a chapter harder more evenly than bigger goals, which mostly pile losses onto the boss level.
+- Items matter a lot: the old act 2 was 64% when each chapter started with no items, 93% with the 4–5 the bot had saved up.
+- No human results yet; treat all of this as a starting point.

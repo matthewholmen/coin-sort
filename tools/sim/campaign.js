@@ -3,7 +3,7 @@
 //   node tools/sim/campaign.js [--runs 24] [--bot careful|greedy|sloppy] [--only 1,2,3] [--endless 2] [--budget 120] [--quiet]
 // The bot plays like the page: merges after every action, the shop on arrival, retries a lost chapter (up to 6 times,
 // then the chapter is forced past, as if its boss had run you out of deals). Level 1 (the fixed board) is played too.
-// --only plays each listed chapter on its own, from a fresh start where the earlier bosses count as beaten (their trays
+// --to 10 stops after chapter 10. --only plays each listed chapter on its own, from a fresh start where the earlier bosses count as beaten (their trays
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
 // stops handing out runs after --budget seconds (default 100).
 const { fork } = require('child_process');
@@ -68,7 +68,7 @@ if (process.env.CAMPW) {
   });
   process.send('r');
 } else {
-  const only = arg('only', ''), cs = only ? only.split(',').map(Number) : null, to = 14 + +arg('endless', 0), bot = arg('bot', 'careful');
+  const only = arg('only', ''), cs = only ? only.split(',').map(Number) : null, to = +arg('to', 14) + +arg('endless', 0), bot = arg('bot', 'careful');
   const budget = +arg('budget', 100), t0 = Date.now(), deadline = t0 + budget * 1000, jobs = [], all = [];
   for (let s = 1; s <= +arg('runs', 24); s++) {
     if (cs) for (const c of cs) jobs.push({ s, from: c, to: c, bot });
