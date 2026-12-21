@@ -41,3 +41,14 @@ Coin sort counts up: deals keep coming and you race to fill a bar. Water sort is
 - **Boss health**: the boss has a pile of, say, 60 coins. Every merge takes 10 off. The bar runs down, deals still come. Smallest to build: the same bar, drawn in reverse.
 - **Last deck**: a fixed number of coins left, shown on the Deal button. When it's gone, tidy what remains: every groove empty or one value.
 Clear the table is the one that plays differently. It needs a solvable board, and Puzzle mode's solver already checks that for small ones.
+
+**The tension that makes it a boss (Matt, Dec 20 2026).** Which coins do you count down first?
+- Your **highest** coins: what's left is low values, a manageable resource you can keep working with.
+- Your **lowest** coins: they go now, but you end up being dealt low coins again later.
+
+This only works if deals keep coming during the fight, so it changes the versions above: Clear the table has to keep dealing (or deal from a limited deck, as in Last deck) for the choice to matter. A no-deal board is a pure sorting puzzle without it.
+
+Open questions for when we build it:
+- What does a merge do: remove the coins, or turn ten 5s into 4s (a literal count down)? The second makes high coins take many steps to clear, which sharpens the choice.
+- What gets dealt: the usual low-heavy mix, or only values you've already cleared? The second makes "clear the lowest first" a real risk.
+- Win: empty board, or a set number of coins cleared within the deal limit?
