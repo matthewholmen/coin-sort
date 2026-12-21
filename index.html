@@ -1650,12 +1650,13 @@ function curseArt(o,t,st={}){
     const c=st.on?IRON:PALE, z=HC*1.36, p=WD*.13;
     A.back=box(o,-2-p,-2,-2-p,-2,0,z,c)+box(o,-2-p,-2,Y-p,Y,0,z,c)+box(o,-3-p,-1,-6-p,Y+3,z,z+p*1.4,c);
   }else if(t==='sticky'){ // a honey puddle; once coins have stuck, a slab of it over them
-    A.under=blob(o,[[-9,-7],[L*.3,-10],[L*.6,-5],[L+8,-9],[L+11,WD*.4],[L+6,WD*.8],[L+13,WD+10],[L*.75,WD+6],[L*.5,WD+15],[L*.25,WD+6],[-6,WD+11],[-10,WD*.5]],'#f2c94c');A.drop=6;
-    if(st.on){ // the coins stand in it: its surface behind them goes under the coins, the rest (from the front coin on, and the sides) over
+    // a corner listed twice pins the edge there: left and right it ends at the groove, or it would run over the neighbours
+    A.under=blob(o,[[-9,-7],[L*.3,-10],[L*.6,-5],[L*.8,-9],[X,-2],[X,-2],[L+10,WD*.3],[L+6,WD*.7],[L+13,WD+10],[L*.75,WD+6],[L*.5,WD+15],[L*.25,WD+6],[L*.1,WD+9],[-2,Y],[-2,Y],[-10,WD*.6]],'#f2c94c');A.drop=6;
+    if(st.on){ // the coins stand in it: its surface behind them goes under the coins, the rest (from the front coin on) over; no rim along the coins' sides
       const Z=HC*.25, q=' fill-opacity=".55"', x=st.n?st.n*T:-2;
-      if(st.n)A.back=poly(o,[[-2,-2,Z],[x,-2,Z],[x,WD,Z],[-2,WD,Z]],'#f6e38c');
+      if(st.n)A.back=poly(o,[[-2,-2,Z],[x,-2,Z],[x,Y,Z],[-2,Y,Z]],'#f6e38c');
       A.front=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,Z],[-2,Y,Z]],'#e8b93a',q)+poly(o,[[X,-2,0],[X,Y,0],[X,Y,Z],[X,-2,Z]],'#f2cf6b',q)
-        +poly(o,st.n?[[x,-2,Z],[X,-2,Z],[X,Y,Z],[-2,Y,Z],[-2,WD,Z],[x,WD,Z]]:[[-2,-2,Z],[X,-2,Z],[X,Y,Z],[-2,Y,Z]],'#f6e38c',q)}
+        +poly(o,[[x,-2,Z],[X,-2,Z],[X,Y,Z],[x,Y,Z]],'#f6e38c',q)}
   }else if(t==='mirror'){ // a tall sheet of glass behind the coins
     const z=HC*1.28, y=-3, gl=(a,b)=>line(o,[[L*a,y,z*.62],[L*b,y,z*.9]],2.2,'#fff');
     A.back=box(o,-2,X,y-3,y,0,z,['#fffaf2','#8fb9cc',st.on?GLASS:'#ddd6cb'])+gl(.62,.74)+gl(.72,.84);
