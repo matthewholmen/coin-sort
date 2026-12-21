@@ -132,7 +132,14 @@ Matt: vows made it properly challenging; park progression (sketch: pick a vow af
 - Locked grooves read "NEXT · LV n" (the next unlock, not that groove's) or "BEAT A BOSS".
 - The sim always takes the first locked groove (`place()` in `play.js`), so its results match the old order. Tune's Unlocked grooves stepper also still opens the next in order.
 
-## Icons (Dec 20 2026)
+## Icons (Dec 21 2026, campaign step 7) — one set
+- **Style**: 24×24 grid, 2 px ink stroke (`ico()`, `mi()`, `miniGroove` and every inline button SVG all use 2), round caps and joins, one or two flat fills from the game's own colours (green `#b5dc9e`, purple `#c9b0ec`; no near-duplicates). Black fill (`INK`) with cream marks is only for an obstacle's mark: Row only / Column only = a black strap with cream arrows, Narrow's block, Dispenser's housing, Weaver. Red = needs you (Gate, `full`), honey = Sticky. No icon or coin colour near black otherwise (the bomb is red like Dynamite).
+- **One meaning each**: snowflake = ice (Frost boss; the Frostbite charm shares the key `frost`, so it shares the flake); gold bar = Gold tray; `$` coin = lucky coin / cash; star = Wild coin only; coin pile + arrow (`deal`) = Deals; tan card with `?` (`trick`) = face-down coin and the Trickster (and Peek); sword (`boss`) = Bosses; triangle `full` = running out of room; skull = Cursed challenge only; hammer = Smash only. Shop button and the chapter strip's shop stop are both `ico('shop')`. Bosses made of one obstacle borrow its icon.
+- **Boss nodes** (black in the chapter strip): `filter:grayscale(1) invert(1)`, so any fill becomes a dark shape with a white outline (plain `invert` turned fills into odd colours).
+- Library: Tabler Icons (MIT; keep the credit comment). Used for Vows (header, New game, one per vow as `v_<vow id>`) and the bag (`ICO.bag`). Copy single paths into `ICO`, add one flat fill, no library loaded. SVGs: `https://unpkg.com/@tabler/icons/icons/outline/<name>.svg`. The deck button outside Bag mode keeps its coin stack.
+- Contact sheet: inject a loop over `ICO` into the page's block scope (the game script is `{ … }`, so globals aren't visible from outside) and screenshot it with headless Chrome.
+
+## Icons (Dec 20 2026, older)
 - Library: Tabler Icons (MIT, 24×24 stroke; keep the credit comment). Used for Vows (header, New game, one per vow as `v_<vow id>`) and the bag (`ICO.bag`: Bag mode's footer button and mode picker). Copy single paths into `ICO`, add one flat fill, no library loaded. SVGs: `https://unpkg.com/@tabler/icons/icons/outline/<name>.svg`. The deck button outside Bag mode keeps its coin stack.
 
 ## Tune panel (dev toggles; now "Advanced settings")
