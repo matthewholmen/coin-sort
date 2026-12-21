@@ -69,3 +69,13 @@ Echo/Spring landings in random play: 12,244 of 12,336 on the arrow shown before 
 ## Dec 20 2026: bosses (tools/sim/bosses.js, careful bot, no overtime, 17–18 fights each)
 Fights won, act 1 / 2 / 3: Miser 18/18/18, Trickster 18/18/17, Rot 17/17/17, Twins 17/17/11, Frost 18/17/3, Beekeeper 17/13/2, Tollkeeper 15/9/0, Vise 15/8/1, Jester 16/8/1, Conductor 17/5/0, Turnstile 17/5/0, Mason 18/2/0, Weaver 12/1/0.
 The bot looks one move ahead and hardly uses items, so a 0 means hard, not impossible. No human results yet.
+
+## Column only blocks both ways (Dec 20 2026)
+Careful bot, 48 seeds, fights won in act 1 / 2 / 3. Losses are full boards, so the deal limits (5/7/9) didn't matter; the layouts got lighter instead.
+
+| Boss | Before (in only) | Both ways, old layout | Both ways, one curse fewer (shipped) |
+|---|---|---|---|
+| Conductor | 45 / 12 / 0 | 29 / 0 / 0 | 43 / 7 / 0 |
+| Weaver | 33 / 1 / 1 | 21 / 0 / 0 | 45 / 7 / 0 |
+
+Adventure, 40 seeds: median level 12 before and after.

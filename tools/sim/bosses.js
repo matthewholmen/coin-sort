@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fight every boss (Bosses mode) with a bot and report how many deals it needs, to set the deal limits in BOSS.
-//   node tools/sim/bosses.js [--runs 24] [--bot careful] [--limits]     --limits plays with the real limits; without it there's no overtime
+//   node tools/sim/bosses.js [--runs 24] [--bot careful] [--limits] [--only conductor,weaver]     --limits plays with the real limits; without it there's no overtime
 // Runs in 6 worker processes and stops handing out fights after ~50 s.
 const { fork } = require('child_process');
 const { loadRules } = require('./load.js'), { playGame } = require('./play.js'), { BOTS } = require('./bots.js');
@@ -15,7 +15,7 @@ if (process.env.BOSSW) {
   });
   process.send('r');
 } else {
-  const jobs = [], res = {}, t0 = Date.now(), ks = Object.keys(loadRules().BOSS);
+  const jobs = [], res = {}, t0 = Date.now(), only = arg('only', ''), ks = Object.keys(loadRules().BOSS).filter(k => !only || only.split(',').includes(k));
   for (let s = 1; s <= +arg('runs', 24); s++) for (const k of ks) for (const a of [1, 2, 3]) jobs.push({ s, k, a, bot: arg('bot', 'careful'), lim: process.argv.includes('--limits') });
   let live = 6;
   for (let w = 0; w < 6; w++) {
