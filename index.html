@@ -752,6 +752,20 @@ function campRetry(){
 }
 // the sim's way past a chapter it keeps losing: the chapter ends as if its boss ran you out of deals
 function campForce(){const msg=[];S.level=chIdx(S.level)*CHL+CHL;endChap(msg,false);S.over=false;return msg}
+// dev only: a new game at chapter k, level n (both from 0), as if every boss before it was beaten in time (so the trays are
+// the ones you'd own). items = {key: count}. The checkpoint gets the same cash and items, so Restart chapter keeps them.
+function campJump(k,n,cash,items){
+  const mute=[];campStart();S.tp=1;
+  for(let q=0;q<k;q++){if(!q){S.open=Math.min(N,S.open+2);const g=open().filter(i=>!S.ench[i]);if(C.ench&&g.length)S.ench[pick(g)]='gold'}
+    S.level=q*CHL+CHL;endChap(mute,true);while(S.pick.length&&locked().length)openGroove(locked()[0])}
+  if(S.won)S.won=2;
+  const kit=o=>{o.cash=cash;for(const i in o.items)o.items[i]=0;Object.assign(o.items,items)}, c=JSON.parse(S.ck);
+  c.pick=[];c.tp=1;if(S.won)c.won=2;if(k){c.open=S.open;c.order=S.order.slice();c.ench=S.ench.slice()}norm(c);kit(c);S.ck=JSON.stringify(c);
+  const add=k?lvAdd:Object.fromEntries(S.slots.map((s,i)=>[i,s.length]).filter(x=>x[1])), late=[];let shop=false;
+  while(lvIn(S.level)<n){S.level++;late.length=0;S.shop=null;shop=arrive(late,[]);if(lvAdd&&lvAdd!==add){for(const i in lvAdd)add[i]=(add[i]||0)+lvAdd[i]}lvAdd=null}
+  kit(S);fillPile();if(shop&&C.shop)S.shop=newShop();
+  return {add,msg:[...chapIntro(),...late]};
+}
 // level 1: four trays in a 2×2 block, a fixed board (checked by tools/sim/level1.js: no order of moves gets stuck)
 function campStart(){
   S=norm({ov:3,cp:1,slots:Array.from({length:N},()=>[]),open:START,level:1,xp:0,best:3,merges:0,over:false});
@@ -2283,28 +2297,38 @@ function campItems(){
   return Array.from({length:ITEMMAX},(_,n)=>{const k=l[n];if(!k)return '<div class="it empty" aria-hidden="true"></div>';
     return `<button class="it${armed===k&&!seen[k]++?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}">${ico(k)}${ITEMS[k][0]}</button>`}).join('')}
 // the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
-let mconf='';
+let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
+const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,sort:1,torch:1,swap:1}; // up to 10 endless chapters
+const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?JKIT:{});news=q.msg.length?q.msg:null;newsT=Date.now();
+  sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;render(q.add);save()};
 const mrow=(a,ic,t,d='')=>`<button class="menurow" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
 const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function drawMenu(){
   const k=chIdx(S.level)+1, held=itemsHeld(), lost=`Chapter ${k}${held?`, ${held} item${held>1?'s':''}`:''}${S.cash?`, $${S.cash}`:''}`;
   const ask=(t,go)=>`<p>${t}</p><div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="${go}">${go==='chap2'?'Restart':'Start over'}</button></div>`;
-  $('menul').innerHTML=mconf==='chap'?ask(`Go back to the start of Chapter ${k}? What you did in it is lost. Your trays, items and cash go back to how they were then.`,'chap2')
+  $('menul').innerHTML=mconf==='jump'?`<p>Starts a new game there, as if you beat every boss before it. Your current game is lost.</p>`
+      +stepper('ch','Chapter',J.ch>CHAPS.length?`${J.ch} (endless)`:`${J.ch} (act ${CHAPS[J.ch-1].a})`)+stepper('lv','Level',J.lv===4?'4 (boss)':J.lv)+stepper('cash','Cash','$'+J.cash)+stepper('kit','Five items',J.kit?'Yes':'No')
+      +'<div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="jump2">Jump</button></div>'
+    :mconf==='chap'?ask(`Go back to the start of Chapter ${k}? What you did in it is lost. Your trays, items and cash go back to how they were then.`,'chap2')
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and cash. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :mrow('go',mi('<path d="M7 4v16l13-8z"/>'),'Resume')+mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide','What you’ve met so far')
       +mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter',`Back to the start of Chapter ${k}`)+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over','Back to Chapter 1')
-      +(DEV?mrow('modes',ico('adventure'),'Modes','Dev')+mrow('tune',ico('vows'),'Settings','Dev'):'')}
+      +(DEV?mrow('jump',ico('jump'),'Jump to a chapter','Dev')+mrow('modes',ico('adventure'),'Modes','Dev')+mrow('tune',ico('vows'),'Settings','Dev'):'')}
 function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
 $('cmenu').onclick=openMenu;
 $('menu2').onclick=e=>{
   if(e.target.id==='menu2')return $('menu2').classList.remove('on');
+  const t=e.target.closest('[data-k]');
+  if(t&&DEV&&mconf==='jump'){const k=t.dataset.k,d=+t.dataset.d,[lo,hi,by]={ch:[1,JMAX,1],lv:[1,CHL,1],cash:[0,200,10],kit:[0,1,1]}[k];J[k]=Math.min(hi,Math.max(lo,J[k]+d*by));return drawMenu()}
   const b=e.target.closest('[data-m2]');if(!b)return;const a=b.dataset.m2;
-  if(a==='chap'||a==='over'){mconf=a;return drawMenu()}
+  if(a==='jump')J.ch=chIdx(S.level)+1;
+  if(a==='chap'||a==='over'||a==='jump'){mconf=a;return drawMenu()}
   if(a==='no'){mconf='';return drawMenu()}
   $('menu2').classList.remove('on');
   if(a==='guide'){if(C.camp)bookTab='basics';$('book').classList.add('on');drawBook()}
   else if(a==='modes'){drawModes();$('ask').classList.add('on')}
   else if(a==='tune')openTune();
+  else if(a==='jump2'){if(DEV)jump()}
   else if(a==='chap2')retry();
   else if(a==='over2')newGame()};
 // the Adventure strip: this act's 6 stops, and what's ahead
