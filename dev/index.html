@@ -10,7 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tenfold">
 <script>const NAME='Tenfold',DEV=!!window.claude||/\/dev(\/|$)/.test(location.pathname),PFX=DEV?'coinsort.':'tenfold.'; // DEV: the working copy (own saves, everything on); live: the campaign only
-if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else document.documentElement.className='live'</script>
+if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else document.documentElement.className='live'
+// the title screen is plain HTML so the name shows at once; here we only decide what it says (a saved campaign game = Continue)
+let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(DEV&&c&&c.mode!=='campaign')document.documentElement.classList.add('notitle');
+  const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d&&d.cp&&Array.isArray(d.slots)&&(d.level>1||d.tp))TS=d.level}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -134,7 +137,7 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 .bag{font-size:12px;color:var(--mute);margin:0 0 12px}
 .items{display:flex;gap:8px;justify-content:safe center;padding:8px 8px 4px;margin:-8px -10px 0;overflow-x:auto;scrollbar-width:none}
 .items::-webkit-scrollbar{display:none}
-.charms{display:flex;gap:6px;justify-content:center;margin-top:-4px}
+.charms{display:flex;gap:6px;justify-content:center;margin-top:-4px;flex-wrap:wrap}
 .charms:empty,.fc:empty{display:none}
 .ch{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border:1.5px solid var(--ink);border-radius:14px;background:#fffaf2;font-size:12px;font-weight:700}
 .ch .ico{width:18px;height:18px}
@@ -239,17 +242,17 @@ footer .deal{flex:1}
 .map{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;margin-top:-4px;cursor:pointer}
 .map:empty{display:none}
 .map small{flex:none}
-.map .nodes{display:flex;gap:4px;flex:none}
-.map .nd{width:24px;height:22px;border:1.3px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:#fffaf2}
-.map .nd .ico{width:16px;height:16px}
-.map .nd.past{opacity:.35}
-.map .nd.now{background:var(--sun);box-shadow:0 2px 0 var(--ink);transform:translateY(-1px)}
-.map .nd.hz{border-color:#8f2b35;border-style:dashed;color:#8f2b35}
-.map .nd.bs{background:#36322e;border-color:#36322e}
-.map .nd.bs .ico{filter:invert(1)}
-.map .nd.bs.now{background:#8f2b35;border-color:var(--ink)}
-.map .nd.ok{background:#b5dc9e}
-.map .nd.lk{opacity:.35}
+.map .nodes,.cr1 .nodes{display:flex;gap:4px;flex:none}
+.map .nd,.cr1 .nd{width:24px;height:22px;border:1.3px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:#fffaf2}
+.map .nd .ico,.cr1 .nd .ico{width:16px;height:16px}
+.map .nd.past,.cr1 .nd.past{opacity:.35}
+.map .nd.now,.cr1 .nd.now{background:var(--sun);box-shadow:0 2px 0 var(--ink);transform:translateY(-1px)}
+.map .nd.hz,.cr1 .nd.hz{border-color:#8f2b35;border-style:dashed;color:#8f2b35}
+.map .nd.bs,.cr1 .nd.bs{background:#36322e;border-color:#36322e}
+.map .nd.bs .ico,.cr1 .nd.bs .ico{filter:invert(1)}
+.map .nd.bs.now,.cr1 .nd.bs.now{background:#8f2b35;border-color:var(--ink)}
+.map .nd.ok,.cr1 .nd.ok{background:#b5dc9e}
+.map .nd.lk,.cr1 .nd.lk{opacity:.35}
 .pzi{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
 .pzi .ico{width:44px;height:44px}
 .pzt{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
@@ -310,10 +313,63 @@ footer .deal{flex:1}
 #ask .card,#bosses .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
 .mode{position:relative}
 .mode i{position:absolute;top:10px;right:10px}
-@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+/* Title screen (Dec 21 2026): plain HTML + CSS so the name shows before the script has run; the script draws the tray and wires the button */
+#title{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 26px);transition:opacity .4s ease}
+html.notitle #title{display:none}
+#title.out{opacity:0;pointer-events:none}
+#title h1{margin:0;font-size:clamp(46px,17vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.tline{margin:0;max-width:290px;font-size:17px;line-height:1.35;color:var(--mute)}
+#tart{opacity:0;transition:opacity .5s;width:min(100%,360px);height:min(32vh,230px);flex:none;overflow:visible;margin:4px 0}
+#tart.rdy{opacity:1}
+#tgo2{width:100%;max-width:300px;margin-top:6px}
+#tsub{display:block;min-height:14px}
+.ta,.tb{transform-box:fill-box;transform-origin:50% 100%}
+.ta{animation:ta 5.6s calc(var(--k)*60ms) cubic-bezier(.3,1.3,.5,1) infinite both}
+.tb{animation:tb 5.6s calc(var(--k)*110ms) cubic-bezier(.3,1.4,.5,1) infinite both}
+@keyframes ta{0%{opacity:0;transform:translateY(-46px)}9%,50%{opacity:1;transform:none}58%,100%{opacity:0;transform:scale(.55)}}
+@keyframes tb{0%,56%{opacity:0;transform:scale(.4)}64%{opacity:1;transform:scale(1.1)}70%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
+@media (max-height:600px){#title{gap:8px}#tart{height:min(28vh,170px)}}
+/* Campaign header (Dec 21 2026): row 1 = chapter, its four stops, cash, menu; row 2 = the goal */
+.camph{display:none;flex-direction:column;gap:10px}
+main.camp .camph{display:flex}
+main.camp header,main.camp .map,main.camp .goal{display:none}
+.cr1{display:flex;align-items:center;gap:10px;height:40px}
+.cr1 b{font-size:15px;font-weight:800;white-space:nowrap}
+.cr1 .nd{width:28px;height:26px}.cr1 .nd .ico{width:18px;height:18px}
+.cr1 .grow{flex:1}
+.cr1 .cash2{font-size:18px;font-weight:700}
+.cgoal{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fffaf2;box-shadow:0 3px 0 var(--ink)}
+.cgoal.boss{background:#f6dcdc;border-color:#8f2b35;box-shadow:0 3px 0 #8f2b35}
+.cgoal>.ico{width:42px;height:42px;flex:none}
+.gt{flex:1;display:flex;flex-direction:column;gap:6px}
+.gt b{font-size:21px;font-weight:700;line-height:1.1}
+.gp{display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.gp .pip{width:14px;height:14px;flex:none}
+.gp .bd{display:flex;align-items:center;gap:4px;margin-left:6px;color:#8f2b35}
+.gp .bd .ico{width:16px;height:16px}
+.cgoal.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
+/* Campaign items: five equal square slots in one row, one item each */
+.items.five{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 0 3px;margin:0;overflow:visible}
+.items.five .it{width:auto;height:auto;aspect-ratio:1;padding:4px 1px;gap:3px;font-size:10px;letter-spacing:0}
+.items.five .it .ico{width:26px;height:26px}
+.items.five .it.empty{border:1.5px dashed #15131c30;background:none;box-shadow:none}
+.ch.on{background:var(--sun)}
+.ch .chip{margin-left:2px}
+@keyframes nudge{0%,22%,100%{transform:none}8%,16%{transform:translateY(-7px)}12%{transform:none}}
+.lane.nudge .pl{animation:nudge 3.6s 1.4s infinite}
+.menurow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 4px;border-top:1px solid #1d1b2618;font-size:17px;font-weight:700}
+.menurow:first-of-type{border-top:0}
+.menurow .ico{width:26px;height:26px;flex:none}
+.menurow small{display:block;margin-top:2px;letter-spacing:0;text-transform:none;font-weight:500;font-size:12px}
+#menu2 .card{max-width:340px;text-align:left;padding:18px 18px 14px}
+#menu2 h2{margin:0 0 6px}
+#menu2 p{margin:4px 0 14px;font-size:14px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.ta{display:none}.tb{animation:none;opacity:1}.lane.nudge .pl{animation:none}}
 </style>
 </head>
 <body>
+<div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins. Ten of a kind become something bigger.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><button class="big deal" id="tgo2">Play</button><small id="tsub"></small></div>
+<script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
   <header>
     <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
@@ -324,6 +380,7 @@ footer .deal{flex:1}
     <button class="menu" id="tuneb" aria-label="Vows and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/></svg></button>
     <button class="menu" id="menu" aria-label="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/></svg></button>
   </header>
+  <div class="camph" id="camph"><div class="cr1"><b id="cht"></b><span class="nodes" id="cnd"></span><span class="grow"></span><span class="cash2" id="ccash"></span><button class="menu" id="cmenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><div class="cgoal" id="cgoal" aria-live="polite"></div></div>
   <div class="map" id="map" role="button" aria-label="Run map"></div>
   <div class="goal" id="goal" aria-live="polite"></div>
   <div class="charms" id="charms"></div>
@@ -331,15 +388,17 @@ footer .deal{flex:1}
   <p class="hint"><small id="hint">Tap a pile, then tap where it goes</small><small class="keys" id="keys"></small></p>
   <div class="fc" id="fc"></div>
   <div class="items" id="items"></div>
-  <footer>
+  <footer id="foot">
     <button class="undo" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="undo deckb" id="deckb" aria-label="Your deck"><span id="deckic"></span><b id="deckn"></b></button>
     <button class="undo shopb" id="shopb" aria-label="Open the shop"><span id="shopic"></span><b>!</b></button>
     <button class="big deal" id="deal">Deal</button>
   </footer>
 </main>
+<script>if(!document.documentElement.classList.contains('notitle'))document.querySelector('main').inert=true</script>
 <div class="toast" id="toast"></div>
 <div class="modal" id="ask"><div class="card"><h2>New game</h2><p style="margin:0">Pick a mode. Your current board will be cleared.</p><button class="vtot" id="askv" style="margin:12px 0 0"></button><div class="modes" id="modes"></div><button class="big ghost" id="no" style="width:100%">Keep playing</button></div></div>
+<div class="modal" id="menu2"><div class="card"><h2>Menu</h2><div id="menul"></div></div></div>
 <div class="modal" id="tune"><div class="card">
   <div class="th"><h2>Vows</h2><button id="tunex" aria-label="Close">×</button></div>
   <p class="note">Make the game harder for a higher score. Ranks add up. They start with your next game.</p>
@@ -566,6 +625,7 @@ const bossOf=(l,st=S)=>C.camp?cstop(l)==='boss'?chap(l,st).b:'':adv()&&stopOf(l)
 // calm, shop, obstacles, boss. After the boss the board is swept clean and the next chapter deals its opening board.
 // CH(act, boss, new obstacles, dealt values [lo,hi], coins to make on each of the 4 levels, the boss's deal limit). 'ice' and
 // 'fd' (face-down) are obstacles too. After the table: endless, a random boss at act 3 strength, range ENDW wide, up 1 a chapter.
+const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merges pay nothing there)
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
@@ -581,7 +641,8 @@ const cstop=l=>{const n=lvIn(l);return n===3?'boss':n===2?chIdx(l)?'haz':'shop':
 const chap=(l,st=S)=>{const k=chIdx(l);if(k<CHAPS.length)return CHAPS[k];
   const n=k-CHAPS.length, lo=CHAPS.at(-1).r[0]+1+n;return CH(3,st?.eb?.[n]||'miser',[],[lo,lo+ENDW-1],CHAPS.at(-1).mk,ENDLIM)};
 const goalN=()=>chap(S.level).mk[lvIn(S.level)], goalV=()=>range(S.level)[1]+1;
-const campGoal=()=>{const n=goalN(),v=goalV();return n===1?`Make a ${v}`:`Make ${n} × ${v}s`};
+const NW=['zero','one','two','three','four','five','six','seven','eight','nine','ten']; // numbers as words up to ten
+const campGoal=()=>{const n=goalN(),v=goalV();return n===1?`Make a ${v}`:`Make ${NW[n]||n} ${v}s`};
 const itemsHeld=()=>Object.values(S.items).reduce((a,n)=>a+n,0);
 // the one shop rule: nothing is offered before its chapter. Campaign only (other modes sell everything).
 const campShop=k=>(SHOPCH[k]||99)<=chIdx(S.level)+1;
@@ -613,15 +674,16 @@ function bossStart(msg){
 // news for the level S.level has just reached (the goal) and, at a chapter's start, the chapter
 function chapIntro(){
   const k=chIdx(S.level), c=chap(S.level), rows=[];
-  if(S.level===1)return [{ic:'v:'+goalV(),t:campGoal(),d:'Tap a pile, then tap where it goes. Ten matching coins merge into two of the next number up.'}];
+  if(S.level===1)return []; // the first level teaches with the hint line, not a card
   if(!lvIn(S.level))rows.push({ic:c.b,red:1,t:`Chapter ${k+1}: ${BOSS[c.b][0]}`,d:BOSS[c.b][1]});
-  rows.push({ic:'v:'+goalV(),t:campGoal(),d:`Level ${lvIn(S.level)+1} of ${CHL}`});
+  rows.push({ic:'v:'+goalV(),t:campGoal(),d:`Level ${lvIn(S.level)+1} of ${CHL}`,lo:2}); // lo: the first rows to go when a card would have more than 3 (1, then 2)
+  if(S.level===2)rows.push({ic:'deal',t:'Deal',d:'Tap Deal to drop new coins onto your trays.'});
   return rows;
 }
 // Level n+1 of the chapter has been reached: what the stop brings. Returns true if the shop opens.
 function arrive(msg,r){
   const st=cstop(S.level);let shop=false;
-  if(S.level===2){S.open=Math.min(N,S.open+2);msg.push({ic:'groove',t:'Two more trays',d:`${S.open} trays are open now.`});lvAdd=addCoins(S)}
+  if(S.level===2){S.open=Math.min(N,S.open+2);msg.push({ic:'groove',t:'Two more trays',d:`${S.open} trays are open now.`,lo:1});lvAdd=addCoins(S)}
   if(S.level===3&&C.ench){const g=open().filter(i=>!S.ench[i]);if(g.length){S.ench[pick(g)]='gold';msg.push({ic:'gold',t:'A Gold tray',d:ENCH.gold[2]})}}
   if(st==='shop'){shop=true;if(S.level===3){S.items.hammer++;msg.push({ic:'hammer',t:'Free item: Smash',d:SHOP.hammer[2]})}}
   else if(st==='haz')placeObs(msg,r);
@@ -631,8 +693,8 @@ function arrive(msg,r){
 // cash for a finished level: $1 per deal left, and the Piggy bank's interest (no deals on level 1, so nothing to pay there)
 function payLevel(msg,l0,p0){
   if(C.shop&&p0&&l0>1){const b=Math.max(0,p0-S.dealsLv);S.cash+=b;
-    msg.push({ic:'lucky',t:`+$${b}`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays $1.`:'No deals left over. Each one you save pays $1.'})}
-  if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push({ic:'piggy',t:`+$${b}`,d:'Piggy bank interest.'})}}
+    if(b||!C.camp)msg.push({ic:'lucky',t:`+$${b}`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays $1.`:'No deals left over. Each one you save pays $1.',lo:1})}
+  if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push({ic:'piggy',t:`+$${b}`,d:'Piggy bank interest.',lo:1})}}
 }
 // The boss level is done (beat = within its deal limit): reward, then the board is swept and the next chapter starts clean.
 // Trays, special-tray kinds, items, charms, special coins, cash and score stay.
@@ -665,7 +727,7 @@ function campUps(r){
     const first=msg.length;shop=arrive(msg,r);
     msg.splice(first,0,...chapIntro());
   }
-  if(msg.length&&C.shop){fillPile();if(shop){S.shop=newShop();msg.push({ic:'shop',t:'The shop is open',d:'It closes at your next deal.'})}}
+  if(msg.length&&C.shop){fillPile();if(shop){S.shop=newShop();msg.push({ic:'shop',t:'The shop is open',d:'It closes at your next deal.',lo:1})}}
   return msg;
 }
 // back to the start of this chapter (a lost chapter): a new random opening board. Chapter 1 starts from the fixed board.
@@ -693,7 +755,8 @@ function shapeCfg(){
   COLS=C.cols;ROWS=C.rows;N=COLS*ROWS;CAP=C.cap+vow('tall');START=Math.max(3,Math.min(C.start,N)-vow('slots'));
   ORDER=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)ORDER.push(r*COLS+c); // unlock column by column, left to right (QAZ, WSX, EDC)
   // Campaign: Gold pays cash instead of doubling XP (levels there are goals, XP is only the score)
-  ENCH.gold[0]=C.camp?'GOLD +$3':'GOLD ×2';ENCH.gold[2]=C.camp?'Each merge here pays $3 more.':'Merges here pay double XP.';
+  ENCH.gold[0]=C.camp?`GOLD +$${GOLDPAY}`:'GOLD ×2';ENCH.gold[2]=C.camp?`Each merge here pays $${GOLDPAY} more.`:'Merges here pay double XP.';
+  CHARMS.steady[1]=C.camp?'Every 5th move pays $1.':'Every 5th move pays $1. Undo resets the count.'; // no undo in the campaign
 }
 
 const rnd=n=>Math.floor(rng()*n);
@@ -1243,7 +1306,7 @@ function doMerge(r=mergeable(),keep={}){
     let g=10*(v-1)*(S.ench[i]==='gold'&&!C.camp?2:1);if(hasC('collector')&&v-1>=hiB)g*=2;
     const gv=C.bag&&vb(v-1).g;if(gv)g*=2; // Bag mode gold value: double XP and $2
     const bank=C.shop&&S.ench[i]==='bank'?++S.bk[i]:0; // Bank: the nth merge here pays $n more
-    const cs=C.shop?1+3*has(1)+(hasC('chain')?S.streak:0)+(gv?2:0)+bank+(C.camp&&S.ench[i]==='gold'?3:0):0;cash+=cs;
+    const cs=C.shop?(C.camp?0:1)+3*has(1)+(hasC('chain')?S.streak:0)+(gv?2:0)+bank+(C.camp&&S.ench[i]==='gold'?GOLDPAY:0):0;cash+=cs;
     const pl=planOf(i,true,r,b), made=pl.made, ec=pl.to.reduce((a,x)=>a+x[1],0)-(pl.sp>=0?made:0);
     if(C.camp&&v>=goalV())S.mk+=made+ec; // Campaign's level goal: coins made, Forge / twin / Echo extras included
     if(pl.sp>=0){msg.push('Spring');if(S.pz)S.pz.sp++}
@@ -1442,7 +1505,7 @@ const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.roun
 const $=id=>document.getElementById(id);
 const board=$('board');
 const RAIN=[1,8,3,11,2,9].map(v=>PAL[v-1][0]); // the Rainbow's bands: the coins' own colours
-let sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
+let nudge=false, sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
 // armA = Swap's first groove; rw = the state before the last deal (for the Rewind item);
 // shopOn = shop sheet showing; offer = the card picked in the shop (buying is pick, then Buy); shopT = when it opened
 let armA=-1, rw=null, shopOn=false, offer=-1, shopT=0;
@@ -1492,7 +1555,7 @@ function applyCfg(){
   // geometry scales with column width; groove length stays fixed, so more coins per groove = thinner coins
   COLW=VBW/COLS;SC=COLW/120;T=L/CAP;
   ROWH=(HC+.5*(L+WD))*SC+36;VBH=Math.ceil(ROWS*ROWH+22); // +22: room under the bottom row's trays
-  board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
+  board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;delete board.dataset.fit;
   $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · `+(C.puz?'Space restarts'+(DEV?' · Backspace undoes':''):'Space deals'+(DEV?' · Backspace undoes':'')+' · P opens the shop');
 }
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
@@ -1538,11 +1601,13 @@ function tell(m){
   }
   if(txt.length)toast(txt.join(' · '));
 }
+// Campaign cards hold at most 3 rows: the cash and shop rows go first (lo 1), then the goal, which the header shows anyway (lo 2)
+function campRows(rows){rows=rows.slice();while(rows.length>3){let k=rows.findIndex(x=>x.lo===1);if(k<0)k=rows.findIndex(x=>x.lo===2);if(k<0)break;rows.splice(k,1)}return rows.slice(0,3)}
 function drawNews(){
   const on=!!news&&!S.over&&S.won!==1;$('news').classList.toggle('on',on);if(!on)return;
-  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New groove':C.camp?`Chapter ${chIdx(S.level)+1} · level ${lvIn(S.level)+1}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':'Play on';
-  $('newsl').innerHTML=news.filter(x=>!x.lv).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${x.t}</strong><span>${x.d}</span></div></div>`).join('');
-  $('newss').textContent=bm?'':scoreLine();
+  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New groove':C.camp?`Chapter ${chIdx(S.level)+1} · level ${lvIn(S.level)+1}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':C.camp?'Play':'Play on';
+  $('newsl').innerHTML=(C.camp?campRows(news.filter(x=>!x.lv)):news.filter(x=>!x.lv)).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${x.t}</strong><span>${x.d}</span></div></div>`).join('');
+  $('newss').textContent=bm||C.camp?'':scoreLine();
   $('newsshop').style.display=S.shop&&!S.pick.length?'':'none';
 }
 // closing is ignored for the first 350 ms, so a tap meant for the board can't dismiss it
@@ -1618,7 +1683,7 @@ function newGame(){
   sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;
   if(C.mode==='boss'){const [,rule,,lay]=BOSS[C.bk];newsT=Date.now();
     news=[{ic:C.bk,red:1,t:'The rule',d:rule+(lay?' These curses don’t break.':'')},{ic:'gold',t:`Fill the bar in ${par(S)} deals`,d:'Every merge fills it. Past the limit, deals drop extra coins.'}]}
-  if(C.camp){newsT=Date.now();news=chapIntro()}
+  if(C.camp){newsT=Date.now();const q=chapIntro();news=q.length?q:null}
   render(a);save();
 }
 // retry the chapter you lost: same trays, items and cash, a new opening board
@@ -1706,6 +1771,7 @@ const ICO={
   lean:'<rect x="9" y="3.5" width="6" height="17" rx="1.5" fill="#b5dc9e"/><path d="M3.5 12h3M17.5 12h3M5 10l1.5 2L5 14M19 10l-1.5 2 1.5 2"/>',
   collector:'<path d="M7 3.5h10V9a5 5 0 0 1-10 0z" fill="#f2cf6b"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4.4M12 14v4.5M8 20.5h8"/>',
   undertaker:'<path d="M6 21V10a6 6 0 0 1 12 0v11z" fill="#d9cbb6"/><path d="M12 8.5v6M9.5 11h5M3.5 21h17"/>',
+  deal:'<path d="M12 2.5v6M9 6l3 3 3-3"/><ellipse cx="12" cy="15" rx="7" ry="3" fill="#f2cf6b"/><path d="M5 15v3c0 1.7 3.1 3 7 3s7-1.3 7-3v-3"/>',
   tray:'<path d="M3 12.5h5l1.5 2.5h5l1.5-2.5h5V20H3z" fill="#d9cbb6"/><path d="M5.5 12.5V4.5h13v8"/>',
   echo:'<circle cx="7" cy="12" r="3.2" fill="#f2cf6b"/><path d="M12.5 7.5a6.5 6.5 0 0 1 0 9M16 4.5a10.5 10.5 0 0 1 0 15"/>',
   insure:'<path d="M12 2.5 4.5 5.5v6c0 5 3.3 8.3 7.5 10 4.2-1.7 7.5-5 7.5-10v-6z" fill="#a3c6f0"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
@@ -1867,7 +1933,7 @@ function drawDeck(){
 // curseArt() returns the parts: tray (its three colours), body (drawn instead of the tray), back (behind the coins), front (over them),
 // push (how far the coins sit from the back end). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready,
 // flip = the Gate was used just now, cap = coins that fit, n = coins in it, up = lifted ones, late = coins landing, bare = no straps (peeking).
-const CREAM='#fffaf2', PALE=['#efe5c2','#fffdf2','#e3d6ac'], RED=['#f7a58c','#f0542d','#c23a18'], ROAD='#ecdaa6', GLASS='#a9d8ec';
+const CREAM='#fffaf2', PALE=['#efe5c2','#fffdf2','#e3d6ac'], RED=['#f7a58c','#f0542d','#c23a18'], GLASS='#a9d8ec';
 const trayOf=c=>[shade(c,1,.35),c,shade(c,0,.2)];
 let uid=0;
 const chev=(x,y,d,s,c,w)=>`<path d="M${x-d*s*.5} ${y-s}l${d*s} ${s}l${-d*s} ${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -1898,7 +1964,7 @@ function curseArt(o,t,st={}){
       const band=y=>{let c='';for(let x=step/2-2*step;x<N;x+=step)c+=chev(x,y,-1,4.6,CREAM,2.7);
         return `<rect x="0" y="${y-w/2}" width="${N}" height="${w}" fill="${INK}"/>`+clip(`0,${y-w/2} ${N},${y-w/2} ${N},${y+w/2} 0,${y+w/2}`,`<g class="run" style="--s:${(2*step).toFixed(1)}px">${c}</g>`)}, b=band(-HC*.47), q=band(WD/2);
       A.front=strap(face(o,'left',0,WD,0,b)+face(o,'top',0,0,HC,q))}
-  }else if(t==='wall'||t==='lane'){ // a strap across the pile, pointing the ways in and out; roadSVG() draws the whole row or column
+  }else if(t==='wall'||t==='lane'){ // a strap across the pile, pointing the ways in and out
     const row=t==='wall', up=st.up||0;
     if(L-n*T>24)A.back=cross(o,n*T+3,L,0,row,INK);
     if(n&&!st.bare)A.front=strap(cross(o,(up<n?n-up:0)*T,n*T,HC,row,CREAM,INK),up);
@@ -1956,28 +2022,10 @@ const trayBody=(o,A,t)=>A?.body?A.body(t):sw(o,'z',-TRAY,0,[-4,L+4,-4,WD+4],8,..
 function curseTile(t){
   const o=[0,0], A=curseArt(o,t,{on:t!=='sticky'&&t!=='lode',cap:t==='shrink'?CAP-2:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'||SIGN[t]?1.7:t==='mirror'||t==='disp'?1.4:t==='narrow'||t==='shrink'?1.05:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+24;
   return `<svg class="ico curse" viewBox="${[x0,y0,w,b-y0].map(n=>n.toFixed(1)).join(' ')}" aria-hidden="true">${trayBody(o,A,A.tray)}${A.back}${A.front}</svg>`}
-// Row only / Column only: the whole row or column is a road on the table, under every tray, with chevrons in the gaps
-function roadSVG(){
-  const rows=new Set(), cols=new Set(), rh=ROWH/SC, q=[], ch=[];
-  for(const i of open())if(hz(i)==='wall')rows.add(rowOf(i));else if(hz(i)==='lane')cols.add(i%COLS);
-  const off=v=>sel>=0&&sel!==TR&&!v; // while you hold coins, a road they aren't on fades with the rest
-  const at0=(i,g,o)=>`<g${o?' opacity=".3"':''} transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g>`;
-  // a low slab lying on the table: a pad under every tray, joined by a straight band. The arrows lie flat on it too, so
-  // their arms run along the board's own two directions (tip, then 7 across for every 4 up)
-  const pad=rim(-9,12).map(([x,y])=>P([0,0],x,y,-TRAY)), chev=(x,y,dx,dy)=>dy?`M${x-12} ${y-dy*7}l12 ${dy*7}l12 ${-dy*7}`:`M${x-dx*12} ${y-7}l${dx*12} 7l${-dx*12} 7`;
-  const road=(i,cells,band,d,o)=>{const D=cells.map(([a,b])=>'M'+pad.map(([x,y])=>`${(x+a).toFixed(1)} ${(y+b).toFixed(1)}`).join('L')+'Z').join('')+band;
-    const lay=(y,c)=>`<path transform="translate(0 ${y})" d="${D}" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
-    q.push(at0(i,[6,5,4,3,2,1].map(y=>lay(y,'#cdb473')).join('')+lay(0,ROAD),o));
-    ch.push(at0(i,`<path d="${d}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,o))}; // arrows after every road, so a crossing road never covers them
-  const mx=P([0,0],L/2,WD/2,0)[0], my=P([0,0],L/2,WD/2,-TRAY)[1], cw=COLW/SC;
-  for(const c of cols){let d='';for(let r=0;r<ROWS-1;r++){const y=r*rh+(rh+22)/2+4;for(const k of [0,1])d+=chev(mx,y-10-k*8,0,-1)+chev(mx,y+10+k*8,0,1)}
-    road(c,Array.from({length:ROWS},(_,r)=>[0,r*rh]),`M${mx-34} ${my}h68v${(ROWS-1)*rh}h-68Z`,d,off(sel%COLS===c&&hz(sel)!=='wall'))}
-  for(const r of rows){let d='';for(let c=0;c<COLS-1;c++){const x=mx+(c+.5)*cw;for(const k of [0])d+=chev(x-12-k*9,my+26,-1,0)+chev(x+16+k*9,my+26,1,0)}
-    road(r*COLS,Array.from({length:COLS},(_,c)=>[c*cw,0]),`M${mx} ${my-20}h${(COLS-1)*cw}v52h${-(COLS-1)*cw}Z`,d,off(rowOf(sel)===r&&hz(sel)!=='lane'))}
-  return `<g pointer-events="none">${q.join('')+ch.join('')}</g>`}
 function laneSVG(i,add,kind){
   const o=[0,0], wrap=g=>`<g transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g></g>`;
   if(!isOpen(i)){
+    if(C.camp&&S.level===1&&!S.pick.length)return ''; // level 1 shows only its four trays
     const [cx,cy]=P(o,L/2,WD/2,0), txt=(t,q)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="${INK}" ${q}>${t}</text>`;
     if(S.pick.length){const e=ENCH[S.pick[0]];
       return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked groove ${i+1}${e?' as '+e[0]:''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE)+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE','font-size="13" letter-spacing=".8"'))}
@@ -2023,7 +2071,7 @@ function laneSVG(i,add,kind){
   g+=`<text class="key" x="${(kx-6).toFixed(1)}" y="${(ky+1).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="${INK}" opacity=".45">${KEYS[i].toUpperCase()}</text>`;
   was[i]={down,d:h?.t==='decay'?h.d:0,no:fullNo(i),hot:h?.t==='lode'&&h.n,ice,rb,cap:h?.t==='shrink'?capOf(i):CAP};
   if(down||w0.down)g=pit(g,down?(w0.down?'sk':'sk dn'):'rise');
-  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
+  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
 }
 // the hole a closed pile sinks into: its two far walls, then the pile cut off at the hole's near edge
 function pit(g,cls){
@@ -2076,15 +2124,24 @@ function overSVG(late){
     g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${GLASS}" stroke="${INK}" stroke-width="1.1"/><svg x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO.mirror}</svg>`}
   return `<g class="over${late?' late':''}" pointer-events="none">${g}</g>`;
 }
+// Campaign level 1 shows its 2×2 block only: the board is cropped to it, so it sits centred and larger. Later levels show the whole board.
+function fit(){
+  const c=C.camp&&S.level===1&&!S.pick.length, k=c?'c':'f';if(board.dataset.fit===k)return;
+  const had=board.dataset.fit;board.dataset.fit=k;
+  const w=c?2*COLW+8:VBW, h=c?2*ROWH+22:VBH;
+  board.setAttribute('viewBox',`${c?-4:0} 0 ${w} ${h}`);board.style.width=`min(100cqw,100cqh*${w}/${h})`;
+  if(had&&!still)board.animate([{opacity:0},{opacity:1}],{duration:300})}
 function render(add={},kind='in'){
   // back to front: rows top to bottom, and right to left within a row, since the groove on the left is the nearer one
   const gs=gates();flips=gateWas.filter(i=>!gs.includes(i)&&hz(i)==='gate');gateWas=gs;
-  board.innerHTML=roadSVG()+S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind!=='in');drawNews();
+  fit();board.innerHTML=S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind!=='in');drawNews();
   for(const i of open())if(caps[i]>was[i].cap)soon(()=>shove(i));caps=was.map(w=>w?.cap);
   setTimeout(()=>board.querySelectorAll('.cut>.rise').forEach(e=>e.parentNode.removeAttribute('clip-path')),350); // risen: nothing to cut off any more
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
   $('lvl').textContent=pz?S.pz.n-c0+1:C.camp?lvIn(S.level)+1:S.level; // Campaign: the level within the chapter, like the map strip
   const cp=C.camp, gn=cp?goalN():0;if(cp)noteChap();
+  document.querySelector('main').classList.toggle('camp',cp);nudge=cp&&S.level===1&&!S.tp&&!still&&!peek&&sel<0&&!S.over;
+  if(cp)drawCamp();
   $('xp').style.width=(cp?Math.min(1,S.mk/gn):pz?solved/cn:Math.min(1,S.xp/need(S.level)))*100+'%';
   const gate=C.goals===2&&S.goal&&!S.goal.done&&S.xp>=need(S.level);
   const toShop=C.shop&&!C.puz&&(!adv()||stopOf(S.level+1)==='shop');
@@ -2103,31 +2160,33 @@ function render(add={},kind='in'){
   $('deal').classList.toggle('ot',!!ot);
   const bk=bossOf(S.level);
   $('deal').innerHTML=pz?'Restart<span class="dl">Same board</span>':'Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${ot?(bk?'Boss wins · ':'')+`Overtime · +${ot} coin${ot>1?'s':''} a pile`:bk?`Boss · ${pr-S.dealsLv} left`:`${pr-S.dealsLv} left`+(C.shop?` · $${pr-S.dealsLv}`:'')}</span>`:'');
-  $('charms').innerHTML=C.charms?S.charms.map(k=>`<button class="ch" data-ch="${k}">${ico(k)}${CHARMS[k][0]}</button>`).join(''):'';
+  $('charms').innerHTML=C.charms?S.charms.map(k=>cp&&k==='tray'?`<button class="ch${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">${ico('tray')}Spare tray${S.tray.map(chip).join('')}</button>`:`<button class="ch" data-ch="${k}">${ico(k)}${CHARMS[k][0]}</button>`).join(''):'';
   $('fc').innerHTML=S.fq.length?'<small>Next deals</small>'+S.fq.map(q=>`<span>${q.slice().sort((a,b)=>a-b).map(chip).join('')}</span>`).join(''):'';
   $('cashb').style.display=C.shop&&(!pz||S.ench.includes('bank'))?'':'none';$('cash').textContent='$'+S.cash;
   drawShop();
-  $('deckb').style.display=C.shop&&!pz?'':'none';
+  $('deckb').style.display=C.shop&&!pz&&(!cp||Object.values(S.bag).some(n=>n)||S.pile.length)?'':'none'; // Campaign: only once you own a special coin
   $('shopic').innerHTML=ico('shop');
   if(C.shop){$('deckic').innerHTML=C.bag?ico('bag'):coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
-  $('hint').textContent=S.pick.length?(e=>e?`Tap where to open your ${hzNameOf(e[0])} groove`:'Tap a locked groove to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  $('hint').textContent=(cp&&campHint())||(S.pick.length?(e=>e?`Tap where to open your ${hzNameOf(e[0])} groove`:'Tap a locked groove to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?ENCH[S.ench[sel]][2]
     :sel>=0&&pz&&pz.r?(isKey(S.slots[sel].at(-1))?'The key moves to any empty groove that’s still up':open().some(t=>pourCount(sel,t))?'Grooves that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0?'Tap an empty groove or a matching coin'
-    :gates().length?'Gate: your first move this deal must go into it or out of it':pz?PZL[S.pz.n].rule:bk?BOSS[bk][1]:S.merges>2&&(!cp||S.slots.some(s=>s.some(hidden)))?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
-  $('items').innerHTML=(hasC('tray')?`<button class="tray${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">Spare tray<span>${S.tray.map(chip).join('')}</span></button>`:'')
+    :gates().length?'Gate: your first move this deal must go into it or out of it':pz?PZL[S.pz.n].rule:bk?BOSS[bk][1]:S.merges>2&&(!cp||S.slots.some(s=>s.some(hidden)))?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes');
+  $('items').className='items'+(cp?' five':'');
+  $('items').innerHTML=cp?campItems():(hasC('tray')?`<button class="tray${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">Spare tray<span>${S.tray.map(chip).join('')}</span></button>`:'')
     +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
+  if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');$('foot').style.display=fv?'':'none'}else $('foot').style.display='';
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
   $('over').classList.toggle('on',S.over||win||!!res);
   $('overh').textContent=res?(res==='win'?'Solved!':'Out of moves'):win?'Run won!':'No room left';
   $('again').textContent=res?(res==='win'?(S.pz.n<PZL.length-1?'Next puzzle':'Back to puzzle 1'):'Try again'):win?'Keep going':'Play again';
   const fx=pz&&PZL[S.pz.n].fixed;$('again2').style.display=res&&!(fx&&res==='lose')?'':'none';
   if(res)$('again2').textContent=res==='win'?(fx?'Play it again':'New board'):'New board';
-  if(cp&&S.over){const k=chIdx(S.level);$('overh').textContent='No room left';$('again').textContent='Try this chapter again';
-    $('overt').textContent=`Chapter ${k+1}, ${BOSS[chap(S.level).b][0]}: you got to level ${lvIn(S.level)+1} of ${CHL}. Your trays, items and cash are kept; the board starts again. ${scoreLine()}. Furthest chapter: ${CHI}.`}
+  if(cp&&S.over){const k=chIdx(S.level);$('overh').textContent='No room left';$('again').textContent='Try the chapter again';
+    $('overt').textContent=`You ran out of room on level ${lvIn(S.level)+1} of ${CHL} in Chapter ${k+1}. You go back to the start of the chapter, with the trays, items and cash you had then. Furthest chapter: ${CHI}.`}
   else if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`+(adv()?` Act ${actOf(S.level)+1}.`:'')+` ${scoreLine()}. `+(newHi?'New best!':`Best: ${num(HI[C.mode]||0)}.`);
   if(S.over&&S.bf){const f=S.bf, l=par(S), n=BOSS[f.k][0];$('overh').textContent=f.res?`You beat ${n}`:`${n} wins`;
     $('overt').textContent=f.res?(f.deals<=l?`In ${f.deals} of ${l} deals, act ${f.act}.`:`It took ${f.deals} deals, ${f.deals-l} over the limit of ${l}.`):`No room left. You filled ${Math.floor(S.xp/need(S.level)*100)}% of the bar.`;
@@ -2137,6 +2196,58 @@ function render(add={},kind='in'){
     :`Goal: ${pzGoalLong()}, in ${p.lim} move${p.lim>1?'s':''}. Try again, or get a new board.`}
   drawCard();
 }
+// ---- Campaign screen (Dec 21 2026): two header rows, the item slots, the hint that teaches level 1 and the menu
+// Row 1: the chapter, its four stops, cash (from the first shop on) and the menu. Row 2: the goal, as a coin and the words, with one
+// small coin outline per coin to make (filled as you make them); a boss level adds the boss and its deals left.
+function drawCamp(){
+  const k=chIdx(S.level), c=chap(S.level), n=lvIn(S.level), b=bossOf(S.level), gn=goalN(), gv=goalV(), made=Math.min(S.mk,gn);
+  $('cht').textContent='Chapter '+(k+1);
+  $('cnd').innerHTML=[0,1,2,3].map(q=>{const st=cstop(k*CHL+q+1);
+    return `<i class="nd${q<n?' past':q===n?' now':''}${st==='haz'?' hz':st==='boss'?' bs':''}" title="Level ${q+1}">${st==='shop'?ico('shop'):st==='boss'?ico(c.b):q+1}</i>`}).join('');
+  $('ccash').style.display=S.level>=3?'':'none';$('ccash').textContent='$'+S.cash;
+  const left=Math.max(0,par(S)-S.dealsLv), pc=pal(gv)[0];
+  $('cgoal').className='cgoal'+(b?' boss':'');
+  $('cgoal').innerHTML=`${ico('v:'+gv)}<div class="gt"><b>${campGoal()}</b><div class="gp">`
+    +Array.from({length:gn},(_,q)=>`<svg class="pip" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.8" fill="${q<made?pc:'none'}" stroke="${INK}" stroke-width="1.4"/></svg>`).join('')
+    +(b?`<span class="bd">${ico(b)}${BOSS[b][0].replace('The ','')} · ${overtime(S)?'out of deals':left+' deal'+(left===1?'':'s')+' left'}</span>`:'')+'</div></div>';
+  $('cgoal').setAttribute('aria-label',`${campGoal()}, ${made} of ${gn} made`)}
+// what the hint line says: level 1 teaches by what you just did, level 2 says what Deal is, then the usual hints
+function campHint(){
+  if(armed||S.pick.length||gates().length)return '';
+  if(S.level===1)return sel>=0?'Now tap where it goes':S.merges>1?'':S.merges?'Ten matching coins become two of the next number':'Tap a pile to pick it up';
+  if(S.level===2&&sel<0&&!S.dealsLv)return 'Deal brings new coins';
+  return ''}
+// the five square item slots: one item each (two Smashes take two slots), empty slots faint; no bar until the first item
+function campItems(){
+  const l=ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)).slice(0,ITEMMAX);if(!l.length)return '';
+  const seen={};
+  return Array.from({length:ITEMMAX},(_,n)=>{const k=l[n];if(!k)return '<div class="it empty" aria-hidden="true"></div>';
+    return `<button class="it${armed===k&&!seen[k]++?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}">${ico(k)}${ITEMS[k][0]}</button>`}).join('')}
+// the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
+let mconf='';
+const mrow=(a,ic,t,d='')=>`<button class="menurow" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
+const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function drawMenu(){
+  const k=chIdx(S.level)+1, held=itemsHeld(), lost=`Chapter ${k}${held?`, ${held} item${held>1?'s':''}`:''}${S.cash?`, $${S.cash}`:''}`;
+  const ask=(t,go)=>`<p>${t}</p><div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="${go}">${go==='chap2'?'Restart':'Start over'}</button></div>`;
+  $('menul').innerHTML=mconf==='chap'?ask(`Go back to the start of Chapter ${k}? What you did in it is lost. Your trays, items and cash go back to how they were then.`,'chap2')
+    :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and cash. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
+    :mrow('go',mi('<path d="M7 4v16l13-8z"/>'),'Resume')+mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide','Every tray, obstacle, item and boss')
+      +mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter',`Back to the start of Chapter ${k}`)+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over','Back to Chapter 1')
+      +(DEV?mrow('modes',ico('adventure'),'Modes','Dev')+mrow('tune',ico('vows'),'Settings','Dev'):'')}
+function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
+$('cmenu').onclick=openMenu;
+$('menu2').onclick=e=>{
+  if(e.target.id==='menu2')return $('menu2').classList.remove('on');
+  const b=e.target.closest('[data-m2]');if(!b)return;const a=b.dataset.m2;
+  if(a==='chap'||a==='over'){mconf=a;return drawMenu()}
+  if(a==='no'){mconf='';return drawMenu()}
+  $('menu2').classList.remove('on');
+  if(a==='guide'){$('book').classList.add('on');drawBook()}
+  else if(a==='modes'){drawModes();$('ask').classList.add('on')}
+  else if(a==='tune')openTune();
+  else if(a==='chap2')retry();
+  else if(a==='over2')newGame()};
 // the Adventure strip: this act's 6 stops, and what's ahead
 function drawMap(){
   const m=$('map');
@@ -2186,6 +2297,7 @@ function showPeek(i,j){
 }
 function tap(i,j){
   if(busy||S.over||shopOn||newsOn())return;
+  if(!S.tp){S.tp=1;if(nudge)nudge=false}
   if(S.pick.length){ // a new groove to place; Undo takes the choice back
     if(!locked().includes(i)){nope(i);return toast('Open your new groove first')}
     undo=JSON.stringify(S);sel=-1;openGroove(i);render();save();return checkOver()}
@@ -2446,7 +2558,9 @@ $('items').onclick=e=>{
   if(k==='hold'&&shopWarn())return;
   if(INSTANT.includes(k)){armed=null;armA=-1;sel=-1;return useItem(k)}
   armed=armed===k?null:k;armA=-1;sel=-1;render()};
-$('charms').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)toast(CHARMS[b.dataset.ch][1])};
+$('charms').onclick=e=>{
+  if(e.target.closest('[data-tray]')){if(busy||S.over||shopOn)return;if(S.pick.length)return toast('Open your new groove first');return tap(TR,null)}
+  const b=e.target.closest('[data-ch]');if(b)toast(CHARMS[b.dataset.ch][1])};
 $('menu').onclick=()=>{drawModes();$('ask').classList.add('on')};
 // Advanced settings. The dealer's finer numbers (sw, crunch, win, skew, strand, mercy) are left out on purpose: they only made
 // sense to the sim (node tools/sim/run.js --set win=8,skew=60). Vows are the everyday way to change the difficulty.
@@ -2506,12 +2620,13 @@ $('again').onclick=()=>{if(C.camp&&S.over)return retry();const r=C.puz&&S.pz?.re
   if(S.won===1&&!S.over){S.won=2;save();newsT=0;render()}else newGame()};
 $('again2').onclick=()=>{if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(titleOn())return; // the title screen is in front: nothing behind it takes keys
+  if(e.key==='Escape'){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
   if(newsOn()){if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('#news button'))return;e.preventDefault();closeNews()}return}
-  if(e.defaultPrevented||$('bosses').classList.contains('on')||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
+  if(e.defaultPrevented||$('bosses').classList.contains('on')||$('ask').classList.contains('on')||$('tune').classList.contains('on')||$('menu2').classList.contains('on')||S.over||shopOn)return;
   if(e.key==='p'&&S.shop){openShop();return}
   const mod=e.metaKey||e.ctrlKey;
-  if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();if(!DEV)return;$('undo').click();return}
+  if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){if(!DEV)return;e.preventDefault();$('undo').click();return}
   if(mod||e.altKey)return;
   if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();deal();return}
   const k=KEYS.indexOf(e.key.toLowerCase());
@@ -2529,8 +2644,28 @@ function reorder(g){
 function start(d){
   const g=valid(d?.S)?reorder(d.S):(x=>x&&reorder(x))(load());
   if(g){S=norm(g);if(!('goal' in S))S.goal=newGoal();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])))}else newGame();
+  setupTitle();
 }
 const h=window.claude?.hot;
+// ---- Title screen (campaign, every fresh page load). The HTML and the name are static; this draws the tray, and the button fades it out.
+// One real tray: ten 1s drop in, merge into two 2s, loop. The tray beside it just stands there. Under reduced motion only the 2s show.
+const titleOn=()=>{const t=document.getElementById('title');return !!t&&t.isConnected&&!t.classList.contains('out')};
+function titleArt(){
+  const o=[0,0], at0=(dx,g)=>`<g transform="translate(${dx} 0)">${g}</g>`, tray=trayBody(o,null,PALE);
+  const coin=(v,j,n,cls)=>`<g class="${cls}" style="--k:${j}">${coinSVG(o,v,j,'',0,j===n-1,0,!j)}</g>`;
+  let a='',b='',r='';
+  for(let j=0;j<10;j++)a+=coin(1,j,10,'ta');
+  for(let j=0;j<2;j++)b+=coin(2,j,2,'tb');
+  for(let j=0;j<6;j++)r+=coin(3,j,6,'');
+  $('tart').innerHTML=at0(120,tray+r)+at0(0,tray+a+b);
+  requestAnimationFrame(()=>$('tart').classList.add('rdy'))}
+function enterGame(){const t=document.getElementById('title');if(!t)return;t.classList.add('out');document.querySelector('main').inert=false;setTimeout(()=>t.remove(),500)}
+function setupTitle(){
+  const t=document.getElementById('title');if(!t)return;
+  if(!C.camp||document.documentElement.classList.contains('notitle')){t.remove();document.querySelector('main').inert=false;return}
+  const go=S.level>1||S.tp;$('tgo2').textContent=go?'Continue':'Play';
+  $('tsub').textContent=go?`Chapter ${chIdx(S.level)+1} · Level ${lvIn(S.level)+1}`:'';
+  titleArt();$('tgo2').onclick=enterGame;$('tgo2').focus({preventScroll:true})}
 h?.snapshot?.(()=>({S}));
 h?.ready?h.ready(start):start(h?.data??{});
 }
