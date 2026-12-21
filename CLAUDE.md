@@ -24,6 +24,17 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 ## Geometry
 - SVG viewBox 360 wide, height from rows; true isometric (30°); `P(o,x,y,z)` projects groove coords (x along the groove, y across the face, z up). Tune `WD`, `HC`, `T` (coin width, height, thickness) and `COLW`/`ROWH` together.
 
+## Refined look (Dec 21 2026) — where this disagrees with any section below, this wins
+Matt picked "Refined" from the mock-ups (`sketches/obstacles.html`, `notes/obstacle-look.md`). It replaced the look of coins, grooves and curses; rules, layout and animations are unchanged.
+- **One language**: every tray is pale; **black is only ever a curse's mark** (cream marks on black); a coloured tray helps you (`ENCH` colour through `trayOf()`); red = needs you now (Gate still to use, Lodestone pulling); pale = switched off (used Gate, a sign whose coins won't merge). So no coin or tray colour may be near black (value 20 is slate now).
+- `sw()` draws every rounded solid (coins, trays, signs, glass): an outline swept along one axis. `PAL` = [face, number, side]. The line between two values is heavier than between matching coins (`first` in `coinSVG`).
+- **Units**: a groove is always drawn in the same units (`WD`, `HC`, `L`, `FS` are constants, sized for 3 columns) inside a group scaled by `SC`. Use `at(i,x,y,z)` for a point on the board, `P([0,0],…)` inside a groove. Pixel offsets put on coins must be divided by `SC`.
+- `curseArt()` returns `tray` / `body` / `back` / `front` / `push`. Straps are `.st` groups, not `.c` (code that animates coins picks `.c`): they lift with the run, wait for landing coins, and hide while peeking.
+- **Row only / Column only**: a flat strap on the pile plus a **road** on the table under the whole row or column (`roadSVG()`), chevrons in the gaps. Matt asked for the whole line to be marked. While you hold coins, roads they aren't on fade.
+- **Merge signs switch off** (pale) instead of turning red with a ✕: the ✕ read as "you can't move here".
+- Narrow / Shrink: the lost slots hold solid black coins at the back, and real coins sit in front of them.
+- Names are printed on the tray's long side; dots on the short side = merges left. The name ideas (Corridor, Elevator…) are in the note, not in the game.
+
 ## Curse shapes (Dec 20 2026) — where this disagrees with older sections, this wins
 Matt: the curses looked the same (red dashed floor + a tiny icon) and the half-built ones felt wireframed; he wants boards you can scan.
 - **Rule: curses are built, helpful grooves are coloured.** Floor colour belongs to `ENCH` only. Each curse is a solid shape, lit like the coins (light top, base face, dark side), that acts out its rule. No dashed red floor.

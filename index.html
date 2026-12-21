@@ -12,11 +12,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f3e9dc">
+<meta name="theme-color" content="#fffbe8">
 <meta name="claude:search" content="An ad-free coin sorting puzzle game for phones. Tap a pile of numbered coins, tap another pile to pour matching coins onto it, deal new coins, and full piles of ten merge automatically into higher-value coins. Minimal isometric look: thick three-tone coins with thin ink outlines stand on edge in grooves on cream paper. Similar to coin sort, merge and stack-sorting mobile games.">
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
-:root{color-scheme:light;--paper:#f3e9dc;--ink:#1d1b26;--sun:#f2b422;--mute:#1d1b26a0}
+:root{color-scheme:light;--paper:#fffbe8;--ink:#15131c;--sun:#fad830;--mute:#15131ca8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -41,7 +41,7 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 .stage{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
 #board{width:min(100cqw,100cqh*360/382);max-height:100cqh;height:auto;overflow:visible;display:block}
 .lane{cursor:pointer;outline:none}
-.lane:focus-visible polygon:first-child{stroke-width:2.5}
+.lane:focus-visible .hit{stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}
 .lane.lock{cursor:default}
 .key,.keys{display:none}
 @media (hover:hover) and (pointer:fine){.key{display:inline}.keys{display:block;margin-top:6px;opacity:.7}}
@@ -53,6 +53,11 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 @keyframes in{from{transform:translateY(-70px);opacity:0}}
 .c.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) var(--d) both}
 @keyframes pop{from{transform:scale(.3)}}
+.st{pointer-events:none}.st.up{animation:up .16s ease-out both}.st.new{animation:late .15s var(--d) both}
+.sink{animation:sink .42s ease-in}.fade{animation:gone .42s ease-in both;pointer-events:none}
+@keyframes sink{0%{transform:translateY(-14px)}55%{transform:translateY(4px)}75%{transform:translateY(-2px)}}
+@keyframes gone{to{opacity:0}}
+.squash .st{opacity:0}
 .squash .c{transform:translateY(8px);opacity:.25;transition:transform .3s ease-in,opacity .3s}
 .lane.rdy .c:last-of-type{animation:shine .8s ease-in-out infinite alternate}
 @keyframes shine{to{filter:brightness(1.15)}}
@@ -187,7 +192,7 @@ footer .deal{flex:1}
 .toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);background:#fffaf2;border:1.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:10px 20px;border-radius:10px;font-size:18px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;width:max-content;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.hi{top:calc(env(safe-area-inset-top) + 6px)}
-.modal{position:fixed;inset:0;background:#f3e9dccc;display:none;place-items:center;z-index:20;padding:24px}
+.modal{position:fixed;inset:0;background:#fffbe8d9;display:none;place-items:center;z-index:20;padding:24px}
 .modal.on{display:grid}
 .card{background:#fffaf2;border:1.5px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:14px;padding:24px 20px 22px;max-width:320px;width:100%;text-align:center}
 .card h2{margin:0 0 8px;font-size:26px;font-weight:700}
@@ -237,7 +242,7 @@ footer .deal{flex:1}
 .lane.dim{opacity:.32}
 .lane.soft{opacity:.6}
 .lane.choose{cursor:pointer}
-.lane.glow .gl,.lane.choose .gl{animation:glow 1s ease-in-out infinite alternate}
+.lane.choose .gl{animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{from{stroke-opacity:.35}to{stroke-opacity:1}}
 #board .over.late{animation:late .25s .9s both}
 @keyframes late{from{opacity:0}}
@@ -428,12 +433,12 @@ const TRAYCAP=3;
 // (Wild used to be a permanent enchantment; Matt found it far too easy to offload onto, so it's now the Rainbow item.)
 // Dec 19 2026 keepers (notes/bag-builder.md): Bank, Spring, Forge, Safe and Echo join Gold and Magnet. A new game
 // always has a Gold groove (Matt: "a good default") plus one other.
-const ENCH={gold:['GOLD ×2','#f2cf6b','Merges here pay double XP.'],magnet:['MAGNET','#f3b3a6','Deals only drop its top value here.'],
-  bank:['BANK','#b9d9a0','Each merge here pays $1 more than the last merge here.'],
-  spring:['SPRING','#a9dcd0','A merge here springs the new coins onto the groove its arrow points at.'],
-  forge:['FORGE · 3 COINS','#f2b48a','A merge here makes 3 coins, not 2.'],
-  safe:['SAFE · NO DEALS','#c9d3e0','Nothing is ever dealt here. A parking spot.'],
-  echo:['ECHO','#d7c4ef','A merge here drops a free coin of the new value where its arrow points.']};
+const ENCH={gold:['GOLD ×2','#fad830','Merges here pay double XP.'],magnet:['MAGNET','#f59a86','Deals only drop its top value here.'],
+  bank:['BANK','#9ed285','Each merge here pays $1 more than the last merge here.'],
+  spring:['SPRING','#7fd3c2','A merge here springs the new coins onto the groove its arrow points at.'],
+  forge:['FORGE · 3 COINS','#f7ab6d','A merge here makes 3 coins, not 2.'],
+  safe:['SAFE · NO DEALS','#adc3e4','Nothing is ever dealt here. A parking spot.'],
+  echo:['ECHO','#c9acf3','A merge here drops a free coin of the new value where its arrow points.']};
 const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop
 const newEnch=()=>pick(enchPool());
 // Consumable items: [button label, hint while armed]. INSTANT ones act on tap, with no groove to pick.
@@ -1257,12 +1262,15 @@ try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in sa
   const had=localStorage.getItem(CFGKEY), old=JSON.parse(localStorage.getItem(KEY)||'null');
   if(!had&&!old){C=modeCfg('adventure');saveCfg()}
   else if(!('cfgv' in saved)&&C.mode!=='puzzle'){C.cfgv=0;if(!had){C={...C,...modeCfg(old.run?'adventure':'sandbox'),cfgv:0};if(old.slots?.length===12)C.cols=4}}}catch(e){}
-let KEYS,COLW,ROWH,WD,HC,T,L,VBH,FS;
-// 20 colours, [fill, number]. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17).
-const PAL=[['#e4472f','#fff'],['#2f55d4','#fff'],['#f2b422','#4a3200'],['#6fa266','#fff'],['#f39ac0','#5a1736'],
-  ['#139a94','#fff'],['#8a4bb0','#fff'],['#f07b22','#fff'],['#8ccbef','#123a57'],['#8f2b35','#fff'],
-  ['#b9d63f','#2f3a07'],['#26346b','#fff'],['#f0cfa3','#5a3e1a'],['#2f6b3e','#fff'],['#d63a8e','#fff'],
-  ['#aeb3b9','#2b3036'],['#a8742a','#fff'],['#bfaaf0','#3a2470'],['#93e2c4','#11483a'],['#36322e','#fff']];
+let KEYS,COLW,ROWH,T,VBH,SC;
+// a groove's own units, the same on every board; SC scales them to the column width
+const WD=136/3, HC=160/3, L=88, FS=28, TRAY=11;
+// 20 colours, [fill, number, side]. Two flat tones per coin. Look-alike families sit far apart (reds 1/8/10/15, blues 2/12/20,
+// greens 4/6/11/14/19, yellows 3/13/17, pale 7/16/18). Nothing near black: black is only ever a curse's mark.
+const PAL=[['#f0542d','#fff','#c23a18'],['#2a67b1','#fff','#194683'],['#fad830','#33220a','#e0a90f'],['#16976a','#fff','#0a6c4a'],['#f689a4','#4d1026','#d85d7f'],
+  ['#2aaea1','#fff','#16827b'],['#b3dde0','#123a4a','#7fbcc3'],['#ff8501','#fff','#cf6400'],['#8a4fc2','#fff','#643394'],['#a02c46','#fff','#751a30'],
+  ['#bfd93c','#2f3a07','#93ab1d'],['#2c3a8c','#fff','#1c2664'],['#f3cf9c','#5a3e1a','#d1a467'],['#2d6b45','#fff','#1a4a2d'],['#dc3f97','#fff','#aa2470'],
+  ['#b9bec6','#2b3036','#8d939d'],['#b0763a','#fff','#825222'],['#c3adf5','#3a2470','#977fd0'],['#97e4c5','#11483a','#62bb98'],['#647fa3','#fff','#465d7e']];
 const pal=v=>PAL[(v-1)%PAL.length];
 const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.round(c+(m-c)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
 const $=id=>document.getElementById(id);
@@ -1306,22 +1314,42 @@ $('pzgo').onclick=()=>{pzCard=false;render()};
 
 // Isometric geometry in SVG user units. Coins stand on edge with their numbered face toward the viewer;
 // a groove runs from front-right (x=L, the top coin) to back-left (x=0, the bottom coin).
-const VBW=360, INK='#1d1b26';
+const VBW=360, INK='#15131c';
 function applyCfg(){
   shapeCfg();
   // keyboard: one key per groove, laid out like the board (QWE / ASD / ZXC; a 4th row adds the number row on top)
   const KB=(ROWS>3?['12345']:[]).concat(['qwert','asdfg','zxcvb']);
   KEYS=Array.from({length:N},(_,i)=>KB[Math.floor(i/COLS)][i%COLS]);
   // geometry scales with column width; groove length stays fixed, so more coins per groove = thinner coins
-  COLW=VBW/COLS;const k=COLW/90;WD=34*k;HC=40*k;L=66*k;T=L/CAP;FS=20*k;
-  ROWH=HC+30+.5*(L+WD)+6;VBH=Math.ceil(ROWS*ROWH+4+18); // +18: room for the bottom row's groove labels
+  COLW=VBW/COLS;SC=COLW/120;T=L/CAP;
+  ROWH=(HC+.5*(L+WD))*SC+36;VBH=Math.ceil(ROWS*ROWH+22); // +22: room under the bottom row's trays
   board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
   $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · `+(C.puz?'Space restarts · Backspace undoes':'Space deals · Backspace undoes · P opens the shop');
 }
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
-const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"${extra}/>`;
-const origin=i=>[(i%COLS)*COLW+.866*WD+1.5,Math.floor(i/COLS)*ROWH+HC+30];
+const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
+const line=(o,a,w=1.6,c=INK)=>`<polyline points="${pts(o,a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const flat=(o,a,fill,q='')=>`<polygon points="${pts(o,a)}" fill="${fill}" ${q}/>`;
+// drawing on a face: left = the long front-left side (x runs along the groove), right = the short front-right side, top = lying flat
+const FACE={left:'.866 .5 0 1',right:'.866 -.5 0 1',top:'.866 .5 -.866 .5'};
+const face=(o,side,x,y,z,g)=>`<g transform="translate(${P(o,x,y,z).map(n=>n.toFixed(1)).join(' ')}) matrix(${FACE[side]} 0 0)">${g}</g>`;
+// the rounded shape every solid part is cut from: outline (u,v) swept along one axis from a0 to a1. cap = the end you see,
+// cu / cv = the faces turned to u and v. w = outline, sep = the line at the back edge (between coins), capw = round the cap
+function sw(o,ax,a0,a1,[u0,u1,v0,v1],R,cap,cu,cv,{w=1.8,sep=w,ln=INK,capw=w,edge}={}){
+  const pos=(a,u,v)=>ax==='x'?[a,u,v]:ax==='y'?[u,a,v]:[u,v,a], pt=(t,U,V)=>{const q=t*Math.PI/180;return [(U?u1-R:u0+R)+R*Math.cos(q),(V?v1-R:v0+R)+R*Math.sin(q)]};
+  const st=R>3?15:45, A=[], B=[], all=[];
+  for(let t=-45;t<=0;t+=st)A.push(pt(t,1,0));for(let t=0;t<=45;t+=st)A.push(pt(t,1,1));
+  for(let t=45;t<=90;t+=st)B.push(pt(t,1,1));for(let t=90;t<=135;t+=st)B.push(pt(t,0,1));
+  for(const [a,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=st)all.push(pt(a+t,U,V));
+  const band=(c,q)=>flat(o,[...q.map(z=>pos(a0,...z)),...[...q].reverse().map(z=>pos(a1,...z))],c,`stroke="${c}" stroke-width=".5"`), e=[A[0],B.at(-1)];
+  return band(cu,A)+band(cv,B)+line(o,[...A,...B].map(z=>pos(a0,...z)),sep,ln)+e.map(z=>line(o,[pos(a0,...z),pos(a1,...z)],w,ln)).join('')
+    +flat(o,all.map(z=>pos(a1,...z)),cap,`stroke="${ln}" stroke-width="${capw}" stroke-linejoin="round"`)+(edge?line(o,[...A,...B].map(z=>pos(a1,...z)),1.1,edge):'')}
+// the tray's flat top as a list of points (for outlines and clips)
+function rim(m=0,R=8){const a=[],x=[-4+m,L+4-m],y=[-4+m,WD+4-m];
+  for(const [d,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=15){const q=(d+t)*Math.PI/180;a.push([(U?x[1]-R:x[0]+R)+R*Math.cos(q),(V?y[1]-R:y[0]+R)+R*Math.sin(q),0])}return a}
+const origin=i=>[(i%COLS)*COLW+(.866*WD+1.5)*SC,Math.floor(i/COLS)*ROWH+HC*SC+30]; // where a groove's (0,0,0) lands on the board
+const at=(i,x,y,z)=>{const o=origin(i),q=P([0,0],x,y,z);return [o[0]+q[0]*SC,o[1]+q[1]*SC]}; // a point of groove i on the board
 
 
 // goal progress outside a merge (moves, items): reward and level up right away
@@ -1434,20 +1462,18 @@ $('shopgo').onclick=closeShop;
 
 // a strap across a bundled coin: filled band, outlined only along its length so it reads as one tie across 3 coins
 function strap(o,a){const p=a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(','));
-  return `<polygon points="${p.join(' ')}" fill="#fffaf2"/><polyline points="${p[0]} ${p[1]}" fill="none" stroke="${INK}" stroke-width="1"/><polyline points="${p[3]} ${p[2]}" fill="none" stroke="${INK}" stroke-width="1"/>`}
+  return `<polygon points="${p.join(' ')}" fill="#fffaf2"/><polyline points="${p[0]} ${p[1]}" fill="none" stroke="${INK}" stroke-width="1.5"/><polyline points="${p[3]} ${p[2]}" fill="none" stroke="${INK}" stroke-width="1.5"/>`}
 // deck coins: top edge colour and badge by kind (see COINK); ghosts show how many deals they have left
 const COINTOP={1:'#f2cf6b',2:'#ffffff',3:'#f2cf6b',4:'#36322e',5:'#9bd08a',6:'#8d9198',7:'#fffaf2',8:'#d98b4f',9:'#ffffff'};
 const BADGE={1:'$',2:'+',3:'K',4:'✱',5:'↑',6:'2',8:'¢'};
-// tie = true on the frontmost coin of a bundle: it carries the strap for all three
-function coinSVG(o,raw,j,cls,d,num,tie){
+// tie = true on the frontmost coin of a bundle: it carries the strap for all three. first = the start of a run of one value (heavier line)
+function coinSVG(o,raw,j,cls,d,num,tie,first=1){
   const v=V(raw), kd=K(raw), w=isW(raw), gh=GH(raw), hd=hidden(raw);
-  const key=isKey(raw), [c,t]=hd?['#cbbfac',INK]:w?['#fffaf2',INK]:key?['#36322e','#f2cf6b']:pal(v), x0=j*T, x1=x0+T;
+  const key=isKey(raw), [c,t,sd]=hd?['#cfc39d',INK,'#a89b72']:w?['#fffaf2',INK,'#e0d3b0']:key?['#36322e','#f2cf6b',INK]:pal(v), x0=j*T, x1=x0+T;
   // each deck coin has its own top edge colour, so it shows even when buried; ghosts are see-through; face-down coins are blank
-  const tp=hd?'#e4dacb':COINTOP[kd]||shade(c,1,.3);
+  const tp=hd?'#ded3b0':COINTOP[kd]||c;
   let g=`<g class="c${cls}" data-j="${j}" style="--d:${d}ms${gh?';opacity:.55':''}">`
-    +poly(o,[[x0,WD,0],[x1,WD,0],[x1,WD,HC],[x0,WD,HC]],w?'#e6d8c4':shade(c,0,.32))
-    +poly(o,[[x0,0,HC],[x1,0,HC],[x1,WD,HC],[x0,WD,HC]],tp)
-    +poly(o,[[x1,0,0],[x1,WD,0],[x1,WD,HC],[x1,0,HC]],c);
+    +sw(o,'x',x0,x1,[0,WD,0,HC],9,c,sd,tp,{sep:first?1.8:1.1,capw:num?1.8:1});
   if(tie){const xa=x0-2*T;g+=strap(o,[[xa,WD*.36,HC],[x1,WD*.36,HC],[x1,WD*.64,HC],[xa,WD*.64,HC]])
     +strap(o,[[xa,WD,HC*.36],[x1,WD,HC*.36],[x1,WD,HC*.64],[xa,WD,HC*.64]])
     +strap(o,[[x1,WD*.36,HC],[x1,WD*.36,HC-7],[x1,WD*.64,HC-7],[x1,WD*.64,HC]])}
@@ -1461,15 +1487,15 @@ function coinSVG(o,raw,j,cls,d,num,tie){
     g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(FS/20*.55).toFixed(2)})"><circle r="10" fill="#d7c4ef" stroke="${INK}" stroke-width="1.8"/><path d="M-3.5-4.5a6.5 6.5 0 0 1 0 9M1-7.5a10.5 10.5 0 0 1 0 15" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><circle cx="-6" r="2.2" fill="${INK}"/></g>`}
   if(C.bag&&!hd&&v&&num&&vb(v).g){const [bx,by]=P(o,x1,WD*.17,HC*.83);
     g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(FS/20*.55).toFixed(2)})"><circle r="10" fill="#f2cf6b" stroke="${INK}" stroke-width="1.8"/><path d="M0-6.5l1.9 4.1 4.4.4-3.4 3 1 4.4L0 3.1l-3.9 2.3 1-4.4-3.4-3 4.4-.4z" fill="#fffaf2" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g>`}
-  if(v>PAL.length&&!key)g+=poly(o,[[x1,5,5],[x1,WD-5,5],[x1,WD-5,HC-5],[x1,5,HC-5]],'none',' stroke="#f6d36b" stroke-width="2"');
+  if(v>PAL.length&&!key)g+=poly(o,[[x1,5,5],[x1,WD-5,5],[x1,WD-5,HC-5],[x1,5,HC-5]],'none',' stroke="#ffe27a" stroke-width="2.4"');
   if(num){const [cx,cy]=P(o,x1,WD/2,HC/2);
     if(key)g+=`<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0) scale(${(FS/20*1.05).toFixed(2)}) translate(-12,-12)" fill="none" stroke="${t}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8.500M17 12v3.500M20.500 12v3"/></g>`;
     else g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${hd?'?':w?(kd===7?'?':'★'):v}</text>`}
   return g+'</g>';
 }
 // a short stack of one kind of coin, for the deck button and the deck sheet
-function coinIcon(raw,n=4){const w=.866*(n*T+WD), h=HC+.5*(n*T+WD);let g='';
-  for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,isW(raw)&&j===n-1);
+function coinIcon(raw,n=4){const T0=T;T=8.8;const w=.866*(n*T+WD), h=HC+.5*(n*T+WD);let g='';
+  for(let j=0;j<n;j++)g+=coinSVG([0,0],raw,j,'',0,isW(raw)&&j===n-1,0,!j);T=T0;
   return `<svg viewBox="${(-.866*WD-2).toFixed(1)} ${(-HC-2).toFixed(1)} ${(w+4).toFixed(1)} ${(h+4).toFixed(1)}" aria-hidden="true">${g}</svg>`}
 const DECK={wild:9000,lucky:1016,twin:2016,key:3016,bomb:4016,seed:5016,lead:6016,mimic:7000,copper:8016,ghost:13016}; // how each deck coin is drawn (grey face, kind's top and badge)
 // Line icons (24×24, ink stroke) for items, upgrades and enchantments. Deck coins use coinIcon instead.
@@ -1595,9 +1621,9 @@ let bookTab='grooves';
 const nameCase=t=>t.split(' ·')[0].charAt(0)+t.split(' ·')[0].slice(1).toLowerCase();
 // a little isometric groove floor in `fill`, with an icon badge standing on it
 function miniGroove(fill,icon){
-  return `<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M3 30 L23 18.5 L53 35.5 L33 43 Z" fill="${fill}" stroke="${INK}" stroke-width="1.3"/>`
-    +`<rect x="15" y="2" width="26" height="26" rx="7" fill="#fffaf2" stroke="${INK}" stroke-width="1.3"/>`
-    +`<svg x="18" y="5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></svg>`}
+  return `<svg viewBox="-46 -34 130 116" aria-hidden="true">${sw([0,0],'z',-TRAY,0,[-4,L+4,-4,WD+4],8,...trayOf(fill),{w:3})}`
+    +`<rect x="-12" y="-30" width="62" height="62" rx="16" fill="#fffaf2" stroke="${INK}" stroke-width="3"/>`
+    +`<svg x="-4" y="-22" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></svg>`}
 function bookData(){
   const row=(tile,name,rule,tag,red)=>({tile,name,rule,tag,red});
   const coin=v=>coinIcon(v,3);
@@ -1610,7 +1636,7 @@ function bookData(){
       row(miniGroove('#fffaf2',ICO.rainbow),'Rainbow groove',`Takes any coin for ${RBN} moves.`,'Rainbow item')]],
     grooves:['Helpful grooves. You start with Gold plus one more; new grooves come enchanted, and the shop sells Enchant.',
       Object.entries(ENCH).map(([k,[l,c,h]])=>row(miniGroove(c,ICO[k]),nameCase(l),h,k==='bank'?'Needs the shop':''))],
-    hazards:[`Curses the board throws at you. Every one breaks after ${breakN()} merges, anywhere on the board. Each has its own shape; the red dots on its label count down.`,
+    hazards:[`Curses the board throws at you. Every one breaks after ${breakN()} merges, anywhere on the board. Each has its own shape; the dots on its tray count down.`,
       Object.entries(HAZ).map(([k,[l,h]])=>row(curseTile(k),nameCase(l),h,`Merge ${breakN()} to break`,1))],
     items:['One-shot tools. Bought in the shop, used from the bar under the board.',
       ITEMKEYS.map(k=>row(ico(k),SHOP[k][1],SHOP[k][2],'$'+SHOP[k][3]))],
@@ -1654,145 +1680,159 @@ function drawDeck(){
     return `<div class="dk">${coinIcon(DECK[k])}<div><strong>${SHOP[k][1]} ×${S.bag[k]}</strong><span>${SHOP[k][2].replace(/ Dealt once a level\.$/,'')}</span></div><em${left?'':' class="out"'}>${left?left+' to deal':'All dealt'}</em></div>`}).join('')
     :'<p class="note">No special coins yet. Buy them in the shop: they join your deck, and one is dealt with each deal.</p>';
 }
-// Curses are built, not tinted: each is a solid shape that acts out its rule, lit like the coins (light top, base face, dark
-// side), so the board reads without the labels. Floor colour is kept for the helpful grooves. curseArt() returns the parts:
-// under (before the floor), back (behind the coins), front (over them), sink (how far the coins sit below the board), drop (room
-// the label needs under a thick slab). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready, cap = coins that fit, n = coins in it.
-const CLAY=['#efaea5','#dd8d86','#bd6c69'], PALE=['#fffaf2','#f0e5d5','#d9cbb6'], STONE=['#b3b0ad','#96938f','#74716e'], IRON=['#f08a78','#e46b5c','#b94f45'], GLASS='#a9d3e6';
-function box(o,x0,x1,y0,y1,z0,z1,[t,f,d]){
-  return poly(o,[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],d)+poly(o,[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],f)+poly(o,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],t)}
-// a smooth closed blob on the board through the midpoints of its corner points
-function blob(o,a,fill){const p=a.map(([x,y])=>P(o,x,y,0)), m=(b,c)=>[(b[0]+c[0])/2,(b[1]+c[1])/2].map(n=>n.toFixed(1)).join(' '), n=p.length;
-  return `<path d="M${m(p[n-1],p[0])}${p.map((q,k)=>`Q${q.map(v=>v.toFixed(1)).join(' ')} ${m(q,p[(k+1)%n])}`).join('')}Z" fill="${fill}" stroke="${INK}" stroke-width="1.1"/>`}
-const line=(o,a,w=1.1,c=INK)=>`<polyline points="${pts(o,a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const SIGN={even:['#fffaf2','#e9dcc8','#cdbda5'],odd:['#7a736c','#5a544e','#403b37'],low:['#c9c5bf','#b3b0ad','#8b8884']};
+// The look (Dec 21 2026): every tray is pale and black is only ever a curse's mark, so the coins stay the loudest thing on the
+// board. A coloured tray helps you. Red = needs you now (a Gate still to use, a Lodestone pulling). Pale = switched off.
+// curseArt() returns the parts: tray (its three colours), body (drawn instead of the tray), back (behind the coins), front (over them),
+// push (how far the coins sit from the back end). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready,
+// flip = the Gate was used just now, cap = coins that fit, n = coins in it, up = lifted ones, late = coins landing, bare = no straps (peeking).
+const CREAM='#fffaf2', PALE=['#efe5c2','#fffdf2','#e3d6ac'], RED=['#f7a58c','#f0542d','#c23a18'], ROAD='#ecdaa6', GLASS='#a9d8ec';
+const trayOf=c=>[shade(c,1,.35),c,shade(c,0,.2)];
+let uid=0;
+const chev=(x,y,d,s,c,w)=>`<path d="M${x-d*s*.5} ${y-s}l${d*s} ${s}l${-d*s} ${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const clip=(shape,g)=>`<clipPath id="q${++uid}"><polygon points="${shape}"/></clipPath><g clip-path="url(#q${uid})">${g}</g>`;
+const dark=(o,ax,a0,a1,q,R)=>sw(o,ax,a0,a1,q,R,INK,INK,INK,{w:1.6,edge:CREAM}); // a solid black part, its edge picked out in cream
+// a board on two posts behind the pile: the Gate and the merge rules share it. c = [front, side], z = its top edge
+function sign(o,c,z,h,txt){
+  const z0=HC*z-HC*h, [a,b]=P(o,-5,WD/2,z0+HC*h/2);let g='';
+  for(const y of [2,WD-6])g+=sw(o,'x',-11,-7,[y,y+4,-1,z0+4],1,c[0],c[1],c[0],{w:1.5});
+  return g+sw(o,'x',-12,-5,[-3,WD+3,z0,HC*z],5,c[0],c[1],c[0],{w:1.6,edge:c[0]===INK?CREAM:''})+`<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) matrix(.866 -.5 0 1 0 0)">${txt}</g>`}
+const DOWN=[-15,0,15].map(x=>`<path d="M${x-3.8}-2.6L${x} 2.4L${x+3.8}-2.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+// chevrons across the floor or a pile's top, x0..x1, exactly sideways (row) or up and down (column) on screen; bg = the strap under them
+function cross(o,x0,x1,z,row,ink,bg){
+  const [cx,cy]=P(o,(x0+x1)/2,WD/2,z), h=Math.min(x1-x0,z?WD-10:WD)*(row?.866:.5), gap=row?10:6.5, tip=row?6.5:3.9, half=row?4:7, m=z?5:0;
+  let q=!bg?'':row?`<rect x="${cx-80}" y="${cy-7.5}" width="160" height="15" fill="${bg}"/>`:`<rect x="${cx-13}" y="${cy-60}" width="26" height="120" fill="${bg}"/>`, d='';
+  for(let i=0,a=Math.max(tip+(row?2.5:1.6),(h%gap)/2+tip);i<3&&a<=h-(row?3:1.6)||!i;i++,a+=gap)for(const s of [-1,1])
+    d+=row?`M${cx+s*(a-tip)} ${cy-half}l${s*tip} ${half}l${-s*tip} ${half}`:`M${cx-half} ${cy+s*(a-tip)}l${half} ${s*tip}l${half} ${-s*tip}`;
+  q+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return clip(pts(o,[[x0,m,z],[x1,m,z],[x1,WD-m,z],[x0,WD-m,z]]),q)}
 function curseArt(o,t,st={}){
-  const A={under:'',back:'',front:'',sink:0,drop:0}, X=L+2, Y=WD+2, h=HC*.34, w=HC*.065;
-  if(t==='oneway'){ // a pit: coins drop in and the rim holds them
-    const D=A.sink=HC*.27;
-    A.back=poly(o,[[-2,-2,0],[X,-2,0],[X,-2,-D],[-2,-2,-D]],CLAY[2])+poly(o,[[-2,-2,0],[-2,Y,0],[-2,Y,-D],[-2,-2,-D]],CLAY[1]);
-  }else if(t==='wall'){ // walls round the corners facing up and down: only the row's sides are open
-    A.back=box(o,-2-w,-2,-2,WD*.5,0,h,CLAY)+box(o,-2-w,L*.5,-2-w,-2,0,h,CLAY);
-    A.front=box(o,X,X+w,WD*.5,Y,0,h,CLAY)+box(o,L*.5,X+w,Y,Y+w,0,h,CLAY);A.drop=w;
-  }else if(t==='lane'){ // the same walls round the left and right corners: only up and down are open
-    A.back=box(o,L*.5,X+w,-2-w,-2,0,h,CLAY)+box(o,-2-w,-2,WD*.5,Y,0,h,CLAY);
-    A.front=box(o,X,X+w,-2,WD*.5,0,h,CLAY)+box(o,-2-w,L*.5,Y,Y+w,0,h,CLAY);A.drop=w;
-  }else if(t==='narrow'||t==='shrink'){ // the far end is filled in; Shrink's block points the way it's growing
-    const x=st.cap*T+1, z=HC*.24;A.front=box(o,x,X,-2,Y,0,z,CLAY);
-    if(t==='shrink')A.front+=line(o,[[x+T*.9,WD*.25,z],[x+T*.3,WD*.5,z],[x+T*.9,WD*.75,z]],2.2);
-  }else if(t==='gate'){ // an arch behind the pile, taller than the coins: solid red until this deal's first move has used it
-    const c=st.on?IRON:PALE, z=HC*1.36, p=WD*.13;
-    A.back=box(o,-2-p,-2,-2-p,-2,0,z,c)+box(o,-2-p,-2,Y-p,Y,0,z,c)+box(o,-3-p,-1,-6-p,Y+3,z,z+p*1.4,c);
-  }else if(t==='sticky'){ // a honey puddle; once coins have stuck, a slab of it over them
-    // a corner listed twice pins the edge there: left and right it ends at the groove, or it would run over the neighbours
-    A.under=blob(o,[[-9,-7],[L*.3,-10],[L*.6,-5],[L*.8,-9],[X,-2],[X,-2],[L+10,WD*.3],[L+6,WD*.7],[L+13,WD+10],[L*.75,WD+6],[L*.5,WD+15],[L*.25,WD+6],[L*.1,WD+9],[-2,Y],[-2,Y],[-10,WD*.6]],'#f2c94c');A.drop=6;
-    if(st.on){ // the coins stand in it: its surface behind them goes under the coins, the rest (from the front coin on) over; no rim along the coins' sides
-      const Z=HC*.25, q=' fill-opacity=".55"', x=st.n?st.n*T:-2;
-      if(st.n)A.back=poly(o,[[-2,-2,Z],[x,-2,Z],[x,Y,Z],[-2,Y,Z]],'#f6e38c');
-      A.front=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,Z],[-2,Y,Z]],'#e8b93a',q)+poly(o,[[X,-2,0],[X,Y,0],[X,Y,Z],[X,-2,Z]],'#f2cf6b',q)
-        +poly(o,[[x,-2,Z],[X,-2,Z],[X,Y,Z],[x,Y,Z]],'#f6e38c',q)}
+  const A={tray:PALE,body:'',back:'',front:'',push:0}, X=L+4, Y=WD+4, n=st.n||0;
+  // a strap over the pile: lifts with the top run, waits for coins that are still landing
+  const strap=(g,up)=>`<g class="st${up?' up':''}${st.late?' new':''}"${st.late?` style="--d:${st.late*45+250}ms"`:''}>${g}</g>`;
+  if(t==='oneway'){ // straps along the pile, every chevron pointing in, carried on along the open floor
+    for(let x=n*T+8,b='';;x+=10){if(x<L-1){b+=chev(x,WD/2,-1,7,INK,3.6);continue}A.back=face(o,'top',0,0,0,b);break}
+    if(n&&!st.bare){const w=HC*.3, N=n*T, step=N/Math.max(1,Math.round(N/12));
+      let b=`<rect x="0" y="${-HC*.47-w/2}" width="${N}" height="${w}" fill="${INK}"/>`, q=`<rect x="0" y="${WD/2-w/2}" width="${N}" height="${w}" fill="${INK}"/>`;
+      for(let x=step/2;x<N;x+=step){b+=chev(x,-HC*.47,-1,4.6,CREAM,2.7);q+=chev(x,WD/2,-1,4.6,CREAM,2.7)}
+      A.front=strap(face(o,'left',0,WD,0,b)+face(o,'top',0,0,HC,q))}
+  }else if(t==='wall'||t==='lane'){ // a strap across the pile, pointing the ways in and out; roadSVG() draws the whole row or column
+    const row=t==='wall', up=st.up||0;
+    if(L-n*T>24)A.back=cross(o,n*T+3,L,0,row,INK);
+    if(n&&!st.bare)A.front=strap(cross(o,(up<n?n-up:0)*T,n*T,HC,row,CREAM,INK),up);
+  }else if(t==='narrow'||t==='shrink'){ // the slots that are gone hold solid black coins at the back
+    const k=CAP-Math.max(st.cap,n);A.push=k*T;
+    for(let j=0;j<k;j++)A.back+=sw(o,'x',j*T,(j+1)*T,[0,WD,0,HC],9,INK,INK,INK,{w:1.2,sep:1.1,ln:j?CREAM:INK,capw:j===k-1?1.6:1});
+  }else if(t==='gate'){ // red until this deal's first move has used it, then the sign drops and switches off
+    if(st.on)A.tray=RED;
+    A.back=st.on?sign(o,RED.slice(1),1.46,.36,DOWN):`<g class="${st.flip?'sink':''}">${sign(o,PALE.slice(1),1.2,.36,'')}</g>`+(st.flip?`<g class="fade">${sign(o,RED.slice(1),1.2,.36,DOWN)}</g>`:'');
+  }else if(SIGN[t]){ // the values that merge here; switched off when the coins in question won't (they can still wait here)
+    const x=t==='low'?'1–'+(st.v||3):SIGN[t];
+    A.back=sign(o,st.no?PALE.slice(1):[INK,INK],1.44,.38,`<text text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="${t==='low'?17:15.5}" fill="${st.no?'#b3a67e':CREAM}">${x}</text>`);
+  }else if(t==='sticky'){ // a black spill that runs over the near edge; it climbs the coins once they're stuck
+    A.back=sw(o,'z',-.1,0,[1,L-1,1,WD-1],9,INK,INK,INK)+face(o,'left',0,Y,0,`<path d="M50-5V9a4 4 0 0 0 8 0V5q0-3 3-3t3 3V17a4 4 0 0 0 8 0V5q0-3 3-3t3 3V8a4 4 0 0 0 8 0V-5Z" fill="${INK}"/>`);
+    if(st.on&&n){const f=v=>+v.toFixed(1), climb=(len,a,u,e)=>{let p=`M${e} 0V${f(-HC*a[0])}`;const m=(len-e*2)/a.length;
+        a.forEach((z,i)=>{const x=e+i*m,y=-HC*z;p+=`V${f(y+m*.3)}Q${f(x)} ${f(y)} ${f(x+m*.33)} ${f(y)}T${f(x+m*.66)} ${f(y+m*.3)}V${f(-HC*u)}`;if(i<a.length-1)p+=`Q${f(x+m*.83)} ${f(-HC*u+m*.3)} ${f(x+m)} ${f(-HC*u)}`});
+        return p+`L${f(len-e)} ${f(-HC*u)}V0Z`}, q=[.62,.3,.78,.42,.88,.36,.66].slice(0,Math.max(2,Math.min(7,n)));
+      A.front=strap(face(o,'left',0,WD+.3,0,`<path d="${climb(n*T,q,.14,0)}" fill="${INK}"/>`)+face(o,'right',n*T+.3,WD,0,`<path d="${climb(WD,[.25,.14,.21,.13,.24],.08,1)}" fill="${INK}"/>`))}
   }else if(t==='disp'){ // a housing at the back whose spring pushes the coins up to the mouth, over a low lip
-    const p=WD*.16, z=HC*1.2, x1=(CAP-(st.n||0))*T-1, R=HC*.27, N=4, a=[];
-    A.back=box(o,-2-p,-2,-2,Y,0,z,CLAY);
-    if(x1>T)for(let k=0;k<=N*12;k++){const f=k/(N*12), g=f*N*2*Math.PI;a.push([-2+(x1+2)*f,WD/2+Math.sin(g)*R,HC*.5+Math.cos(g)*R])}
-    if(a.length)A.back+=line(o,a,3.4)+line(o,a,1.4,STONE[0]);
-    A.front=box(o,X,X+w,-2,Y,0,HC*.14,CLAY);
-  }else if(t==='mirror'){ // a tall sheet of see-through glass behind the coins
-    const z=HC*1.28, y=-3, gl=(a,b)=>line(o,[[L*a,y,z*.62],[L*b,y,z*.9]],2.2,'#fff');
-    A.back=poly(o,[[-2,y,0],[X,y,0],[X,y,z],[-2,y,z]],st.on?GLASS:'#ddd6cb',' fill-opacity=".7"')+poly(o,[[X,y-3,0],[X,y,0],[X,y,z],[X,y-3,z]],'#8fb9cc')+poly(o,[[-2,y-3,z],[X,y-3,z],[X,y,z],[-2,y,z]],'#fffaf2')+gl(.62,.74)+gl(.72,.84);
-  }else if(SIGN[t]){ // a merge rule: a sign standing above the pile with the values that merge here, ✕ when the coins in question won't.
-    // Even stands on two legs with two studs on top, Odd on one, so they differ without reading; Low hangs from a plain wide board
-    const n=t==='even'?2:t==='odd'?1:0, c=st.no?IRON:SIGN[t], z0=HC*1.03, z1=HC*1.41, p=WD*.09, at=n===2?[.2,.8]:n?[.5]:[.08,.92], q=k=>[WD*k-p,WD*k+p];
-    for(const k of at)A.back+=box(o,-2-p,-2,...q(k),0,z0,c);
-    A.back+=box(o,-3-p,-1,-1,WD+1,z0,z1,c);
-    if(n)for(const k of at)A.back+=box(o,-3-p,-1,...q(k),z1,z1+HC*.11,c);
-    const [x,y]=P(o,-1,WD/2,(z0+z1)/2);
-    A.back+=`<text transform="translate(${x.toFixed(1)},${y.toFixed(1)}) matrix(.866,-.5,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(FS*(st.no?.75:.56)).toFixed(1)}" font-weight="700" fill="${t==='odd'&&!st.no?'#fffaf2':INK}">${st.no?'✕':t==='low'?'1–'+(st.v||3):t==='even'?'2 4 6':'1 3 5'}</text>`;
-  }else if(t==='lode'){ // the groove is a bar magnet: grey while idle, red tips while it pulls
-    const z=-HC*.24, a=L*.24, tip=st.on?IRON:PALE;A.drop=-z;
-    A.under=poly(o,[[-2,Y,0],[a,Y,0],[a,Y,z],[-2,Y,z]],tip[2])+poly(o,[[a,Y,0],[L-a,Y,0],[L-a,Y,z],[a,Y,z]],STONE[2])+poly(o,[[L-a,Y,0],[X,Y,0],[X,Y,z],[L-a,Y,z]],tip[2])
-      +poly(o,[[X,-2,0],[X,Y,0],[X,Y,z],[X,-2,z]],tip[1]);
-  }else if(t==='decay'){ // a crumbling slab
-    const z=-HC*.24, k=['#a9a57c','#8d8962'];A.drop=-z;
-    A.under=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,z*.5],[L*.86,Y,z],[L*.7,Y,z*.9],[L*.62,Y,z*.35],[L*.5,Y,z],[L*.3,Y,z*.95],[L*.22,Y,z*.4],[L*.12,Y,z*.85],[-2,Y,z*.6]],k[1])
-      +poly(o,[[X,-2,0],[X,Y,0],[X,Y,z*.5],[X,WD*.7,z],[X,WD*.45,z*.8],[X,WD*.3,z*.3],[X,-2,z*.8]],k[0]);
-    A.back=line(o,[[L*.62,Y,0],[L*.56,WD*.7,0],[L*.66,WD*.45,0],[L*.6,WD*.2,0]],1.3)+line(o,[[X,WD*.3,0],[L*.88,WD*.4,0],[L*.8,WD*.25,0]],1.3)+line(o,[[L*.22,Y,0],[L*.26,WD*.6,0],[L*.16,WD*.4,0]],1.3);
+    const x1=(CAP-n)*T-1, a=[];A.push=(CAP-n)*T;A.back=dark(o,'x',-13,-3,[-3,WD+3,0,HC*1.2],7);
+    if(x1>T)for(let k=0;k<=48;k++){const u=k/48, w=u*6*Math.PI;a.push([-2+(x1+2)*u,WD/2+Math.sin(w)*HC*.3,HC*.5+Math.cos(w)*HC*.3])}
+    if(a.length)A.back+=line(o,a,3.2);
+    A.front=dark(o,'x',L+.5,X,[-3,WD+3,0,HC*.14],2);
+  }else if(t==='mirror'){ // a sheet of glass in a black frame behind the coins, grey once it has copied
+    const z=HC*1.36, y=-4, c=st.on?GLASS:'#ddd3b4';
+    A.back=dark(o,'y',y-4,y,[-2,L+2,0,z],8)+sw(o,'y',y-.1,y,[3,L-3,5,z-5],5,c,c,c,{w:0,capw:0})
+      +(st.on?[[.6,.14],[.5,.04]].map(([a,b])=>flat(o,[[L*a,y,6],[L*(a+b),y,6],[L*(a+b+.18),y,z-6],[L*(a+.18),y,z-6]],'#fff','opacity=".8"')).join(''):'');
+  }else if(t==='lode'){ // a bar magnet: black ends while idle, red while it pulls
+    const c=st.on?RED[1]:INK;for(const [a,b] of [[-4,15],[L-15,X]])A.back+=clip(pts(o,[[a,-4,0],[b,-4,0],[b,Y,0],[a,Y,0]]),flat(o,rim(),c,`stroke="${INK}" stroke-width="1.8"`));
+  }else if(t==='decay'){ // a crumbling tray (body gets the tray's colours, so a helpful one keeps them)
+    const z=-TRAY, j=[[-4,z],[30,z],[44,z*1.1],[52,z*.3],[60,z*1.1],[70,z*.9],[76,z*.35],[84,z*1.2],[X,z*.7]].reverse();
+    A.body=t=>{let g=poly(o,[[-4,Y,0],[X,Y,0],...j.map(([x,q])=>[x,Y,q])],t[2])+poly(o,[[X,-4,0],[X,Y,0],[X,Y,z*.7],[X,WD*.72,z*1.2],[X,WD*.5,z*.3],[X,WD*.3,z*1.1],[X,-4,z*.8]],t[1])+poly(o,[[-4,-4,0],[X,-4,0],[X,Y,0],[-4,Y,0]],t[0]);
+      for(const [x,y,q,m] of [[52,Y,z*1.9,4],[77,Y,z*1.8,3.2],[X,WD*.5,z*1.7,3.6]]){const [a,b]=P(o,x,y,q);g+=`<path d="M${(a-m).toFixed(1)} ${b.toFixed(1)}l${m} ${-m}l${m*1.2} ${m*.6}l${-m*.6} ${m*1.2}Z" fill="${t[2]}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`}
+      return g};
+    A.back=line(o,[[52,Y,0],[58,WD*.75,0],[50,WD*.5,0],[60,WD*.2,0],[56,-4,0]],2.4)+line(o,[[X,WD*.5,0],[78,WD*.4,0],[70,WD*.6,0]],2.4);
   }
   return A;
 }
+const SIGN={even:'2 4 6',odd:'1 3 5',low:'1–3'};
+let gateWas=[], flips=[]; // Gates that were red at the last render, and the ones used since (they drop and switch off)
 // how curse h on groove i looks right now
-const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,cap:capOf(i),n:S.slots[i].length,v:h.v,
+const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,flip:flips.includes(i),cap:capOf(i),n:S.slots[i].length,v:h.v,
   no:!!(sel>=0&&sel!==i?noMerge(i,top(slot(sel))):ready(S.slots[i])&&noMerge(i))}); // no: the held coins, or this full pile, won't merge here
+const trayBody=(o,A,t)=>A?.body?A.body(t):sw(o,'z',-TRAY,0,[-4,L+4,-4,WD+4],8,...t);
 // a curse's shape on an empty groove, for the Compendium and the level-up card
 function curseTile(t){
-  const o=[0,0], A=curseArt(o,t,{on:t!=='sticky',cap:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'||SIGN[t]?1.6:t==='mirror'||t==='disp'?1.3:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+20;
-  return `<svg class="ico curse" viewBox="${[x0,y0,w,b-y0].map(n=>n.toFixed(1)).join(' ')}" aria-hidden="true">${A.under}${poly(o,FLOOR(-A.sink),A.sink?CLAY[0]:'#e3d5c1')}${A.back}${A.sink?poly(o,FLOOR(0),'none'):''}${A.front}</svg>`}
-const FLOOR=z=>[[-2,-2,z],[L+2,-2,z],[L+2,WD+2,z],[-2,WD+2,z]];
+  const o=[0,0], A=curseArt(o,t,{on:t!=='sticky'&&t!=='lode',cap:t==='shrink'?CAP-2:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'||SIGN[t]?1.7:t==='mirror'||t==='disp'?1.4:t==='narrow'||t==='shrink'?1.05:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+24;
+  return `<svg class="ico curse" viewBox="${[x0,y0,w,b-y0].map(n=>n.toFixed(1)).join(' ')}" aria-hidden="true">${trayBody(o,A,A.tray)}${A.back}${A.front}</svg>`}
+// Row only / Column only: the whole row or column is a road on the table, under every tray, with chevrons in the gaps
+function roadSVG(){
+  const rows=new Set(), cols=new Set(), rh=ROWH/SC, q=[], ch=[];
+  for(const i of open())if(hz(i)==='wall')rows.add(rowOf(i));else if(hz(i)==='lane')cols.add(i%COLS);
+  const off=v=>sel>=0&&sel!==TR&&!v; // while you hold coins, a road they aren't on fades with the rest
+  const at0=(i,g,o)=>`<g${o?' opacity=".3"':''} transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g>`;
+  const road=(i,g,d,o)=>{q.push(at0(i,g,o));ch.push(at0(i,`<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`,o))}; // chevrons after every road, so a crossing road never covers them
+  for(const c of cols){let d='';for(let r=0;r<ROWS-1;r++)for(const s of [-1,1])d+=`M12 ${(r*rh+(rh+22)/2+s*2.5).toFixed(1)}l6.500 ${s*7}l6.500 ${s*-7}`;
+    const y0=(4-origin(c)[1])/SC, y1=(VBH-6-origin(c)[1])/SC;road(c,`<rect x="-4.500" y="${y0.toFixed(1)}" width="46" height="${(y1-y0).toFixed(1)}" rx="9" fill="${ROAD}"/>`,d,off(sel%COLS===c&&hz(sel)!=='wall'))}
+  for(const r of rows){let d='';for(let c=0;c<COLS-1;c++)for(const s of [-1,1])for(const k of [0,1])d+=`M${98.3+c*120+s*(3.5+k*10)} 59.500l${s*7} 6.500l${s*-7} 6.500`;
+    road(r*COLS,`<rect x="-37.700" y="48" width="${COLS*120-6}" height="36" rx="9" fill="${ROAD}"/>`,d,off(rowOf(sel)===r&&hz(sel)!=='lane'))}
+  return `<g pointer-events="none">${q.join('')+ch.join('')}</g>`}
 function laneSVG(i,add,kind){
-  const o=origin(i), floor=[[-2,-2,0],[L+2,-2,0],[L+2,WD+2,0],[-2,WD+2,0]];
+  const o=[0,0], wrap=g=>`<g transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g></g>`;
   if(!isOpen(i)){
-    const [cx,cy]=P(o,L/2,WD/2,0);
+    const [cx,cy]=P(o,L/2,WD/2,0), txt=(t,q)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="${INK}" ${q}>${t}</text>`;
     if(S.pick.length){const e=ENCH[S.pick[0]];
-      return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked groove ${i+1}${e?' as '+e[0]:''}">${poly(o,floor,e?e[1]:'#fffaf2')}<polygon class="gl" points="${pts(o,floor)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 4" stroke-linejoin="round"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" letter-spacing="1" fill="${INK}">OPEN HERE</text></g>`}
-    return `<g class="lane lock" aria-label="Locked groove">${poly(o,floor,'none',' stroke-dasharray="3 3" opacity=".45"')}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" letter-spacing="1.2" fill="${INK}" opacity=".5">${adv()?'BEAT A BOSS':(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0))}</text></g>`;
+      return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked groove ${i+1}${e?' as '+e[0]:''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE)+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE','font-size="13" letter-spacing=".8"'))}
+    return '<g class="lane lock" aria-label="Locked groove">'+wrap(`<polygon points="${pts(o,rim())}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/>`+txt(adv()?'BEAT A BOSS':(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0)),'font-size="10.500" letter-spacing=".8" opacity=".55"'));
   }
-  const s=S.slots[i], up=i===sel||i===armA?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+4)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
-  const [kx,ky]=P(o,L+2,WD+2,0), nx=i%COLS&&isOpen(i-1)?({lane:10,mirror:4})[hz(i-1)]||0:0, [ex,ey0]=P(o,4+nx,WD+3,0); // nx: the left neighbour's wall or glass stands in front of where the label starts
+  const s=S.slots[i], up=i===sel||i===armA?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
   let pk=null;
   if(peek&&peek.i===i){const pv=V(s[peek.j]);let b=peek.j,e=peek.j;while(b>0&&V(s[b-1])===pv)b--;while(e<s.length-1&&V(s[e+1])===pv)e++;pk=[b,e]}
-  const hull=[[0,0,HC],[L,0,HC],[L,0,0],[L,WD,0],[0,WD,0],[0,WD,HC]];
-  // legibility: while a groove is held, grooves a hazard forbids pouring into fade out; an unused Gate glows
+  const hull=[[-4,-4,0],[0,0,HC],[L,0,HC],[L,0,0],[L+4,-4,0],[L+4,WD+4,0],[L+4,WD+4,-TRAY],[-4,WD+4,-TRAY],[-4,WD+4,0],[0,WD,HC],[0,0,HC]];
+  // legibility: while a groove is held, grooves a hazard forbids pouring into fade out; an unused Gate is red
   // and softens every other groove until this deal's first pour has gone through it
   const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&(S.pz?.r?!pourCount(sel,i):!!blocked(sel,i)), soft=S.pick.length||sel<0&&!armed&&gs.length&&!gs.includes(i);
-  const A=h&&curseArt(o,h.t,curseSt(i,h)), pit=A?.sink||0;
-  let g=`<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}${gs.includes(i)?' glow':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`
-    +(A?.under||'')+(pit?`<clipPath id="pit${i}"><polygon points="${pts(o,[[-2,-2,HC*4],[-2,WD+2,HC*4],[-2,WD+2,0],[L+2,WD+2,0],[L+2,-2,0],[L+2,-2,HC*4]])}"/></clipPath><g clip-path="url(#pit${i})">`:'')
-    +poly(o,FLOOR(-pit),exit?'#b9d9a0':en?en[1]:pit?CLAY[0]:'#e3d5c1')+(rb?RAIN.map((c,n)=>`<polygon points="${pts(o,[[-2,-2+n*bw,0],[L+2,-2+n*bw,0],[L+2,-2+(n+1)*bw,0],[-2,-2+(n+1)*bw,0]])}" fill="${c}"/>`).join('')+poly(o,floor,'none'):'')+(A?.back||'')+(pit?'</g>'+poly(o,floor,'none'):'')
-    +(gs.includes(i)?`<polygon class="gl" points="${pts(o,floor)}" fill="none" stroke="#8f2b35" stroke-width="3.5" stroke-linejoin="round"/>`:'')
-    +(mirrored(i)?`<polygon points="${pts(o,floor)}" fill="none" stroke="${GLASS}" stroke-width="3.5" stroke-linejoin="round"/>`:'')
-    +`<polygon points="${pts(o,hull)}" fill="transparent"/>`
-    +`<text class="key" x="${(kx-4).toFixed(1)}" y="${(ky+3).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="${INK}" opacity=".45">${KEYS[i].toUpperCase()}</text>`
-;
-  if(pit)g+=`<g clip-path="url(#pit${i})"><g transform="translate(0,${pit.toFixed(1)})">`;
-  // a Dispenser's coins sit at the front end, pushed there by its spring
-  const push=h?.t==='disp'?P([0,0],Math.max(0,CAP-s.length)*T,0,0):null;
-  if(push)g+=`<g transform="translate(${push.map(n=>n.toFixed(1)).join(',')})">`;
+  const A=h&&curseArt(o,h.t,{...curseSt(i,h),up,late:a,bare:!!pk}), tray=gs.includes(i)?RED:exit?trayOf('#9ed285'):en?trayOf(en[1]):PALE;
+  let g=trayBody(o,A,tray)
+    +(rb?clip(pts(o,rim()),RAIN.map((c,n)=>flat(o,[[-4,-4+n*bw,0],[L+4,-4+n*bw,0],[L+4,-4+(n+1)*bw,0],[-4,-4+(n+1)*bw,0]],c)).join(''))+flat(o,rim(),'none',`stroke="${INK}" stroke-width="1.8"`):'')
+    +(mirrored(i)?flat(o,rim(3,6),'none',`stroke="#5fb4d6" stroke-width="4.500" stroke-linejoin="round"`):'')
+    +(A?.back||'')
+    +`<polygon class="hit" points="${pts(o,hull)}" fill="transparent"/>`;
   let blk=0; // position within the current block of bundled coins
+  const push=A?.push?P(o,A.push,0,0):[0,0];
+  g+=`<g transform="translate(${push.map(n=>n.toFixed(1)).join(' ')})">`;
   s.forEach((v,j)=>{
     blk=v<0&&j&&s[j-1]===v?blk+1:v<0?1:0;
     const isPk=pk&&j>=pk[0]&&j<=pk[1];
     const cls=(j>=s.length-up?' up':isPk?' pk':'')+(j>=s.length-a?' '+kind:'');
-    g+=coinSVG(o,isPk?unhide(v):v,j,cls,Math.max(0,j-(s.length-a))*45,j===s.length-1||(isPk&&j===pk[1]),blk&&blk%3===0);
+    g+=coinSVG(o,isPk?unhide(v):v,j,cls,Math.max(0,j-(s.length-a))*45,j===s.length-1||(isPk&&j===pk[1]),blk&&blk%3===0,!j||V(s[j-1])!==V(v)||j===s.length-up);
   });
-  if(push)g+='</g>';
-  if(pit)g+='</g></g>'+line(o,[[-2,WD+2,0],[L+2,WD+2,0],[L+2,-2,0]],2.4);
-  if(A)g+=A.front;
+  g+='</g>'+(A?.front||'');
   if(ice){ // a translucent block of ice over the whole groove, with the merges still needed on top
     const X0=-3,X1=L+3,Y0=-3,Y1=WD+3,Z=HC+5, ip=' fill-opacity=".55"';
-    g+=poly(o,[[X0,Y1,0],[X1,Y1,0],[X1,Y1,Z],[X0,Y1,Z]],'#9fd0ea',ip)
-      +poly(o,[[X1,Y0,0],[X1,Y1,0],[X1,Y1,Z],[X1,Y0,Z]],'#c4e5f5',ip)
+    g+=poly(o,[[X0,Y1,0],[X1,Y1,0],[X1,Y1,Z],[X0,Y1,Z]],'#8fcbe8',ip)
+      +poly(o,[[X1,Y0,0],[X1,Y1,0],[X1,Y1,Z],[X1,Y0,Z]],'#bfe4f6',ip)
       +poly(o,[[X0,Y0,Z],[X1,Y0,Z],[X1,Y1,Z],[X0,Y1,Z]],'#e6f5fc',' fill-opacity=".8"');
     const [cx,cy]=P(o,L/2,WD/2,Z);
     g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(.866,.5,-.866,.5,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${FS*.9}" font-weight="700" fill="#2a6f93">${ice}</text>`;
   }
-  // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
-  // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
-  const ics=[exit?'exit':hk?'key':rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
-  if(ics.length||mn){const dots=h&&!h.b?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':h.t==='low'?h.v+'s AND UNDER':HAZ[h.t][0]
+  // the name is printed on the tray's long side; a curse's countdown on the short side, one dot per merge left (emptied as you merge)
+  const lab=h?gs.includes(i)?'USE FIRST':HAZ[h.t][0]
       :exit||mn||hk?[exit?'EXIT':hk?'KEY':'',mn?`${mn}s AND UP`:''].filter(Boolean).join(' · ')
-      :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en[0];
-    const ey=ey0+(A?.drop||0);
-    g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
-    // a curse's countdown: one dot per merge it takes to break, emptied as you merge
-    +Array.from({length:dots},(_,n)=>`<circle cx="${ics.length*12+4+n*8}" cy="4.2" r="2.9" fill="${n<h.lv?'#8f2b35':'#fffaf2'}" stroke="#8f2b35" stroke-width="1.1"/>`).join('')
-    +`<text x="${ics.length*12+(dots?dots*8+4:0)}" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="${lab.length>14||nx>4&&lab.length>9?.3:1}" fill="${h?'#8f2b35':INK}" opacity="${h?1:.75}">${lab}</text></g>`}
-  return g+'</g>';
+      :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en?en[0]:'';
+  const ink=gs.includes(i)?CREAM:INK, icon=h&&(exit?'exit':hk?'key':rb?'rainbow':en?S.ench[i]:'');
+  const nx=i%COLS&&isOpen(i-1)&&hz(i-1)==='mirror'?14:4; // the glass next door stands in front of where the name would start
+  if(lab)g+=face(o,'left',nx,WD+4,0,`<text y="${TRAY/2+.6}" dominant-baseline="central" font-size="8.600" font-weight="800" letter-spacing="${lab.length>13?.1:.7}"${lab.length>15?' textLength="84" lengthAdjust="spacingAndGlyphs"':''} fill="${ink}">${lab}</text>`
+    +(icon&&h.t!=='sticky'&&h.t!=='decay'?`<svg x="${L-8-nx}" y="0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICO[icon]}</svg>`:''));
+  if(h&&!h.b){const d=Math.max(breakN(),h.lv), w=Math.min(10,44/d);
+    g+=face(o,'right',L+4,WD+4,0,Array.from({length:d},(_,n)=>`<circle cx="${((WD+8)/2+(n-(d-1)/2)*w).toFixed(1)}" cy="${TRAY/2}" r="${n<h.lv?2.8:2.2}" fill="${n<h.lv?ink:'none'}" stroke="${ink}" stroke-width="${n<h.lv?0:1.2}"/>`).join(''))}
+  const [kx,ky]=P(o,L+4,WD+4,-TRAY);
+  g+=`<text class="key" x="${(kx-6).toFixed(1)}" y="${(ky+1).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="${INK}" opacity=".45">${KEYS[i].toUpperCase()}</text>`;
+  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
 }
 // is groove i the one opposite an open Mirror? (drawn with a dashed red outline: Mirror copies land here)
 const mirrored=i=>open().some(j=>hz(j)==='mirror'&&!mirrorDone(j)&&opp(j)===i);
-const mid=i=>P(origin(i),L/2,WD/2,HC*.4); // a groove's middle on screen
+const mid=i=>at(i,L/2,WD/2,HC*.4); // a groove's middle on screen
 // arrows between grooves: where a Spring or Echo merge would land right now (live, from the groove's top value),
-// and the arrows that say which way a Row only or Column only groove is open
 // late: right after a merge the arrows wait for the coins to land, so an arrow never points somewhere they didn't go
 function overSVG(late){
   let g='';
@@ -1814,22 +1854,18 @@ function overSVG(late){
     if(!off)for(const [j,n] of p.to)g+=arrow(mid(i),mid(j),j===p.sp?ENCH.spring[1]:ENCH.echo[1],n);
     if(p.to.length&&!off)continue;
     // nowhere to land right now: a grey ✕ badge by the front corner, so a missing arrow isn't a mystery
-    if(e==='spring'||e==='echo'){const [x,y]=P(origin(i),L+9,WD*.5,0), k=4;
+    if(e==='spring'||e==='echo'){const [x,y]=at(i,L+11,WD*.5,0), k=4;
       g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#e4ddd2" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2 2"/><path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`}
   }
   // the groove a Mirror copies onto: a red badge by its front corner
-  for(const j of open())if(hz(j)==='mirror'&&!mirrorDone(j)&&isOpen(opp(j))){const [x,y]=P(origin(opp(j)),L+9,WD*.5,0);
+  for(const j of open())if(hz(j)==='mirror'&&!mirrorDone(j)&&isOpen(opp(j))){const [x,y]=at(opp(j),L+11,WD*.5,0);
     g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${GLASS}" stroke="${INK}" stroke-width="1.1"/><svg x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO.mirror}</svg>`}
-  // Row only / Column only: a solid two-headed arrow towards each neighbour it can trade with, one per pair
-  for(const i of open()){const t=hz(i);if(t!=='wall'&&t!=='lane'||frozen(i))continue;const c=i%COLS, r=rowOf(i), o=origin(i);
-    const ar=(x,y,rot)=>`<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot})" d="M-11 0l7-7v4h8v-4l7 7-7 7v-4h-8v4z" fill="${IRON[1]}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
-    if(t==='wall')for(const d of [-1,1]){if(c+d<0||c+d>=COLS||!isOpen(i+d)||offLine(i,i+d)||d<0&&hz(i-1)==='wall')continue;const [x,y]=d<0?P(o,-2,WD+2,0):P(o,L+2,-2,0);g+=ar(x+d*2.5,y+3,0)}
-    else{const [x,y]=P(o,-2,-2,HC), [bx,by]=P(o,L+2,WD+2,0);if(r>0&&isOpen(i-COLS)&&!offLine(i,i-COLS)&&hz(i-COLS)!=='lane')g+=ar(x,y-12,90);if(r<ROWS-1&&isOpen(i+COLS)&&!offLine(i,i+COLS))g+=ar(bx,by+27,90)}}
   return `<g class="over${late?' late':''}" pointer-events="none">${g}</g>`;
 }
 function render(add={},kind='in'){
   // back to front: rows top to bottom, and right to left within a row, since the groove on the left is the nearer one
-  board.innerHTML=S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind==='pop');drawNews();
+  const gs=gates();flips=gateWas.filter(i=>!gs.includes(i)&&hz(i)==='gate');gateWas=gs;
+  board.innerHTML=roadSVG()+S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind==='pop');drawNews();
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
   $('lvl').textContent=pz?S.pz.n-c0+1:S.level;
   $('xp').style.width=(pz?solved/cn*100:Math.min(100,S.xp/need(S.level)*100))+'%';
@@ -1971,7 +2007,8 @@ function move(f,t,n){
   if(!autoMerge(420))checkOver();
   if(m.cap){const b=el(m.cap[0]).getBoundingClientRect();floatText(`Captured ${m.cap[1]}`,b.left+b.width/2-14,b.top)}
   const te=el(t);if(!from||!te)return; // the tray isn't on the board: no flight
-  const sc=board.getBoundingClientRect().width/VBW;
+  const sc=board.getBoundingClientRect().width/VBW*SC;
+  te.querySelectorAll('.st').forEach(e=>{e.classList.add('new');e.style.setProperty('--d',`${n*28+250}ms`)}); // a strap goes on once the coins have landed
   const to=[...te.querySelectorAll('.c')].slice(-n);
   to.forEach((e,k)=>{const a=from[n-1-k],b=e.getBoundingClientRect();if(!a)return;e.style.transition='none';e.style.transform=`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`});
   requestAnimationFrame(()=>requestAnimationFrame(()=>to.forEach((e,k)=>{e.style.transition=`transform .34s cubic-bezier(.3,.75,.3,1) ${k*28}ms`;e.style.transform=''})));
@@ -2029,7 +2066,7 @@ function flyIn(fly,add){
   for(const [f,t,n] of fly){
     const all=[...(el(t)?.querySelectorAll('.c')||[])].slice(-add[t]), k0=used[t]||0, cs=all.slice(k0,k0+n);used[t]=k0+n;
     const a=mid(f), b=mid(t);
-    cs.forEach(e=>{e.classList.remove('pop');e.style.transition='none';e.style.transform=`translate(${a[0]-b[0]}px,${a[1]-b[1]}px)`});
+    cs.forEach(e=>{e.classList.remove('pop');e.style.transition='none';e.style.transform=`translate(${(a[0]-b[0])/SC}px,${(a[1]-b[1])/SC}px)`});
     requestAnimationFrame(()=>requestAnimationFrame(()=>cs.forEach((e,k)=>{e.style.transition=`transform .5s cubic-bezier(.3,.75,.3,1) ${120+k*60}ms`;e.style.transform=''})));
   }
 }
