@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin sort animation concepts</title>
+<meta name="claude:search" content="Small looping animation studies for an isometric coin sort puzzle: ways to show which piles are closed, merges, chain effects, each curse acting out its rule, and items such as smash and thaw. Includes a playable test of a Decay rule. Pick favourites and copy the list. Rounded outlined coins on cream paper.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:#fffbe8;color:#15131c;font:16px/1.45 "DM Sans",ui-sans-serif,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip;padding-bottom:84px}
+header{position:sticky;top:0;z-index:3;background:#15131c;color:#fffaf2;padding:9px 16px;display:flex;gap:8px;align-items:center}
+h1{font-size:19px;line-height:1.1;margin:0 auto 0 0}
+button{font:600 15px/1 "DM Sans",ui-sans-serif,system-ui,sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:22px;min-height:44px;padding:0 15px;cursor:pointer}
+button[aria-pressed=true]{background:#15131c;color:#fffaf2;border-color:#15131c}
+header button[aria-pressed=true]{background:#fad830;color:#15131c;border-color:#fad830}
+button:focus-visible,[data-g]:focus-visible{outline:3px solid #2f7df6;outline-offset:2px}
+section{padding:30px 20px 34px}
+section:nth-of-type(even){background:#f8efcf}
+section>*{max-width:1180px;margin-left:auto;margin-right:auto}
+h2{font-size:30px;line-height:1.05;margin-top:0;margin-bottom:8px}
+h3{font-size:19px;line-height:1.15;margin:0 0 4px}
+p{margin-top:0;margin-bottom:0}section>p span{display:block;max-width:64ch}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 28px;margin-top:22px}
+.card{display:flex;flex-direction:column}
+.pic{display:grid;place-items:end center;cursor:pointer;flex:none;margin-bottom:10px;height:300px}
+.wide .pic{height:auto}
+.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.card p{margin:0;font-size:15px;line-height:1.4;max-width:46ch}
+.card .now{color:#5c5668;margin-top:4px}
+.card button{align-self:flex-start;margin-top:12px;min-height:44px;font-size:14px}
+svg{display:block;overflow:visible;user-select:none;-webkit-user-select:none}
+.pic svg{max-width:100%;max-height:100%}
+text{font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif;pointer-events:none}
+.fb{transform-box:fill-box;transform-origin:center}.fbb{transform-box:fill-box;transform-origin:50% 100%}
+.lp{will-change:opacity}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#15131c;color:#fffaf2;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
+#bar button{background:#fad830;color:#15131c;border-color:#fad830}
+#picks{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bench{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:20px;align-items:center}
+@media(min-width:820px){.bench{grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:48px}}
+#bb{width:100%;max-width:460px;touch-action:manipulation}
+[data-g]{cursor:pointer;outline:none}
+.opts{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:420px}
+.opts button{text-align:left;border-radius:12px;padding:10px 14px;line-height:1.3;font-weight:500}.opts b{display:block}
+.rowb{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#say{min-height:3em;margin-top:12px;font-weight:600}
+.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:26px;margin-top:20px}
+.hd{display:flex;gap:16px;align-items:center;background:#fffbe8;border:1.5px solid #15131c;border-radius:8px;padding:0 14px;height:56px;width:max-content;margin-bottom:10px}
+.hd svg{width:24px;height:24px}
+@media(max-width:480px){header{padding:8px 12px}h1{font-size:16px}header button{padding:0 11px;font-size:14px}.pic{height:260px}}
+</style></head><body>
+<header><h1>Animation concepts</h1><button id="slow" aria-pressed="false">Slow</button><button id="pause" aria-pressed="false">Pause</button></header>
+<main id="m"></main>
+<div id="bar"><span id="picks">Nothing kept yet</span><button id="copy">Copy my picks</button></div>
+<script>
+{
+// ---------- the game's own drawing code, copied from index.html (geometry, coins, curse art) ----------
+const COLS=3,CAP=10,T=8.8,COLW=120,SC=1,C={},vb=()=>({});
+const HID=1e5,hidden=x=>false,K=x=>0,isW=x=>false,isKey=x=>false,V=x=>x,GH=x=>0;
+const WD=136/3, HC=160/3, L=88, FS=28, TRAY=11;
+// 20 colours, [fill, number, side]. Two flat tones per coin. Look-alike families sit far apart (reds 1/8/10/15, blues 2/12/20,
+// greens 4/6/11/14/19, yellows 3/13/17, pale 7/16/18). Nothing near black: black is only ever a curse's mark.
+const PAL=[['#f0542d','#fff','#c23a18'],['#2a67b1','#fff','#194683'],['#fad830','#33220a','#e0a90f'],['#16976a','#fff','#0a6c4a'],['#f689a4','#4d1026','#d85d7f'],
+  ['#2aaea1','#fff','#16827b'],['#b3dde0','#123a4a','#7fbcc3'],['#ff8501','#fff','#cf6400'],['#8a4fc2','#fff','#643394'],['#a02c46','#fff','#751a30'],
+  ['#bfd93c','#2f3a07','#93ab1d'],['#2c3a8c','#fff','#1c2664'],['#f3cf9c','#5a3e1a','#d1a467'],['#2d6b45','#fff','#1a4a2d'],['#dc3f97','#fff','#aa2470'],
+  ['#b9bec6','#2b3036','#8d939d'],['#b0763a','#fff','#825222'],['#c3adf5','#3a2470','#977fd0'],['#97e4c5','#11483a','#62bb98'],['#647fa3','#fff','#465d7e']];
+const wash=h=>{const n=parseInt(h.slice(1),16),l=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11,f=(c,p)=>Math.round((c*.5+l*.5)*.45+p*.55);return `rgb(${f(n>>16,255)},${f(n>>8&255,251)},${f(n&255,232)})`};
+const pal=v=>{const q=PAL[(v-1)%PAL.length];return washOn?[wash(q[0]),INK,wash(q[2])]:q};
+const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.round(c+(m-c)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const INK='#15131c';
+let washOn=0;
+const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
+const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
+const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
+const line=(o,a,w=1.6,c=INK)=>`<polyline points="${pts(o,a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const flat=(o,a,fill,q='')=>`<polygon points="${pts(o,a)}" fill="${fill}" ${q}/>`;
+// drawing on a face: left = the long front-left side (x runs along the groove), right = the short front-right side, top = lying flat
+const FACE={left:'.866 .5 0 1',right:'.866 -.5 0 1',top:'.866 .5 -.866 .5'};
+const face=(o,side,x,y,z,g)=>`<g transform="translate(${P(o,x,y,z).map(n=>n.toFixed(1)).join(' ')}) matrix(${FACE[side]} 0 0)">${g}</g>`;
+// the rounded shape every solid part is cut from: outline (u,v) swept along one axis from a0 to a1. cap = the end you see,
+// cu / cv = the faces turned to u and v. w = outline, sep = the line at the back edge (between coins), capw = round the cap
+function sw(o,ax,a0,a1,[u0,u1,v0,v1],R,cap,cu,cv,{w=1.8,sep=w,ln=INK,capw=w,edge}={}){
+  const pos=(a,u,v)=>ax==='x'?[a,u,v]:ax==='y'?[u,a,v]:[u,v,a], pt=(t,U,V)=>{const q=t*Math.PI/180;return [(U?u1-R:u0+R)+R*Math.cos(q),(V?v1-R:v0+R)+R*Math.sin(q)]};
+  const st=R>3?15:45, A=[], B=[], all=[];
+  for(let t=-45;t<=0;t+=st)A.push(pt(t,1,0));for(let t=0;t<=45;t+=st)A.push(pt(t,1,1));
+  for(let t=45;t<=90;t+=st)B.push(pt(t,1,1));for(let t=90;t<=135;t+=st)B.push(pt(t,0,1));
+  for(const [a,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=st)all.push(pt(a+t,U,V));
+  const band=(c,q)=>flat(o,[...q.map(z=>pos(a0,...z)),...[...q].reverse().map(z=>pos(a1,...z))],c,`stroke="${c}" stroke-width=".5"`), e=[A[0],B.at(-1)];
+  return band(cu,A)+band(cv,B)+line(o,[...A,...B].map(z=>pos(a0,...z)),sep,ln)+e.map(z=>line(o,[pos(a0,...z),pos(a1,...z)],w,ln)).join('')
+    +flat(o,all.map(z=>pos(a1,...z)),cap,`stroke="${ln}" stroke-width="${capw}" stroke-linejoin="round"`)+(edge?line(o,[...A,...B].map(z=>pos(a1,...z)),1.1,edge):'')}
+// the tray's flat top as a list of points (for outlines and clips)
+function rim(m=0,R=8){const a=[],x=[-4+m,L+4-m],y=[-4+m,WD+4-m];
+  for(const [d,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=15){const q=(d+t)*Math.PI/180;a.push([(U?x[1]-R:x[0]+R)+R*Math.cos(q),(V?y[1]-R:y[0]+R)+R*Math.sin(q),0])}return a}
+const COINTOP={},BADGE={};
+function coinSVG(o,raw,j,cls,d,num,tie,first=1){
+  const v=V(raw), kd=K(raw), w=isW(raw), gh=GH(raw), hd=hidden(raw);
+  const key=isKey(raw), [c,t,sd]=hd?['#cfc39d',INK,'#a89b72']:w?['#fffaf2',INK,'#e0d3b0']:key?['#36322e','#f2cf6b',INK]:pal(v), x0=j*T, x1=x0+T;
+  // each deck coin has its own top edge colour, so it shows even when buried; ghosts are see-through; face-down coins are blank
+  const tp=hd?'#ded3b0':COINTOP[kd]||c;
+  let g=`<g class="c${cls}" data-j="${j}" style="--d:${d}ms${gh?';opacity:.55':''}">`
+    +sw(o,'x',x0,x1,[0,WD,0,HC],9,c,sd,tp,{sep:first?1.8:1.1,capw:num?1.8:1});
+  if(tie){const xa=x0-2*T;g+=strap(o,[[xa,WD*.36,HC],[x1,WD*.36,HC],[x1,WD*.64,HC],[xa,WD*.64,HC]])
+    +strap(o,[[xa,WD,HC*.36],[x1,WD,HC*.36],[x1,WD,HC*.64],[xa,WD,HC*.64]])
+    +strap(o,[[x1,WD*.36,HC],[x1,WD*.36,HC-7],[x1,WD*.64,HC-7],[x1,WD*.64,HC]])}
+  const bd=hd?'':gh?String(gh):BADGE[kd];
+  if(bd){const [bx,by]=P(o,x1,WD*.84,HC*.86);
+    g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5*FS/20).toFixed(1)}" fill="${gh?'#fffaf2':COINTOP[kd]}" stroke="${INK}" stroke-width="1"/><text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${(8*FS/20).toFixed(1)}" font-weight="700" fill="${kd===4?'#fff':INK}">${bd}</text>`}
+  const bm=C.bag&&!hd&&v&&vb(v).m;
+  if(bm&&num){const [bx,by]=P(o,x1,WD*.17,HC*.17), q=5.2*FS/20;
+    g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) matrix(1,-.577,0,1,0,0)"><rect x="${(-q).toFixed(1)}" y="${(-q).toFixed(1)}" width="${(2*q).toFixed(1)}" height="${(2*q).toFixed(1)}" rx="1.5" fill="#fffaf2" stroke="${INK}" stroke-width="1"/><text text-anchor="middle" dominant-baseline="central" font-size="${(7.5*FS/20).toFixed(1)}" font-weight="700" fill="${INK}">${bm}</text></g>`}
+  if(C.bag&&!hd&&v&&num&&vb(v).e){const [bx,by]=P(o,x1,WD*.83,HC*.18);
+    g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(FS/20*.55).toFixed(2)})"><circle r="10" fill="#d7c4ef" stroke="${INK}" stroke-width="1.8"/><path d="M-3.5-4.5a6.5 6.5 0 0 1 0 9M1-7.5a10.5 10.5 0 0 1 0 15" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><circle cx="-6" r="2.2" fill="${INK}"/></g>`}
+  if(C.bag&&!hd&&v&&num&&vb(v).g){const [bx,by]=P(o,x1,WD*.17,HC*.83);
+    g+=`<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) scale(${(FS/20*.55).toFixed(2)})"><circle r="10" fill="#f2cf6b" stroke="${INK}" stroke-width="1.8"/><path d="M0-6.5l1.9 4.1 4.4.4-3.4 3 1 4.4L0 3.1l-3.9 2.3 1-4.4-3.4-3 4.4-.4z" fill="#fffaf2" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g>`}
+  if(v>PAL.length&&!key)g+=poly(o,[[x1,5,5],[x1,WD-5,5],[x1,WD-5,HC-5],[x1,5,HC-5]],'none',' stroke="#ffe27a" stroke-width="2.4"');
+  if(num){const [cx,cy]=P(o,x1,WD/2,HC/2);
+    if(key)g+=`<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0) scale(${(FS/20*1.05).toFixed(2)}) translate(-12,-12)" fill="none" stroke="${t}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8.500M17 12v3.500M20.500 12v3"/></g>`;
+    else g+=`<text transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(v>99?.75:1)*FS}" font-weight="700" fill="${t}">${hd?'?':w?(kd===7?'?':'★'):v}</text>`}
+  return g+'</g>';
+}
+const ICO={torch:'<path d="M12 21.5c-4 0-6.5-2.6-6.5-6.3 0-4.4 4.2-6.2 4.4-11.7 3.4 2.2 8.6 6.6 8.6 11.7 0 3.7-2.5 6.3-6.5 6.3z" fill="#f7c58f"/><path d="M12 21.5c-1.8 0-2.7-1.2-2.7-2.8 0-2 2.7-3.2 2.7-5.5 1.6 1.4 2.7 3.2 2.7 5.5 0 1.6-.9 2.8-2.7 2.8z" fill="#f6e38c"/>'};
+const CREAM='#fffaf2', PALE=['#efe5c2','#fffdf2','#e3d6ac'], RED=['#f7a58c','#f0542d','#c23a18'], ROAD='#ecdaa6', GLASS='#a9d8ec';
+const trayOf=c=>[shade(c,1,.35),c,shade(c,0,.2)];
+let uid=0;
+const chev=(x,y,d,s,c,w)=>`<path d="M${x-d*s*.5} ${y-s}l${d*s} ${s}l${-d*s} ${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const clip=(shape,g)=>`<clipPath id="q${++uid}"><polygon points="${shape}"/></clipPath><g clip-path="url(#q${uid})">${g}</g>`;
+const dark=(o,ax,a0,a1,q,R)=>sw(o,ax,a0,a1,q,R,INK,INK,INK,{w:1.6,edge:CREAM}); // a solid black part, its edge picked out in cream
+// a board on two posts behind the pile: the Gate and the merge rules share it. c = [front, side], z = its top edge
+function sign(o,c,z,h,txt){
+  const z0=HC*z-HC*h, [a,b]=P(o,-5,WD/2,z0+HC*h/2);let g='';
+  for(const y of [2,WD-6])g+=sw(o,'x',-11,-7,[y,y+4,-1,z0+4],1,c[0],c[1],c[0],{w:1.5});
+  return g+sw(o,'x',-12,-5,[-3,WD+3,z0,HC*z],5,c[0],c[1],c[0],{w:1.6,edge:c[0]===INK?CREAM:''})+`<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) matrix(.866 -.5 0 1 0 0)">${txt}</g>`}
+const DOWN=[-15,0,15].map(x=>`<path d="M${x-3.8}-2.6L${x} 2.4L${x+3.8}-2.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+// chevrons across the floor or a pile's top, x0..x1, exactly sideways (row) or up and down (column) on screen; bg = the strap under them
+function cross(o,x0,x1,z,row,ink,bg){
+  const [cx,cy]=P(o,(x0+x1)/2,WD/2,z), h=Math.min(x1-x0,z?WD-10:WD)*(row?.866:.5), gap=row?10:6.5, tip=row?6.5:3.9, half=row?4:7, m=z?5:0;
+  let q=!bg?'':row?`<rect x="${cx-80}" y="${cy-7.5}" width="160" height="15" fill="${bg}"/>`:`<rect x="${cx-13}" y="${cy-60}" width="26" height="120" fill="${bg}"/>`, d='';
+  for(let i=0,a=Math.max(tip+(row?2.5:1.6),(h%gap)/2+tip);i<3&&a<=h-(row?3:1.6)||!i;i++,a+=gap)for(const s of [-1,1])
+    d+=row?`M${cx+s*(a-tip)} ${cy-half}l${s*tip} ${half}l${-s*tip} ${half}`:`M${cx-half} ${cy+s*(a-tip)}l${half} ${s*tip}l${half} ${-s*tip}`;
+  q+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return clip(pts(o,[[x0,m,z],[x1,m,z],[x1,WD-m,z],[x0,WD-m,z]]),q)}
+function curseArt(o,t,st={}){
+  const A={tray:PALE,body:'',back:'',front:'',push:0}, X=L+4, Y=WD+4, n=st.n||0;
+  // a strap over the pile: lifts with the top run, waits for coins that are still landing
+  const strap=(g,up)=>`<g class="st${up?' up':''}${st.late?' new':''}"${st.late?` style="--d:${st.late*45+250}ms"`:''}>${g}</g>`;
+  if(t==='oneway'){ // straps along the pile, every chevron pointing in, carried on along the open floor
+    for(let x=n*T+8,b='';;x+=10){if(x<L-1){b+=chev(x,WD/2,-1,7,INK,3.6);continue}A.back=face(o,'top',0,0,0,b);break}
+    if(n&&!st.bare){const w=HC*.3, N=n*T, step=N/Math.max(1,Math.round(N/12));
+      let b=`<rect x="0" y="${-HC*.47-w/2}" width="${N}" height="${w}" fill="${INK}"/>`, q=`<rect x="0" y="${WD/2-w/2}" width="${N}" height="${w}" fill="${INK}"/>`;
+      for(let x=step/2;x<N;x+=step){b+=chev(x,-HC*.47,-1,4.6,CREAM,2.7);q+=chev(x,WD/2,-1,4.6,CREAM,2.7)}
+      A.front=strap(face(o,'left',0,WD,0,b)+face(o,'top',0,0,HC,q))}
+  }else if(t==='wall'||t==='lane'){ // a strap across the pile, pointing the ways in and out; roadSVG() draws the whole row or column
+    const row=t==='wall', up=st.up||0;
+    if(L-n*T>24)A.back=cross(o,n*T+3,L,0,row,INK);
+    if(n&&!st.bare)A.front=strap(cross(o,(up<n?n-up:0)*T,n*T,HC,row,CREAM,INK),up);
+  }else if(t==='narrow'||t==='shrink'){ // the slots that are gone hold solid black coins at the back
+    const k=CAP-Math.max(st.cap,n);A.push=k*T;
+    for(let j=0;j<k;j++)A.back+=sw(o,'x',j*T,(j+1)*T,[0,WD,0,HC],9,INK,INK,INK,{w:1.2,sep:1.1,ln:j?CREAM:INK,capw:j===k-1?1.6:1});
+  }else if(t==='gate'){ // red until this deal's first move has used it, then the sign drops and switches off
+    if(st.on)A.tray=RED;
+    A.back=st.on?sign(o,RED.slice(1),1.46,.36,DOWN):`<g class="${st.flip?'sink':''}">${sign(o,PALE.slice(1),1.2,.36,'')}</g>`+(st.flip?`<g class="fade">${sign(o,RED.slice(1),1.2,.36,DOWN)}</g>`:'');
+  }else if(SIGN[t]){ // the values that merge here; switched off when the coins in question won't (they can still wait here)
+    const x=t==='low'?'1–'+(st.v||3):SIGN[t];
+    A.back=sign(o,st.no?PALE.slice(1):[INK,INK],1.44,.38,`<text text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="${t==='low'?17:15.5}" fill="${st.no?'#b3a67e':CREAM}">${x}</text>`);
+  }else if(t==='sticky'){ // a black spill that runs over the near edge; it climbs the coins once they're stuck
+    A.back=sw(o,'z',-.1,0,[1,L-1,1,WD-1],9,INK,INK,INK)+face(o,'left',0,Y,0,`<path d="M50-5V9a4 4 0 0 0 8 0V5q0-3 3-3t3 3V17a4 4 0 0 0 8 0V5q0-3 3-3t3 3V8a4 4 0 0 0 8 0V-5Z" fill="${INK}"/>`);
+    if(st.on&&n){const f=v=>+v.toFixed(1), climb=(len,a,u,e)=>{let p=`M${e} 0V${f(-HC*a[0])}`;const m=(len-e*2)/a.length;
+        a.forEach((z,i)=>{const x=e+i*m,y=-HC*z;p+=`V${f(y+m*.3)}Q${f(x)} ${f(y)} ${f(x+m*.33)} ${f(y)}T${f(x+m*.66)} ${f(y+m*.3)}V${f(-HC*u)}`;if(i<a.length-1)p+=`Q${f(x+m*.83)} ${f(-HC*u+m*.3)} ${f(x+m)} ${f(-HC*u)}`});
+        return p+`L${f(len-e)} ${f(-HC*u)}V0Z`}, q=[.62,.3,.78,.42,.88,.36,.66].slice(0,Math.max(2,Math.min(7,n)));
+      A.front=strap(face(o,'left',0,WD+.3,0,`<path d="${climb(n*T,q,.14,0)}" fill="${INK}"/>`)+face(o,'right',n*T+.3,WD,0,`<path d="${climb(WD,[.25,.14,.21,.13,.24],.08,1)}" fill="${INK}"/>`))}
+  }else if(t==='disp'){ // a housing at the back whose spring pushes the coins up to the mouth, over a low lip
+    const x1=(CAP-n)*T-1, a=[];A.push=(CAP-n)*T;A.back=dark(o,'x',-13,-3,[-3,WD+3,0,HC*1.2],7);
+    if(x1>T)for(let k=0;k<=48;k++){const u=k/48, w=u*6*Math.PI;a.push([-2+(x1+2)*u,WD/2+Math.sin(w)*HC*.3,HC*.5+Math.cos(w)*HC*.3])}
+    if(a.length)A.back+=line(o,a,3.2);
+    A.front=dark(o,'x',L+.5,X,[-3,WD+3,0,HC*.14],2);
+  }else if(t==='mirror'){ // a sheet of glass in a black frame behind the coins, grey once it has copied
+    const z=HC*1.36, y=-4, c=st.on?GLASS:'#ddd3b4';
+    A.back=dark(o,'y',y-4,y,[-2,L+2,0,z],8)+sw(o,'y',y-.1,y,[3,L-3,5,z-5],5,c,c,c,{w:0,capw:0})
+      +(st.on?[[.6,.14],[.5,.04]].map(([a,b])=>flat(o,[[L*a,y,6],[L*(a+b),y,6],[L*(a+b+.18),y,z-6],[L*(a+.18),y,z-6]],'#fff','opacity=".8"')).join(''):'');
+  }else if(t==='lode'){ // a bar magnet: black ends while idle, red while it pulls
+    const c=st.on?RED[1]:INK;for(const [a,b] of [[-4,15],[L-15,X]])A.back+=clip(pts(o,[[a,-4,0],[b,-4,0],[b,Y,0],[a,Y,0]]),flat(o,rim(),c,`stroke="${INK}" stroke-width="1.8"`));
+  }else if(t==='decay'){ // a crumbling tray (body gets the tray's colours, so a helpful one keeps them)
+    const z=-TRAY, j=[[-4,z],[30,z],[44,z*1.1],[52,z*.3],[60,z*1.1],[70,z*.9],[76,z*.35],[84,z*1.2],[X,z*.7]].reverse();
+    A.body=t=>{let g=poly(o,[[-4,Y,0],[X,Y,0],...j.map(([x,q])=>[x,Y,q])],t[2])+poly(o,[[X,-4,0],[X,Y,0],[X,Y,z*.7],[X,WD*.72,z*1.2],[X,WD*.5,z*.3],[X,WD*.3,z*1.1],[X,-4,z*.8]],t[1])+poly(o,[[-4,-4,0],[X,-4,0],[X,Y,0],[-4,Y,0]],t[0]);
+      for(const [x,y,q,m] of [[52,Y,z*1.9,4],[77,Y,z*1.8,3.2],[X,WD*.5,z*1.7,3.6]]){const [a,b]=P(o,x,y,q);g+=`<path d="M${(a-m).toFixed(1)} ${b.toFixed(1)}l${m} ${-m}l${m*1.2} ${m*.6}l${-m*.6} ${m*1.2}Z" fill="${t[2]}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`}
+      return g};
+    A.back=line(o,[[52,Y,0],[58,WD*.75,0],[50,WD*.5,0],[60,WD*.2,0],[56,-4,0]],2.4)+line(o,[[X,WD*.5,0],[78,WD*.4,0],[70,WD*.6,0]],2.4);
+  }
+  return A;
+}
+const SIGN={even:'2 4 6',odd:'1 3 5',low:'1–3'};
+
+const ECHO='#c9acf3',SPRING='#7fd3c2',LILAC='#7a4fc0';
+
+// ---------- stage: groups that move, each with frames [ms, {x,y,o,s,sx,sy,r,d,e}] ----------
+// Values carry over from frame to frame; e = easing used to arrive at that frame.
+const OUT='cubic-bezier(.2,.75,.3,1)',IN='cubic-bezier(.6,0,.9,.4)',BACK='cubic-bezier(.3,1.6,.5,1)',LIN='linear',IO='ease-in-out';
+const STEP=[7.62,4.4]; // one coin along a groove, on screen
+const f1=n=>+n.toFixed(2);
+function wa(frames,D){
+  let s={x:0,y:0,o:1,sx:1,sy:1,r:0,d:0},out=[];const F=frames.map(([t,v])=>{const {e,s:u,...q}=v;s={...s,...(u!=null?{sx:u,sy:u}:{}),...q};return [t,s,e]});
+  if(F[0][0]>0)F.unshift([0,F[0][1]]);if(F.at(-1)[0]<D)F.push([D,F.at(-1)[1]]);
+  F.forEach(([t,v],i)=>out.push({offset:Math.min(1,t/D),easing:F[i+1]?.[2]||LIN,opacity:v.o,strokeDashoffset:v.d,transform:`translate(${f1(v.x)}px,${f1(v.y)}px) rotate(${v.r}deg) scale(${v.sx},${v.sy})`}));
+  return out}
+const org=(c,r=0)=>[40.8+c*120,83.3+r*156];
+const on=(c,r,g)=>`<g transform="translate(${org(c,r)})">${g}</g>`;
+const a=(cls,g)=>`<g class="${cls}">${g}</g>`;
+// where slot j of groove (c,r) sits, seen from slot k of groove (c2,r2)
+const off=(c,r,j,c2,r2,k)=>({x:(c-c2)*120+(j-k)*STEP[0],y:(r-r2)*156+(j-k)*STEP[1]});
+const tray=(col=PALE,lab='',ink=INK)=>sw([0,0],'z',-TRAY,0,[-4,L+4,-4,WD+4],8,...(typeof col==='string'?trayOf(col):col))+label(lab,ink);
+const label=(lab,ink=INK)=>lab?face([0,0],'left',4,WD+4,0,`<text y="${TRAY/2+.6}" dominant-baseline="central" font-size="8.6" font-weight="800" letter-spacing="${lab.length>13?.1:.7}" fill="${ink}">${lab}</text>`):'';
+const dots=n=>face([0,0],'right',L+4,WD+4,0,[0,1,2].map(k=>`<circle class="dot${k}" cx="${(WD+8)/2+(k-1)*10}" cy="${TRAY/2}" r="${k<n?2.8:2.2}" fill="${k<n?INK:'none'}" stroke="${INK}" stroke-width="${k<n?0:1.2}"/>`).join(''));
+// coins of vals, starting at slot j0; each is its own group .p<j>
+const coins=(p,vals,j0=0,seams=[])=>vals.map((v,k)=>a(p+' '+p+(j0+k),coinSVG([0,0],v,j0+k,'',0,1,0,!k||vals[k-1]!==v||seams.includes(j0+k)))).join('');
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+// flat shards that burst from (x,y) of a groove; shF gives their flight
+const shards=(p,n,cols,x,y,sz=5)=>rep(n,i=>a(p+i+' '+p,`<path class="fb" d="M${x} ${y}l${sz} ${-sz*.5}l${sz*.7} ${sz*.9}l${-sz} ${sz*.6}Z" fill="${cols[i%cols.length]}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`)).join('');
+const shF=(p,n,t,{w=46,h=34,fall=62,dur=560}={})=>rep(n,i=>{const u=(i+.5)/n*2-1,x=u*w,up=h*(1-.45*Math.abs(u))*(i%2?1:.62);
+  return ['.'+p+i,[[0,{o:0,x:x*.3,y:-up*.25}],[t,{o:0}],[t+1,{o:1}],[t+dur*.4,{x:x*.65,y:-up,r:u*90,e:OUT}],[t+dur*.8,{o:1,x:x*.9,y:fall*.55,r:u*170,e:IN}],[t+dur,{o:0,x,y:fall,r:u*210,e:LIN}]]]});
+const ring=(cls,x,y,c)=>`<ellipse class="fb ${cls}" cx="${x}" cy="${y}" rx="60" ry="34.6" fill="none" stroke="${c}" stroke-width="4" vector-effect="non-scaling-stroke"/>`;
+const all=(p,n,f,j0=0)=>rep(n,i=>['.'+p+(j0+i),f(i,j0+i)]);
+const land=(t,h=60)=>[[0,{o:0,y:-h}],[t,{o:0}],[t+60,{o:1,e:LIN}],[t+240,{y:0,e:IN}],[t+300,{y:-3,e:OUT}],[t+360,{y:0,e:IN}]];
+const midX=.866*(L/2-WD/2),midY=.5*(L/2+WD/2); // a tray's middle
+const merged=(t)=>[[0,{o:0}],[t,{o:0}],[t+1,{o:1}]];
+
+const SC_=[]; // sections: [title, text, wide, scenes]
+const sec=(t,p,wide,...s)=>SC_.push([t,p,wide,s]);
+
+// ---------- 1. which piles are closed ----------
+function gateBoard(mode){
+  const B=[[[1,1,2,2,2],[3,3],[4,4,4]],[[2,3,3],[5,5,1,1],[1,2]]], [gc,gr]=[1,0], tr=[];let h='';
+  for(let r=0;r<2;r++)for(let c=2;c>=0;c--){
+    const g=c===gc&&r===gr, v=B[r][c], src=c===0&&r===1;let q;
+    if(g){const o=[0,0];q=a('red',tray(RED,'USE FIRST',CREAM))+a('pal',tray(PALE,'GATE'))+a('sg',sign(o,RED.slice(1),1.46,.36,DOWN))+a('sp',sign(o,PALE.slice(1),1.2,.36,''))+coins('k',[3,3,3,3]);h+=on(c,r,q);continue}
+    q=tray()+(src?coins('w',[2])+coins('z',[3,3],1):coins('w',v));
+    if(mode==='drain'){washOn=1;q=a('wash',tray(['#f8f1d8','#fffdf2','#efe6c6'])+(src?coins('w',[2])+coins('z',[3,3],1):coins('w',v)))+a('full',q);washOn=0}
+    if(mode==='sink'){const pt=(x,y)=>P([0,0],x,y,-TRAY-1.4), A=pt(-9,WD+4),Bb=pt(L+4,WD+4),Cc=pt(L+4,-9);
+      q=`<clipPath id="ck${c}${r}"><path d="M${A}L${Bb}L${Cc}V-400H${A[0]}Z"/></clipPath><g clip-path="url(#ck${c}${r})">${a('snk',q)}</g>`}
+    h+=on(c,r,a('oth o'+c+r,q));
+  }
+  const go=2500, back=go+120, lab=[[0,{o:1}],[go,{o:1}],[go+150,{o:0}]];
+  tr.push(['.red',lab],['.pal',[[0,{o:0}],[go,{o:0}],[go+150,{o:1}]]],
+    ['.sg',[[0,{}],...(mode==='bob'?[[300,{}],[480,{y:-7,e:OUT}],[660,{y:0,e:IN}],[840,{y:-7,e:OUT}],[1020,{y:0,e:IN}],[1500,{}],[1640,{y:-15,r:0,e:OUT}],[1780,{y:0,e:IN}],[1860,{y:-6,e:OUT}],[1950,{y:0,e:IN}]]:[]),[go,{o:1,y:0}],[go+200,{y:14,e:IN}],[go+260,{o:0}]]],
+    ['.sp',[[0,{o:0,y:-10}],[go+190,{o:0}],[go+250,{o:1}],[go+420,{y:3,e:IN}],[go+520,{y:0}]]]);
+  // the two 3s leave the bottom-left pile for the gate
+  const mv=k=>off(0,1,2-k,1,0,2+k);
+  for(let k=0;k<2;k++){const m=mv(k);tr.push(['.k'+(2+k),[[0,{o:0,...m}],[go-1,{o:0,x:m.x,y:m.y-14}],[go,{o:1}],[go+360+k*40,{x:0,y:0,e:OUT}]]]);
+    tr.push(['.z'+(1+k),[[0,{}],[1900,{y:0}],[2060,{y:-14,e:OUT}],[go,{o:1}],[go+1,{o:0}]]])}
+  if(mode==='today')tr.push(['.oth',[[0,{o:.6}],[back,{o:.6}],[back+200,{o:1}]]]);
+  if(mode==='drain')tr.push(['.wash',[[0,{o:1}],[back+300,{o:1}],[back+301,{o:0}]]],['.full',[[0,{o:0}],[back,{o:0}],[back+300,{o:1}]]]);
+  if(mode==='sink')tr.push(['.snk',[[0,{y:12.4}],[back,{y:12.4}],[back+260,{y:0,e:BACK}]]]);
+  if(mode==='bob')tr.push(['.o20',[[1400,{}],[1450,{x:-4}],[1530,{x:4}],[1610,{x:-3}],[1690,{x:0}]]],['.tap',[[0,{o:0,s:.5}],[1300,{o:0,s:.5}],[1390,{o:.55,s:1,e:OUT}],[1600,{o:0,s:1.3}]]]);
+  return {w:3,h:2,D:4600,svg:h+(mode==='bob'?on(2,0,`<circle class="fb tap" cx="${midX}" cy="${midY-20}" r="20" fill="${INK}"/>`):''),tr};
+}
+sec('Which piles are closed','The Gate is waiting, so every other pile is closed until a move goes through it. The same treatment would cover any pile a curse blocks while you hold coins.',1,
+  {t:'Today: fade',d:'Closed piles go see-through. Outlines and numbers fade along with the colour, so the board gets harder to read.',nokeep:1,...gateBoard('today')},
+  {t:'Colour drains',d:'Closed piles keep solid outlines and numbers, and only the colour washes out. You can still plan around them.',...gateBoard('drain')},
+  {t:'Closed piles sink',d:'Closed grooves drop flush with the table and pop back up when they open. Nothing loses colour, but their names are hidden while down.',...gateBoard('sink')},
+  {t:'Only the Gate moves',d:'Nothing changes on the other piles. The sign bobs now and then, and if you tap a closed pile, that pile shakes and the sign hops: over here.',...gateBoard('bob')});
+
+// ---------- 2. merges ----------
+const ten=(v,p='m')=>coins(p,Array(10).fill(v));
+const hide=(p,n,t)=>all(p,n,()=>[[0,{o:1}],[t,{o:1}],[t+1,{o:0}]]);
+const press=(p,t,o={})=>all(p,10,(i)=>{const k=4.5-i;return [[0,{}],[t-60,{}],[t,{x:-k*2.2,y:-k*1.27,e:OUT}],[t+190,{x:k*STEP[0]*.94,y:k*STEP[1]*.94,o:1,e:IN}],[t+191,{o:0}]]});
+function mToday(){const t=900;return {w:1,h:1,D:2900,svg:on(0,0,tray()+ten(3)+coins('n',[4,4])),
+  tr:[...all('m',10,()=>[[0,{}],[t,{}],[t+300,{y:8,o:.25,e:IN}],[t+320,{o:0}]]),...all('n',2,i=>[[0,{o:0,s:.3}],[t+320+i*45,{o:0}],[t+330+i*45,{o:1}],[t+700+i*45,{s:1,e:BACK}]])]}}
+function mPress(v=3,t=900){return {tr:[...press('m',t),
+    ['.tr',[[0,{}],[t+185,{}],[t+245,{y:5,e:OUT}],[t+480,{y:0,e:BACK}]]],
+    ...all('n',2,i=>{const k=4.5-i;return [[0,{o:0,x:k*STEP[0],y:k*STEP[1]}],[t+190,{o:0}],[t+191,{o:1}],[t+290,{x:k*STEP[0],y:k*STEP[1]-10,e:OUT}],[t+560+i*40,{x:0,y:0,e:BACK}]]}),
+    ...shF('s',8,t+190)]}}
+function mRipple(){const t=700,tt=i=>t+i*46;return {w:1,h:1,D:3300,svg:on(0,0,a('tr',tray())+rep(10,j=>a('hp'+j,coins('m',[3],j,j?[]:[0])+coins('q',[4],j,j?[]:[0]))).join('')),
+  tr:[...rep(10,i=>['.hp'+i,[[0,{}],[tt(i),{}],[tt(i)+130,{y:-15,e:OUT}],[tt(i)+260,{y:0,e:IN}],
+      ...(i<2?[]:[[1500,{x:0,y:0,o:1}],[1500+230,{x:-(i-1)*STEP[0],y:-(i-1)*STEP[1],e:IN}],[1500+232,{o:0}]])]]),
+    ...all('m',10,i=>[[0,{}],[tt(i)+110,{o:1}],[tt(i)+150,{o:0}]]),...all('q',10,i=>[[0,{o:0}],[tt(i)+100,{o:0}],[tt(i)+130,{o:1}]]),
+    ['.tr',[[0,{}],[1725,{}],[1780,{x:-3,y:2,e:OUT}],[1960,{x:0,y:0,e:BACK}]]]]}}
+const c3=['#fad830','#e0a90f','#fad830','#fffaf2'];
+sec('Merges','Ten coins become two of the next value. That’s the main reward in the game, so it can hit harder than a fade.',0,
+  {t:'Today',d:'The pile dips and fades, then the new coins grow in.',nokeep:1,...mToday()},
+  {t:'Press',d:'The pile slams together into one coin, the tray takes the hit, and it splits into two of the next value. About half a second, slightly quicker than now.',w:1,h:1,D:3000,svg:on(0,0,a('tr',tray())+ten(3)+coins('n',[4,4])+shards('s',8,c3,midX,midY-24,6.5)),...mPress()},
+  {t:'Ripple',d:'The new value runs through the pile coin by coin, then the ten close up into two. You see 3s turn into 4s. Slower: just over a second.',...mRipple()});
+
+// ---------- 3. Echo and Spring ----------
+function sEcho(){const t=700,h=t+190,X=org(0)[0]+midX,Y=org(0)[1]+midY+4,d=j=>off(0,0,j,1,0,2);
+  const gh=[.33,.66].map((u,i)=>a('gh'+i,`<g transform="translate(${-120*(1-u)-7.6*(1-u)},${-4.4*(1-u)-16})">${coinSVG([0,0],3,2,'',0,1,0,1)}</g>`)).join('');
+  return {w:2,h:1,D:3700,svg:on(1,0,tray()+coins('k',[3,3]))+on(0,0,a('tr',tray(ECHO,'ECHO'))+ten(2)+coins('n',[3,3]))+[0,1,2].map(i=>ring('rg'+i,X,Y,LILAC)).join('')+on(1,0,gh+a('ec',coins('kk',[3],2))),
+  tr:[...mPress(2,t).tr.filter(x=>x[0][1]!=='s'),
+    ...rep(3,i=>['.rg'+i,[[0,{o:0,s:.25}],[h+i*170,{o:0,s:.25}],[h+i*170+20,{o:.9}],[h+i*170+750,{o:0,s:2.5,e:OUT}]]]),
+    ['.gh0',[[0,{o:0}],[h+150,{o:0}],[h+240,{o:.3}],[h+420,{o:0}]]],['.gh1',[[0,{o:0}],[h+330,{o:0}],[h+420,{o:.55}],[h+600,{o:0}]]],
+    ['.ec',[[0,{o:0,y:-16}],[h+510,{o:0,y:-16}],[h+590,{o:1}],[h+760,{y:0,e:IN}],[h+820,{y:-4,e:OUT}],[h+880,{y:0,e:IN}]]]]}}
+function sSpring(){const t=700,h=t+190,go=h+330;const co=[];for(let k=0;k<=60;k++){const u=k/60,w=u*8*Math.PI;co.push([L/2+Math.cos(w)*15,WD/2+Math.sin(w)*15,u*44])}
+  const coil=a('fbb coil',line([0,0],co,5.4,INK)+line([0,0],co,2.6,SPRING));
+  return {w:2,h:1,pad:58,D:3700,svg:on(1,0,tray()+coins('k',[3,3]))+on(0,0,a('tr',tray(SPRING,'SPRING'))+coil+ten(2)+a('sq',coins('n',[3,3],4)))+on(1,0,[0,1].map(i=>a('ox'+i,a('oy'+i,coins('j',[3],2+i)))).join('')),
+  tr:[...press('m',t),['.tr',[[0,{}],[h,{}],[h+90,{y:6,e:OUT}],[go,{y:6}],[go+90,{y:-6,e:OUT}],[go+420,{y:0,e:BACK}]]],
+    ['.sq',[[0,{o:0}],[h,{o:0}],[h+1,{o:1}],[h+90,{y:9,e:OUT}],[go,{y:12}],[go+1,{o:0}]]],
+    ['.coil',[[0,{o:0,sy:.15}],[h+200,{o:0}],[h+210,{o:1}],[go,{sy:.12}],[go+100,{sy:1.35,e:OUT}],[go+220,{sy:.75,e:IO}],[go+330,{sy:1.1,e:IO}],[go+430,{sy:.92,e:IO}],[go+900,{sy:.92}],[go+1100,{sy:.1,e:IN}],[go+1110,{o:0}]]],
+    ...rep(2,i=>{const d=off(0,0,4+i,1,0,2+i),s=go+i*70;return ['.ox'+i,[[0,{o:0,x:d.x}],[s,{o:0}],[s+1,{o:1}],[s+620,{x:0}]]]}),
+    ...rep(2,i=>{const d=off(0,0,4+i,1,0,2+i),s=go+i*70;return ['.oy'+i,[[0,{y:d.y+12}],[s,{y:d.y+12}],[s+290,{y:-88,e:'cubic-bezier(.15,.6,.4,1)'}],[s+620,{y:0,e:'cubic-bezier(.6,0,.85,.4)'}],[s+690,{y:-7,e:OUT}],[s+760,{y:0,e:IN}]]]})]}}
+sec('Echo and Spring','Today both slide the coins straight across, so they look like the same power. Each gets a movement of its own.',0,
+  {t:'Echo: a sound that repeats',d:'Rings spread from the merge, and the free coin gets there as a repeat: faint, clearer, solid. Your two coins stay where they are, so it reads as a copy.',...sEcho()},
+  {t:'Spring: a real spring',d:'The merge pushes the tray down, holds for a beat, then throws both coins in a high arc. The spring is left wobbling in the empty groove.',...sSpring()});
+
+// ---------- 4. curses ----------
+// one black crack per move, up the pile's long side; three of them and it crumbles
+const crackP=n=>{const W=n*T,H=HC,w=Math.min(4.6,W*.13),q=f1;return [[.78,.8],[.47,.95],[.16,.7]].map(([u,k],i)=>{const x=u*W,h=-H*k;
+  return `<g class="fbb ck ck${i}"><path d="M${q(x-w*.6)} 0L${q(x+w)} ${q(h*.3)}L${q(x-w)} ${q(h*.48)}L${q(x+w*.9)} ${q(h*.76)}L${q(x)} ${q(h)}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linejoin="miter" stroke-linecap="round"/></g>`}).join('')};
+const cracks=n=>a('cks',face([0,0],'left',0,WD,0,crackP(n)));
+const decayTray=lab=>curseArt([0,0],'decay',{}).body(PALE)+label(lab);
+function sDecay(){const t=[600,1400,2200],bite=2660,ds=[];
+  const hop=(i,from,to)=>0;
+  // one coin trades places between two ordinary grooves; every move cracks the Decay pile a bit more
+  const A=[1,0,0],B2=[0,0,1];
+  const at0=off(1,0,1,0,0,2);
+  return {w:3,h:1,D:5000,svg:on(2,0,a('dt',decayTray('DECAY')+coins('o',[4,5,5,5,5])+coins('n',[3,4,4,4,4])+cracks(5))+shards('s',9,['#f689a4','#d85d7f','#16976a','#f689a4'],midX-6,midY-14,5.5))+on(1,0,tray()+coins('b',[1]))+on(0,0,tray()+coins('w',[2,1])+a('tv',coins('v',[1],2))),
+  tr:[['.tv',[[0,{}],[t[0],{}],[t[0]+340,{...at0,e:OUT}],[t[1],{}],[t[1]+340,{x:0,y:0,e:OUT}],[t[2],{}],[t[2]+340,{...at0,e:OUT}]]],
+    ...rep(3,i=>['.ck'+i,[[0,{o:0,sy:.1}],[t[i]+120,{o:0,sy:.1}],[t[i]+130,{o:1}],[t[i]+300,{sy:1,e:OUT}],[bite+20,{o:1}],[bite+60,{o:0}]]]),
+    ['.dt',[...t.flatMap(q=>[[q+120,{x:0}],[q+170,{x:-2}],[q+230,{x:2}],[q+290,{x:0}]]),[bite-140,{x:0}],[bite-100,{x:-3}],[bite-50,{x:3}],[bite,{x:-2}],[bite+40,{x:0,y:4,e:OUT}],[bite+260,{y:0,e:BACK}]]],
+    ...all('o',5,()=>[[0,{o:1}],[bite,{o:1}],[bite+60,{o:0}]]),...all('n',5,()=>[[0,{o:0}],[bite-1,{o:0}],[bite,{o:1}]]),...shF('s',9,bite)]}}
+function sSticky(){const t=600,st=t+420,A=curseArt([0,0],'sticky',{on:1,n:5});
+  const hull=[[0,WD+2,-3],[5*T+2,WD+2,-3],[5*T+2,-2,-3],[5*T+2,-2,HC+30],[0,-2,HC+30],[0,WD+2,HC+30]];
+  const up=1900;
+  return {w:2,h:1,D:4300,svg:on(1,0,tray(PALE,'STICKY')+A.back+a('wob',coins('k',[1,1,3])+coins('t',[3,3],3)+clip(pts([0,0],hull),a('goo',A.front.replace('class="st"','')))))+on(0,0,tray()+coins('w',[2,2])),
+  tr:[...rep(2,i=>{const d=off(0,0,3-i,1,0,3+i);return ['.t'+(3+i),[[0,{...d}],[300,{}],[450,{y:d.y-14,e:OUT}],[t,{}],[t+340+i*30,{x:0,y:0,e:OUT}],...pull(up,i)]]}),
+    ['.goo',[[0,{y:44}],[st,{y:44}],[st+420,{y:-3,e:OUT}],[st+560,{y:0,e:IO}],[up,{y:0}],[up+260,{y:-9,e:OUT}],[up+330,{y:-9}],[up+430,{y:2,e:IN}],[up+560,{y:0}],[up+800,{y:0}],[up+1010,{y:-6,e:OUT}],[up+1140,{y:0,e:IN}]]],
+    ['.wob',[[0,{}],[up+430,{}],[up+480,{y:3}],[up+620,{y:0,e:BACK}]]]]};
+  function pull(q,i){return [[q,{x:0,y:0}],[q+260,{y:-15,e:OUT}],[q+330,{y:-15}],[q+430,{y:0,e:IN}],[q+800,{}],[q+1010,{y:-9,e:OUT}],[q+1130,{y:0,e:IN}]]}}
+function sOneway(){const n=5,N=n*T,w=HC*.3,st=N/4;
+  const run=(cy,c)=>rep(6,k=>chev(k*st+st/2,cy,-1,4.6,CREAM,2.7)).join('');
+  const band=(side,y,cy,id)=>face([0,0],side,0,side==='left'?WD:0,side==='left'?0:HC,`<clipPath id="${id}"><rect x="0" y="${cy-w/2-.5}" width="${N}" height="${w+1}"/></clipPath><rect x="0" y="${cy-w/2}" width="${N}" height="${w}" fill="${INK}"/><g clip-path="url(#${id})">${a('run',run(cy))}</g>`);
+  let floor='';for(let x=N+8;x<L-1;x+=10)floor+=`<g class="fl">${chev(x,WD/2,-1,7,INK,3.6)}</g>`;
+  const up=1900;
+  return {w:2,h:1,D:4000,svg:on(1,0,tray(PALE,'ONE-WAY')+face([0,0],'top',0,0,0,floor)+a('pl',coins('k',[1,1,2])+a('tw',coins('t',[2,2],3))+a('strap',band('left',0,-HC*.47,'ow1')+band('top',0,WD/2,'ow2'))))+on(0,0,tray()+coins('w',[4,4])),
+  tr:[...rep(2,i=>{const d=off(0,0,3-i,1,0,3+i);return ['.t'+(3+i),[[0,{...d}],[250,{}],[400,{y:d.y-14,e:OUT}],[600,{}],[940+i*30,{x:0,y:0,e:OUT}]]]}),
+    ['.strap',[[0,{o:0}],[930,{o:0}],[1010,{o:1}]]],['.run',[[0,{x:0}],[1000,{x:0}],[1700,{x:-st*2,e:OUT}],[up+250,{x:-st*2}],[up+520,{x:-st*4+st*2-.01,e:OUT}]]],
+    ['.fl',[[0,{o:1}],[1000,{o:1}],[1090,{o:.25}],[1300,{o:1}]]],
+    ['.tw',[[0,{}],[up,{}],[up+240,{x:STEP[0]*1.6,y:STEP[1]*1.6,e:OUT}],[up+300,{}],[up+400,{x:0,y:0,e:IN}]]],
+    ['.pl',[[0,{}],[up+400,{}],[up+450,{x:-6,y:-3.4,e:OUT}],[up+650,{x:0,y:0,e:BACK}]]]]}}
+function sMirror(){const A=curseArt([0,0],'mirror',{on:1}),t=500,h=t+340,y=-4,z=HC*1.36;
+  const sheet=[[3,y,5],[L-3,y,5],[L-3,y,z-5],[3,y,z-5]],gl=flat([0,0],[[-26,y,4],[-8,y,4],[8,y,z-4],[-10,y,z-4]],'#fff');
+  const ghost=coinSVG([0,0],3,3,'',0,1,0,1);const pt=(x,y2)=>P([0,0],x,y2,0);
+  return {w:3,h:1,D:3900,svg:on(2,0,tray()+flat([0,0],rim(3,6),'none',`stroke="#5fb4d6" stroke-width="4.5" stroke-linejoin="round"`)+coins('w',[3,3])+a('cp',coins('c',[3],2)+a('gls',sw([0,0],'x',2*T,3*T,[0,WD,0,HC],9,'#d8eef7','#7fc0de',GLASS))))+on(1,0,tray()+coins('v',[1])+coins('x',[3],1))+on(0,0,tray(PALE,'MIRROR')+A.back+clip(pts([0,0],sheet),a('gln',gl))+coins('k',[5,5])+coins('t',[3],2)),
+  tr:[['.x1',[[0,{}],[250,{}],[400,{y:-14,e:OUT}],[t,{o:1}],[t+1,{o:0}]]],['.t2',(d=>[[0,{o:0,x:d.x,y:d.y-14}],[t,{o:0}],[t+1,{o:1}],[h,{x:0,y:0,e:OUT}]])(off(1,0,1,0,0,2))],
+    ['.gln',[[0,{x:0,y:0}],[h,{x:0,y:0}],[h+480,{x:110*.866,y:55,e:IO}]]],
+    ['.cp',[[0,{o:0,y:-26}],[h+330,{o:0,y:-26}],[h+480,{o:1}],[h+620,{y:-26}],[h+800,{y:0,e:IN}],[h+860,{y:-3}],[h+920,{y:0}]]],['.gls',[[0,{o:1}],[h+560,{o:1}],[h+780,{o:0}]]]]}}
+function sShrink(){const blk=j=>a('bk'+j,sw([0,0],'x',j*T,(j+1)*T,[0,WD,0,HC],9,INK,INK,INK,{w:1.2,sep:1.1,ln:j%2?CREAM:INK,capw:1.4}));
+  const t=700,t2=2300,sh=k=>({x:k*STEP[0],y:k*STEP[1]}),out={x:-6*STEP[0],y:-6*STEP[1]-0,o:0};
+  return {w:1,h:1,D:4200,svg:on(0,0,a('tr',tray(PALE,'SHRINK'))+blk(0)+blk(1)+blk(2)+blk(3)+a('pl',coins('k',[1,1,4,4,4]))),
+  tr:[...[2,3].map(j=>['.bk'+j,[[0,out],[t,out],[t+60,{o:1}],[t+230,{x:-2*STEP[0],y:-2*STEP[1],e:IN}],[t2+150,{}],[t2+230,{x:0,y:0,e:LIN}]]]),
+    ...[0,1].map(j=>['.bk'+j,[[0,out],[t2,out],[t2+60,{o:1}],[t2+230,{x:0,y:0,e:IN}]]]),
+    ['.pl',[[0,{}],[t+200,{}],[t+290,{x:2.7*STEP[0],y:2.7*STEP[1],e:OUT}],[t+470,{...sh(2),e:IO}],[t2+150,{}],[t2+260,{x:4.7*STEP[0],y:4.7*STEP[1],e:OUT}],[t2+470,{...sh(4),e:IO}]]],
+    ['.tr',[[0,{}],[t+230,{}],[t+290,{x:3,y:1.7,e:OUT}],[t+460,{x:0,y:0,e:BACK}],[t2+230,{}],[t2+290,{x:3,y:1.7,e:OUT}],[t2+460,{x:0,y:0,e:BACK}]]]]}}
+function sLode(){const A0=curseArt([0,0],'lode',{}),A1=curseArt([0,0],'lode',{on:1}),t=500,h=t+340,dl=1700;
+  return {w:2,h:1,pad:66,D:4300,svg:on(1,0,tray()+coins('w',[1,2])+a('mv',coins('q',[2],2)))+on(0,0,tray(PALE,'LODESTONE')+A0.back+a('hot',A1.back)+coins('k',[4,4])+a('ld',coins('g',[2],2))+rep(3,i=>a('ox'+i,a('oy'+i,coins('j',[4],2+i)))).join('')),
+  tr:[['.ld',[[0,{}],[250,{}],[400,{y:-14,e:OUT}],[t,{}],[t+1,{o:0}]]],['.mv',(d=>[[0,{o:0,x:d.x,y:d.y-14}],[t,{o:0}],[t+1,{o:1}],[h,{x:0,y:0,e:OUT}]])(off(0,0,2,1,0,2))],
+    ['.hot',[[0,{o:0}],[h-60,{o:0}],[h+60,{o:1}],[h+160,{o:.2}],[h+260,{o:1}]]],
+    ...rep(3,i=>['.ox'+i,[[0,{o:0,x:126}],[dl+i*110,{o:0,x:126}],[dl+i*110+60,{o:1,x:126}],[dl+i*110+200,{x:120}],[dl+i*110+560,{x:0,e:IN}]]]),
+    ...rep(3,i=>['.oy'+i,[[0,{y:-104}],[dl+i*110,{y:-104}],[dl+i*110+300,{y:-34,e:IN}],[dl+i*110+560,{y:0,e:LIN}],[dl+i*110+610,{x:-3,y:-1.7}],[dl+i*110+700,{x:0,y:0}]]])]}}
+function sRow(){const up=600,go=2100;let ch='';for(let c=0;c<2;c++)[-1,1].forEach((s,n)=>[0,1].forEach(k=>ch+=`<g class="cv${c}${n}${k}"><path d="M${98.3+c*120+s*(3.5+k*10)} 59.5l${s*7} 6.5l${s*-7} 6.5" fill="none" stroke="${INK}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g>`));
+  const tr=[];
+  // from the held pile outwards: right of it in the right gap, left of it in the left gap
+  for(let w=0;w<2;w++);
+  const pulse=(cls,dx,dl)=>tr.push(['.'+cls,[[0,{o:1}],[up,{o:1}],...rep(3,w=>[[up+w*480+dl,{o:.2,x:0}],[up+w*480+dl+110,{o:1,x:dx*4,e:OUT}],[up+w*480+dl+300,{x:0,o:1}]]).flat(),[go,{o:1}]]]);
+  pulse('cv110',1,0);pulse('cv111',1,110);pulse('cv000',-1,0);pulse('cv001',-1,110);
+  ['cv100','cv101','cv010','cv011'].forEach(k=>tr.push(['.'+k,[[0,{o:1}],[up,{o:1}],[up+150,{o:.18}],[go,{o:.18}],[go+250,{o:1}]]]));
+  const mk=(n)=>cross([0,0],0,n*T,HC,1,CREAM,INK);
+  return {w:3,h:1,D:3800,svg:on(0,0,`<rect x="-37.7" y="48" width="354" height="36" rx="9" fill="${ROAD}"/>`+ch)+on(2,0,tray()+coins('w',[1,4])+a('mv',coins('q',[4,4],2)))+on(1,0,tray(PALE,'ROW ONLY')+cross([0,0],4*T+3,L,0,1,INK)+coins('k',[2,2])+a('ld',coins('g',[4,4],2)+cross([0,0],2*T,4*T,HC,1,CREAM,INK)))+on(0,0,tray()+coins('x',[3,3,3])),
+  tr:[...tr,['.ld',[[0,{}],[up-100,{}],[up+60,{y:-14,e:OUT}],[go,{o:1}],[go+1,{o:0}]]],...rep(2,i=>{const d=off(1,0,3-i,2,0,2+i);return ['.q'+(2+i),[[0,{o:0,x:d.x,y:d.y-14}],[go,{o:0}],[go+1,{o:1}],[go+340+i*30,{x:0,y:0,e:OUT}]]]})]}}
+function sSign(){const o=[0,0],t=500,h=t+500,tx=(c)=>`<text text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="15.5" fill="${c}">1 3 5</text>`;
+  return {w:1,h:1,D:3700,svg:on(0,0,tray(PALE,'ODD ONLY')+a('sg',a('sb',sign(o,[INK,INK],1.44,.38,tx(CREAM)))+a('sp',sign(o,PALE.slice(1),1.44,.38,tx('#b3a67e'))))+a('pl',ten(2,'k'))),
+  tr:[...[8,9].map((j,i)=>['.k'+j,land(t+i*60,58)]),
+    ['.pl',[[0,{}],[h,{}],[h+120,{y:-4,e:OUT}],[h+230,{y:0,e:IN}]]],
+    ['.sg',[[0,{}],[h+250,{x:0,y:0}],[h+340,{x:-8,y:4.6,e:IO}],[h+480,{x:8,y:-4.6,e:IO}],[h+620,{x:-6,y:3.5,e:IO}],[h+750,{x:4,y:-2.3,e:IO}],[h+850,{x:0,y:0,e:IO}]]],
+    ['.sb',[[0,{o:1}],[h+800,{o:1}],[h+950,{o:0}]]],['.sp',[[0,{o:0}],[h+780,{o:0}],[h+860,{o:1}]]]]}}
+function sBreak(){const A=curseArt([0,0],'oneway',{n:6}),t=900,h=t+260;
+  return {w:1,h:1,D:3700,svg:on(0,0,a('tr',tray()+a('lb',label('ONE-WAY')))+a('lb',A.back)+coins('k',[2,2,2,5,5,5])+a('st',A.front.replace('class="st"',''))+a('d1',dots(1))+a('d0',dots(0))+shards('s',10,[INK],midX-16,midY-26,7)),
+  tr:[['.d1',[[0,{o:1}],[t,{o:1}],[t+60,{o:0}]]],['.d0',[[0,{o:0}],[t,{o:0}],[t+60,{o:1}],[h+260,{o:1}],[h+420,{o:0}]]],
+    ['.st',[[0,{}],[t+60,{}],[t+110,{x:-2}],[t+160,{x:2}],[t+210,{x:-2}],[h,{x:0,o:1}],[h+1,{o:0}]]],['.lb',[[0,{o:1}],[h,{o:1}],[h+200,{o:0}]]],
+    ...shF('s',10,h,{w:62,h:44,fall:80,dur:700}),['.tr',[[0,{}],[h,{}],[h+110,{y:-7,e:OUT}],[h+240,{y:0,e:IN}],[h+320,{y:-2}],[h+400,{y:0}]]],
+    ...all('k',6,i=>[[0,{}],[h+20+i*18,{}],[h+140+i*18,{y:-12,e:OUT}],[h+270+i*18,{y:0,e:IN}]])]}}
+sec('Curses act out their rule','Each one moves only when its rule does something: when it catches a coin, refuses one, or breaks.',0,
+  {t:'Decay',d:'Every move you make anywhere adds a crack. At three cracks the pile crumbles and every coin in it loses one, so you can count down to it.',now:'Today it happens on every third deal, with no warning.',...sDecay()},
+  {t:'Sticky',d:'The black goo climbs the coins as they settle. Try to lift them and they stretch up, then snap back.',...sSticky()},
+  {t:'One-way',d:'The arrows run inward when coins land. Try to take some out and the strap hauls them back.',...sOneway()},
+  {t:'Mirror',d:'A glint crosses the glass, and the copy appears opposite as a coin made of glass before it turns real.',...sMirror()},
+  {t:'Lodestone',d:'Take a coin out and its ends flick to red. At the deal, the coins falling next door bend over to it.',...sLode()},
+  {t:'Shrink',d:'Two black coins slam in at the back and shove your pile up the groove.',...sShrink()},
+  {t:'Row only, Column only',d:'While you hold coins, the arrows on the road run outward from your pile, towards where it can go.',...sRow()},
+  {t:'Odd, Even and Low only',d:'A full pile that won’t merge gives a small hop, the sign shakes its head, then it switches off.',...sSign()},
+  {t:'Any curse breaking',d:'The last dot goes out, the black parts shatter, and the coins ripple. The same moment for every curse, so it reads as a win.',...sBreak()});
+
+// ---------- 5. ice and items ----------
+const IZ=HC+5;
+function ice(n,cls=''){const X0=-3,X1=L+3,Y0=-3,Y1=WD+3,[cx,cy]=P([0,0],L/2,WD/2,IZ);
+  const rc=(w,f,q)=>`<g class="wall"><rect x="0" y="${-IZ}" width="${w}" height="${IZ}" fill="${f}" ${q}/></g>`,ln=`stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
+  return a('ibox '+cls,face([0,0],'left',X0,Y1,0,rc(X1-X0,'#8fcbe8',`fill-opacity=".55" ${ln}`))+face([0,0],'right',X1,Y1,0,rc(Y1-Y0,'#bfe4f6',`fill-opacity=".55" ${ln}`))
+    +a('itop',poly([0,0],[[X0,Y0,IZ],[X1,Y0,IZ],[X1,Y1,IZ],[X0,Y1,IZ]],'#e6f5fc',' fill-opacity=".8"')
+      +n.map(k=>a('nm'+k,`<text transform="translate(${f1(cx)},${f1(cy)}) matrix(.866,.5,-.866,.5,0,0)" text-anchor="middle" dominant-baseline="central" font-size="25" font-weight="700" fill="#2a6f93">${k}</text>`)).join('')))}
+function sIce(){const t=[600,1500,2400],ln=(cls,...q)=>`<g class="${cls}">${q.map(p=>line([0,0],p,5,'#fff')+line([0,0],p,2,'#2a6f93')).join('')}</g>`,Y=WD+3,X=L+3,Z=IZ;
+  return {w:1,h:1,D:4500,svg:on(0,0,tray()+coins('k',[2,2,4,4,4,1])+a('bx',ice([3,2,1])+ln('c0',[[30,-3,Z],[24,10,Z],[36,22,Z]],[[30,Y,Z],[34,Y,Z-16],[26,Y,Z-26]])+ln('c1',[[X,14,Z],[72,20,Z],[62,40,Z],[66,Y,Z],[70,Y,Z-18],[60,Y,Z-34]],[[X,14,Z],[X,20,Z-22],[X,14,Z-34]]))+shards('s',12,['#bfe4f6','#8fcbe8','#e6f5fc'],midX,midY-30,11)),
+  tr:[['.bx',[...t.slice(0,2).flatMap(q=>[[q,{x:0,y:0}],[q+50,{x:-3,y:2}],[q+110,{x:3,y:-1}],[q+180,{x:0,y:0}]]),[t[2],{o:1}],[t[2]+60,{x:-3}],[t[2]+100,{o:0}]]],
+    ['.c0',[[0,{o:0}],[t[0],{o:0}],[t[0]+1,{o:1}]]],['.c1',[[0,{o:0}],[t[1],{o:0}],[t[1]+1,{o:1}]]],
+    ['.nm3',[[0,{o:1}],[t[0],{o:1}],[t[0]+80,{o:0}]]],['.nm2',[[0,{o:0}],[t[0],{o:0}],[t[0]+80,{o:1}],[t[1],{o:1}],[t[1]+80,{o:0}]]],['.nm1',[[0,{o:0}],[t[1],{o:0}],[t[1]+80,{o:1}]]],
+    ...shF('s',12,t[2]+80,{w:92,h:52,fall:86,dur:820}),...all('k',6,i=>[[0,{}],[t[2]+120+i*20,{}],[t[2]+240+i*20,{y:-9,e:OUT}],[t[2]+360+i*20,{y:0,e:IN}]])]}}
+function sThaw(){const t=900,e=t+1100,[fx,fy]=P([0,0],L/2,WD/2,IZ);
+  return {w:1,h:1,pad:44,D:4200,svg:on(0,0,`<ellipse class="fb pud" cx="${midX}" cy="${midY+10}" rx="86" ry="46" fill="#bfe4f6" stroke="${INK}" stroke-width="1.6"/>`+tray()+coins('k',[2,2,4,4,4,1])+ice([3])+a('fl',a('fbb fk',`<g transform="translate(${fx-26},${fy-46}) scale(2.2)" fill="none" stroke="${INK}" stroke-width="1" stroke-linejoin="round">${ICO.torch}</g>`))),
+  tr:[['.fl',[[0,{o:0,y:-60}],[200,{o:0,y:-60}],[300,{o:1}],[t-250,{y:0,e:IN}],[t,{y:0}],[e-120,{y:IZ*.62,o:1,e:IO}],[e+60,{y:IZ*.62,o:0}]]],
+    ['.fk',rep(12,i=>[i*180,{sy:i%2?1.13:.95,sx:i%2?.95:1.04,e:IO}])],
+    ['.itop',[[0,{}],[t,{y:0,o:1}],[e,{y:IZ-1,o:1,e:IO}],[e+60,{o:0}]]],['.wall',[[0,{sy:1}],[t,{sy:1}],[e,{sy:.02,e:IO}],[e+60,{o:0}]]],
+    ['.nm3',[[0,{o:1}],[t+200,{o:1}],[t+500,{o:0}]]],
+    ['.pud',[[0,{o:0,s:.7}],[t+250,{o:0,s:.7}],[t+450,{o:1}],[e+100,{s:1,e:OUT}],[e+400,{o:1}],[e+1200,{o:0,s:.93}]]]]}}
+function sSmash(){const o=[0,0],t=800,x0=2*T-4,x1=5*T+5,W=['#f3cf9c','#d1a467','#e6bb82'];
+  // a wooden mallet lying along the pile's width: head over the run, handle towards the viewer
+  const mal=sw(o,'y',-8,WD+8,[x0,x1,HC+2,HC+32],6,W[0],W[1],W[2],{w:1.8})+sw(o,'x',x1,x1+58,[WD/2-5,WD/2+5,HC+12,HC+22],4,'#e6bb82','#b88a4c',W[0],{w:1.8});
+  return {w:1,h:1,pad:52,D:3500,svg:on(0,0,a('tr',tray())+coins('k',[1,1],0)+a('fbb sq',coins('g',[4,4,4],2))+a('ml',mal)+shards('s',10,['#16976a','#0a6c4a','#16976a'],midX-8,midY-6,7)),
+  tr:[['.ml',[[0,{o:0,x:26,y:-64,r:18}],[200,{o:0}],[330,{o:1}],[t-230,{x:30,y:-78,r:26,e:OUT}],[t,{x:0,y:0,r:0,e:IN}],[t+70,{y:HC-6,e:LIN}],[t+260,{}],[t+520,{x:26,y:-40,r:14,o:1,e:IO}],[t+620,{o:0}]]],
+    ['.sq',[[0,{}],[t,{sy:1}],[t+70,{sy:.1,sx:1.12,e:LIN}],[t+250,{o:1}],[t+330,{o:0}]]],
+    ['.tr',[[0,{}],[t+60,{}],[t+110,{y:7,e:OUT}],[t+360,{y:0,e:BACK}]]],...all('k',2,()=>[[0,{}],[t+60,{}],[t+150,{y:-13,e:OUT}],[t+290,{y:0,e:IN}],[t+350,{y:-3}],[t+410,{y:0}]]),
+    ...shF('s',10,t+60,{w:74,h:46,fall:70})]}}
+function sRain(){const col=[1,8,3,11,2,9].map(v=>PAL[v-1][0]),bw=(WD+8)/6,o=[0,0],mv=[1500,2400,3300];
+  const bands=clip(pts(o,rim(.5)),col.map((c,n)=>a('bn'+n,poly(o,[[-6,-4+n*bw,0],[L+6,-4+n*bw,0],[L+6,-4+(n+1)*bw,0],[-6,-4+(n+1)*bw,0]],c))).join(''));
+  const vals=[2,5,1,4],src=[[1,5],[2,1],[1,4]];
+  const lb=(k,s)=>a('l'+k,label(s));
+  return {w:2,h:1,pad:10,D:5000,svg:on(1,0,tray()+a('z2',coins('zc',[4],0))+a('z1',coins('zb',[1],1))+a('z0',coins('za',[5],2)))+on(0,0,tray()+bands+flat(o,rim(),'none',`stroke="${INK}" stroke-width="1.8"`)+lb(3,'WILD · 3 MOVES')+lb(2,'WILD · 2 MOVES')+lb(1,'WILD · 1 MOVE')+coins('k',[2])+coins('c',[5],1)+coins('d',[1],2)+coins('e',[4],3)),
+  tr:[...rep(6,n=>['.bn'+n,[[0,{x:-104,y:-60}],[300+n*70,{}],[640+n*70,{x:0,y:0,e:OUT}],[mv[Math.floor((5-n)/2)]+240,{x:0,y:0}],[mv[Math.floor((5-n)/2)]+520,{x:-104,y:-60,e:IN}]]]),
+    ...[[0,'c1',2,1],[1,'d2',1,2],[2,'e3',0,3]].flatMap(([i,c,from,to])=>{const d=off(1,0,from,0,0,to),q=mv[i];return [['.z'+i,[[0,{}],[q-200,{}],[q-60,{y:-14,e:OUT}],[q,{o:1}],[q+1,{o:0}]]],['.'+c,[[0,{o:0,x:d.x,y:d.y-14}],[q,{o:0}],[q+1,{o:1}],[q+340,{x:0,y:0,e:OUT}]]]]}),
+    ['.l3',[[0,{o:0}],[500,{o:0}],[700,{o:1}],[mv[0]+300,{o:1}],[mv[0]+320,{o:0}]]],['.l2',[[0,{o:0}],[mv[0]+320,{o:0}],[mv[0]+340,{o:1}],[mv[1]+300,{o:1}],[mv[1]+320,{o:0}]]],['.l1',[[0,{o:0}],[mv[1]+320,{o:0}],[mv[1]+340,{o:1}],[mv[2]+300,{o:1}],[mv[2]+420,{o:0}]]]]}}
+sec('Ice and items','Breaking the ice with merges and melting it with Thaw should look like two different things.',0,
+  {t:'Ice: merges crack it',d:'Each merge jolts the block and adds a crack. The last one shatters it.',...sIce()},
+  {t:'Thaw: heat melts it',d:'A flame settles on top and the block sinks into a puddle.',...sThaw()},
+  {t:'Smash',d:'A wooden mallet flattens the top run. The coins underneath jump.',...sSmash()},
+  {t:'Rainbow',d:'Six bands in the coins’ own colours roll out over the floor. Each move rolls two back up, so the bands count down the three moves.',now:'Today it’s pastel stripes from the older look, and only the label counts.',...sRain()});
+
+// ---------- page ----------
+const NG={'Today: circular arrow':['<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>','Reads as undo or reload.'],
+ 'New board':['<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 17h6m-3 -3v6"/>','My pick. A grid of grooves with a plus: a fresh board, and it hints at the mode picker behind it.'],
+ 'Plus':['<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>','The plainest “new”. Could be mistaken for adding something to this game.'],
+ 'Flag':['<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z"/><path d="M5 21v-7"/>','Ends this run and starts another. Leans towards “give up”.']};
+const BOOK='<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',VOW='<path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/>';
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const keepB=t=>`<button data-keep="${t}" aria-pressed="false">Keep</button>`;
+const flatS=[];
+const secs=SC_.map(([t,p,wide,ss])=>`<section><h2>${t}</h2><p><span>${p}</span></p><div class="set${wide?' wide':''}">${ss.map(s=>{const i=flatS.push(s)-1,pad=s.pad??18,W=s.w*120+16,H=s.h*156+16+pad;
+  return `<div class="card"><div class="pic" data-s="${i}"><svg viewBox="-7 ${-pad} ${W} ${H}" width="${Math.round(W*(wide?1.15:1.5))}" role="img" aria-label="${t}: ${s.t}"><g class="lp">${s.svg}</g></svg></div><h3>${s.t}</h3><p>${s.d}</p>${s.now?`<p class="now">${s.now}</p>`:''}${s.nokeep?'':keepB(s.t)}</div>`}).join('')}</div></section>`);
+const bench=`<section><h2>Try Decay on moves</h2><p><span>A small playable board. The cracked groove is Decay: tap a pile, then tap where it goes. Switch the rule and see which one you feel.</span></p>
+ <div class="bench"><svg id="bb" viewBox="-7 -22 376 350" role="group" aria-label="Playable test board"></svg><div><div class="opts" id="rules"></div><p id="say" role="status"></p><div class="rowb"><button id="deal">Deal</button><button id="reset">Reset</button></div></div></div></section>`;
+const icons=`<section><h2>New game icon</h2><p><span>Shown at real size next to the other two header buttons.</span></p><div class="heads">${Object.entries(NG).map(([t,[p,d]],i)=>`<div class="card"><div class="hd">${ic(BOOK)+ic(VOW)+ic(p)}</div><h3>${t}</h3><p>${d}</p>${i?keepB('Icon: '+t):''}</div>`).join('')}</div></section>`;
+secs.splice(4,0,bench);
+const $=id=>document.getElementById(id);
+$('m').innerHTML=secs.join('')+icons;
+
+// one looping timeline per scene; only the ones on screen run
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let slow=false,paused=still;
+const run=flatS.map((s,i)=>{const el=document.querySelector(`[data-s="${i}"]`),lp=el.querySelector('.lp'),an=[],D=s.D;
+  const go=(e,f)=>{const x=e.animate(wa(f,D),{duration:D,iterations:Infinity});x.pause();an.push(x)};
+  for(const [q,f] of s.tr)f.sort((x,y)=>x[0]-y[0]);
+  for(const [q,f] of s.tr)lp.querySelectorAll(q).forEach(e=>go(e,f));
+  go(lp,[[0,{o:0}],[160,{o:1}],[D-160,{o:1}],[D,{o:0}]]);
+  if(still)an.forEach(x=>x.currentTime=D*.9);
+  return {el,an,vis:false,D}});
+const sync=r=>r.an.forEach(x=>{x.playbackRate=slow?.3:1;if(r.vis&&(!paused||r.once))x.play();else x.pause()});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const r=run[e.target.dataset.s];r.vis=e.isIntersecting;sync(r)}),{rootMargin:'60px'});
+run.forEach(r=>{io.observe(r.el);r.el.onclick=()=>{r.once=true;r.an.forEach(x=>x.currentTime=170);sync(r);if(paused){clearTimeout(r.to);r.to=setTimeout(()=>{r.once=false;sync(r)},(r.D-400)/(slow?.3:1))}}});
+$('slow').onclick=e=>{slow=!slow;e.target.setAttribute('aria-pressed',slow);run.forEach(sync)};
+const pB=$('pause');pB.setAttribute('aria-pressed',paused);pB.onclick=()=>{paused=!paused;pB.setAttribute('aria-pressed',paused);run.forEach(r=>{r.once=false;sync(r)})};
+
+// picks
+const KEY='coinsort.anim.picks';let picks=new Set();try{picks=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
+const drawPicks=()=>{document.querySelectorAll('[data-keep]').forEach(b=>{const k=picks.has(b.dataset.keep);b.setAttribute('aria-pressed',k);b.textContent=k?'Kept':'Keep'});
+  $('picks').textContent=picks.size?`${picks.size} kept`:'Nothing kept yet';try{localStorage.setItem(KEY,JSON.stringify([...picks]))}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-keep]');if(!b)return;const k=b.dataset.keep;picks.has(k)?picks.delete(k):picks.add(k);drawPicks()});
+$('copy').onclick=async()=>{const t='Keep: '+([...picks].join(', ')||'none')+'. Decay rule: '+RULES[rule][0]+'.';try{await navigator.clipboard.writeText(t);$('picks').textContent='Copied'}catch(e){$('picks').textContent=t}};
+
+// ---------- the playable Decay board ----------
+const RULES=[['Every 3rd move, the whole pile','Each move adds a crack. At three, every coin in the pile loses one.'],['Every move, just the front coin','No build-up: the front coin chips down each time you move.'],['Every merge, the whole pile','Merging anywhere is what sets it off. Tidying up is free.']];
+const START=[[1,2,2,1],[3,3,2],[1,1,3,3,3],[2,2,3,3,1],[4,4,3,3,3],[2,2,1,1]],DK=4;
+let rule=0,B,sel=-1,tick=0,busy=false;
+const bb=$('bb'),lay=i=>[i%3,Math.floor(i/3)],say=t=>$('say').textContent=t;
+const topRun=s=>{let n=0;while(n<s.length&&s[s.length-1-n]===s.at(-1))n++;return n};
+function drawB(){bb.innerHTML=[2,1,0,5,4,3].map(i=>{const s=B[i],n=i===sel?topRun(s):0,[c,r]=lay(i);
+  return `<g data-g="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${i===DK?', Decay':''}: ${s.length?s.length+' coins, top '+s.at(-1):'empty'}">`+on(c,r,(i===DK?decayTray('DECAY'):tray())+`<polygon points="${pts([0,0],[[-4,-4,0],[0,0,HC],[L,0,HC],[L+4,-4,0],[L+4,WD+4,-TRAY],[-4,WD+4,-TRAY],[0,WD,HC],[0,0,HC]])}" fill="transparent"/>`
+    +a('pile',s.map((v,j)=>a('bc',`<g${j>=s.length-n?' transform="translate(0,-14)"':''}>${coinSVG([0,0],v,j,'',0,j===s.length-1,0,!j||s[j-1]!==v||j===s.length-n)}</g>`)).join('')+(i===DK&&rule===0&&s.length?cracks(s.length):'')))+'</g>'}).join('');
+  setCrack(tick)}
+const cel=(i,q)=>bb.querySelector(`[data-g="${i}"]`)?.querySelectorAll(q)||[];
+function setCrack(n){cel(DK,'.ck').forEach((e,k)=>e.style.opacity=k<n?1:0)}
+const an=(e,f,D,fill='backwards')=>still?null:e.animate(wa(f,D),{duration:D,fill});
+const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+function chips(i,n,cols){const [c,r]=lay(i),s=B[i].length,g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=on(c,r,shards('x',n,cols,midX-(5-s/2)*STEP[0],midY-14-(5-s/2)*STEP[1],5.5));bb.append(g);
+  shF('x',n,0).forEach(([q,f])=>g.querySelectorAll(q).forEach(e=>an(e,f,570)));setTimeout(()=>g.remove(),still?0:560)}
+async function bite(whole){const s=B[DK];if(!s.length)return;const cols=[...new Set(s)].flatMap(v=>[pal(v)[0],pal(v)[2]]);
+  if(whole){cel(DK,'.pile').forEach(e=>an(e,[[0,{}],[40,{x:-3}],[90,{x:3}],[140,{x:0}]],140));await wait(140);B[DK]=s.map(v=>Math.max(1,v-1))}else s[s.length-1]=Math.max(1,s.at(-1)-1);
+  tick=0;drawB();chips(DK,whole?9:4,whole?cols:cols.slice(-2));const p=[...cel(DK,whole?'.pile':'.bc')].at(-1);if(p)an(p,[[0,{y:4}],[240,{y:0,e:BACK}]],240);await wait(260)}
+async function mergeB(){for(let g=0;g<6;g++){const i=B.findIndex(s=>s.length>=10&&topRun(s)===s.length);if(i<0)return;const v=B[i][0];
+  press('m',60).forEach(([,f],k)=>{const e=cel(i,'.bc')[k];if(e)an(e,f,252,'both')});await wait(250);B[i]=[v+1,v+1];drawB();chips(i,8,[pal(v)[0],pal(v)[2]]);
+  [...cel(i,'.bc')].forEach((e,k)=>{const q=4.5-k;an(e,[[0,{x:q*STEP[0],y:q*STEP[1]}],[100,{y:q*STEP[1]-10,e:OUT}],[370,{x:0,y:0,e:BACK}]],370)});await wait(400);
+  if(rule===2)await bite(true)}}
+async function tapB(i){if(busy)return;if(sel<0){if(B[i].length){sel=i;drawB()}return}if(sel===i){sel=-1;return drawB()}
+  const f=sel,src=B[f],dst=B[i],n=Math.min(topRun(src),10-dst.length);
+  if(!n||dst.length&&dst.at(-1)!==src.at(-1)){sel=B[i].length?i:-1;return drawB()}
+  busy=true;const fl=src.length,tl=dst.length;for(let k=0;k<n;k++)dst.push(src.pop());sel=-1;
+  drawB();const [fc,fr]=lay(f),[tc,tr2]=lay(i);bb.append(bb.querySelector(`[data-g="${i}"]`));
+  [...cel(i,'.bc')].slice(-n).forEach((e,k)=>{const d=off(fc,fr,fl-1-k,tc,tr2,tl+k);an(e,[[0,{x:d.x,y:d.y-14}],[340+k*28,{x:0,y:0,e:OUT}]],340+k*28)});
+  if(rule===0&&B[DK].length){tick++;setCrack(tick);const c=cel(DK,'.ck')[tick-1];if(c)an(c,[[0,{sy:.1}],[120,{sy:.1}],[320,{sy:1,e:OUT}]],320)}
+  await wait(380);drawB();
+  if(rule===0&&!B[DK].length){tick=0;drawB();say('Decay is empty, so nothing cracks.')}
+  else if(rule===0&&tick>=3){await wait(120);await bite(true);say('It crumbled: every coin in it lost one.')}
+  else if(rule===0)say(3-tick===1?'One more move and it crumbles.':`${3-tick} more moves until it crumbles.`);
+  if(rule===1){await bite(false);say('The front coin lost one.')}
+  await mergeB();busy=false}
+bb.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)tapB(+g.dataset.g)});
+bb.addEventListener('keydown',e=>{const g=e.target.closest('[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=g.dataset.g;tapB(+i);bb.querySelector(`[data-g="${i}"]`)?.focus()}});
+function resetB(){B=START.map(s=>s.slice());sel=-1;tick=0;drawB();say(rule===0?'3 more moves until it crumbles.':rule===1?'Each move chips the front coin.':'Merge ten anywhere to set it off.')}
+const drawRules=()=>$('rules').innerHTML=RULES.map(([t,d],i)=>`<button data-r="${i}" aria-pressed="${i===rule}"><b>${t}</b>${d}</button>`).join('');
+$('rules').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||busy)return;rule=+b.dataset.r;drawRules();resetB()};
+$('reset').onclick=()=>{if(!busy)resetB()};
+$('deal').onclick=async()=>{if(busy)return;busy=true;sel=-1;const add={};const o=[0,1,2,3,4,5].filter(i=>B[i].length<9).sort(()=>Math.random()-.5).slice(0,4);
+  for(const i of o){const v=1+Math.floor(Math.random()*3),n=Math.min(1+Math.ceil(Math.random()*2),10-B[i].length);for(let k=0;k<n;k++)B[i].push(v);add[i]=n}
+  drawB();for(const i in add)[...cel(i,'.bc')].slice(-add[i]).forEach((e,k)=>an(e,land(k*45),360+k*45));await wait(480);await mergeB();busy=false};
+drawRules();resetB();drawPicks();
+}
+</script></body></html>

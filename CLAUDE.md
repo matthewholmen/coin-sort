@@ -24,6 +24,16 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 ## Geometry
 - SVG viewBox 360 wide, height from rows; true isometric (30°); `P(o,x,y,z)` projects groove coords (x along the groove, y across the face, z up). Tune `WD`, `HC`, `T` (coin width, height, thickness) and `COLW`/`ROWH` together.
 
+## Motion (Dec 21 2026) — where this disagrees with any section below, this wins
+Matt picked these from `sketches/animations.html` (22 looping concepts). Animations act out what a rule just did; nothing is flashy for its own sake.
+- **Closed piles sink, nothing dims.** `pit()` in `laneSVG`: while you hold coins, grooves a curse forbids drop into a hole; while a Gate waits, so does every pile that can't make a move with it (`shut(i)`). Tapping one shakes it and the Gate's sign hops (`gateFirst`). `.lane.dim` / `.soft` are gone.
+- **Decay ticks on moves**: every 3rd move anywhere (`DECAY`, counted in `S.hz[i].d`, in `doMove`), every coin in the pile drops one value. One crack per move on the pile's long side. An empty groove, ice, or a pile about to merge doesn't count. A merge there resets it. `doMove` returns `bite` (piles as they were); the UI draws the old pile until the moved coins land, then `crumble()`. The Rot works the same way; its limits went 5/6/8 → 5/7/9.
+- One-off animations sit in the `// MOTION` block: `mo(e,frames)` plays keyframes, `fx(i,svg,ms)` draws over the board in groove units, `soon()` waits for the level-up card. They never change `S`, a new render wipes them, and `still` (reduced motion) skips them. `was[i]` = how a groove looked at the last render, for things that change between renders.
+- Ripple = every merge. Echo = rings and a fading repeat; Spring = a high arc and a coil. Shards (`shatter`) only when a curse or ice breaks; Decay only drops crumbs (Matt: it must not look like a celebration).
+- Sticky's goo climbs once, then never moves; it stays joined to the floor. Pulling on it moves only the coins. No animation for Row only / Column only.
+- Roads are flat bands on the table; their arrows' arms follow the board's two directions (7 across, 4 up), so they lie in the plane.
+- Shrink / Narrow: one solid black block, no lines in it. Ice cracks are uneven and branch (`CRACKS`), never chevrons. Rainbow's bands are the coins' colours; two roll up per move. The mallet strikes with its face. New game icon = a rounded square with a plus.
+
 ## Refined look (Dec 21 2026) — where this disagrees with any section below, this wins
 Matt picked "Refined" from the mock-ups (`sketches/obstacles.html`, `notes/obstacle-look.md`). It replaced the look of coins, grooves and curses; rules, layout and animations are unchanged.
 - **One language**: every tray is pale; **black is only ever a curse's mark** (cream marks on black); a coloured tray helps you (`ENCH` colour through `trayOf()`); red = needs you now (Gate still to use, Lodestone pulling); pale = switched off (used Gate, a sign whose coins won't merge). So no coin or tray colour may be near black (value 20 is slate now).

@@ -79,3 +79,7 @@ Careful bot, 48 seeds, fights won in act 1 / 2 / 3. Losses are full boards, so t
 | Weaver | 33 / 1 / 1 | 21 / 0 / 0 | 45 / 7 / 0 |
 
 Adventure, 40 seeds: median level 12 before and after.
+
+## Decay on every 3rd move (Dec 21 2026)
+Was every 3rd deal (The Rot: every deal). Adventure, careful bot, 100 seeds: median level 12, as before.
+The Rot, 24 fights, won within the old limits 5/6/8 in act 1 / 2 / 3: 24 / 24 / 21 before, 24 / 13 / 9 after; median deals 3/4/6 → 4/6/9. Every fight is still won, so the limits went up to 5/7/9 (now 24 / 20 / 19 within them).
