@@ -83,3 +83,17 @@ Adventure, 40 seeds: median level 12 before and after.
 ## Decay on every 3rd move (Dec 21 2026)
 Was every 3rd deal (The Rot: every deal). Adventure, careful bot, 100 seeds: median level 12, as before.
 The Rot, 24 fights, won within the old limits 5/6/8 in act 1 / 2 / 3: 24 / 24 / 21 before, 24 / 13 / 9 after; median deals 3/4/6 → 4/6/9. Every fight is still won, so the limits went up to 5/7/9 (now 24 / 20 / 19 within them).
+
+## Campaign (Dec 21 2026, tools/sim/campaign.js, careful bot, 36 runs, retries up to 6 then forced on)
+First-try clear % by chapter (1–14), act averages in the last column. "Before" = first CHAPS guess; "After" = shipped numbers (pass 4). Pass 2 and 3 were in between (act 3 36–54%, Rot 6–31%).
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | act 1 / 2 / 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before | 100 | 94 | 89 | 100 | 72 | 100 | 69 | 89 | 97 | 44 | 72 | 44 | 17 | 17 | 91 / 80 / 38 |
+| After | 100 | 94 | 92 | 100 | 83 | 100 | 89 | 94 | 92 | 86 | 44 | 39 | 39 | 39 | 94 / 92 / 40 |
+
+Targets were about 90 / 60 / 30. Act 2 came out easier than the target because the Rot was eased (its range 7–11, last level 2 coins) after it sat at 6–44%. The bot never spends cash (it ends at $1000+) and barely uses items, so a human with a shop should find all of this easier; it is a floor, not a forecast.
+- Typical deals per level (par 5): 0–3 in chapter 1, 3–8 later; boss levels 4–11 against limits 6–10.
+- Biggest remaining hot spots: chapters 11–14 level 4 (45–68 lost of 36 runs' attempts), chapter 5 level 4.
+- Tried and dropped: scoring the bot on coins made (`WMK`) or on level (`WLEVEL`): act 3 went 38 → 28–37% and the Rot got worse, so both default to 0.
+- Other modes were checked unchanged (see the commit message): 40 seeded bot games over adventure, classic, bag, three boss fights and vows give identical final states with the old and new rules (`RULES_HTML=` in `load.js` points the sim at another copy of the page).

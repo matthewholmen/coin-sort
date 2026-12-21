@@ -13,6 +13,12 @@ node tools/sim/run.js --set win=8,skew=60              # any Tune setting (keys 
 node tools/sim/run.js --cap 400                        # stop a game after this many deals (default 1500)
 ```
 
+```
+node tools/sim/campaign.js                       # the whole Campaign, 24 runs, careful bot (6 workers, ~100 s budget)
+node tools/sim/campaign.js --runs 36 --budget 500 --only 5,6   # just those chapters, each from a fresh start
+node tools/sim/campaign.js --endless 2           # two endless chapters after the 14
+node tools/sim/level1.js                         # exhaustive check of the fixed first level
+```
 Raw results go to `tools/sim/out/` (not committed).
 
 ## Files
@@ -21,6 +27,7 @@ Raw results go to `tools/sim/out/` (not committed).
 - `bots.js`: the board score and the bots.
 - `variants.js`: named rule changes (settings and/or source patches).
 - `run.js`: runs it all and prints the table.
+- `campaign.js`: Campaign runs with retries (up to 6, then the chapter is forced past); one row per chapter: first-try clear, tries, boss within its deal limit, median deals per level, board fill at each deal, cash, which level lost. `level1.js`: exhaustive search of the fixed first level.
 - `replay.js`: a browser-side before/after check for refactors of `dev/index.html` (see CLAUDE.md).
 
 ## Bots

@@ -90,3 +90,12 @@ One at a time, since nearly all of it is in one file. Each ends with a check and
 
 ## Who builds it
 A Sonnet 5.5 subagent can take the steps one by one, using this file as its brief. The main session keeps the level table (2), the balance (5) and the review: read each diff, play it in the browser, then hand over the next step.
+
+## Step 2 as built (Dec 21 2026) — where this disagrees with the plan above, this wins
+- **Chapters** are 4 levels: calm, shop, obstacles, boss (chapter 1: fixed board, first deals, shop, boss). 14 chapters in `CHAPS` (act, boss, new obstacles, value range, coins to make per level, deal limit), then endless (`chap()`). Values dealt are the chapter's range, constant within it.
+- **Levels are goals**, not XP: make N coins of the top dealt value + 1 (level 1: "Make a 4"). `S.mk` counts coins made by merges, extras included. XP only feeds the score. Bosses use the same goal with their deal limit; past it you lose the reward and play on.
+- **Level 1**: 4 trays (2×2), a fixed board, no deals (`canDealNow`); `tools/sim/level1.js` proves no sequence of moves gets stuck. Level 2 opens two more trays and deals. A beaten boss gives a tray to place, else $8.
+- **Clean board** after every boss: coins, ice, obstacles all swept; trays, special-tray kinds, items, charms, cash and score stay. `S.ck` = checkpoint at chapter start; a lost chapter restarts there with a new deal ("Try this chapter again").
+- **Gold pays $3 a merge** (no XP bonus). Special trays by chapter: `CENCH`. Shop stock by chapter: `SHOPCH`. Items capped at 5, drop in the shop. New games start with $0 and no items; the first shop gives a free Smash.
+- **Obstacles** on level 3: (act number) of them, new ones first, repeats from the ones already taught; leftovers cleared when the boss starts. Face-down is an obstacle too (about half the piles).
+- Live plays only the campaign; a save from another mode starts fresh. Rewording, title screen, square item bar and roads still to do (steps 3+).

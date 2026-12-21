@@ -7,9 +7,11 @@ const { seeded } = require('./load.js');
 // empty grooves are gold; long one-value runs on top are good (they're close to a merge); every change of value
 // inside a groove is a buried coin you'll have to dig out; a full groove that can't merge is a dead end.
 // Merges made so far count a lot, so moves that merge win.
-const W = { empty: 30, run: 1, pure: 12, brk: 10, dead: 15, merge: 60, fit: 4 };
+const W = { empty: 30, run: 1, pure: 12, brk: 10, dead: 15, merge: 60, fit: 4, level: +(process.env.WLEVEL ?? 0), mk: +(process.env.WMK ?? 0) }; // level / mk: Campaign only (env vars for tuning the bot)
 function score(G) {
   const S = G.S; let sc = S.merges * W.merge;
+  // Campaign: levels are goals (make N coins of value V), not XP. A level reached is worth more than any board, coins made toward the goal count too.
+  if (G.C.camp) sc += S.level * W.level + S.mk * W.mk;
   const tops = new Map();
   for (const i of G.open()) {
     const s = S.slots[i];

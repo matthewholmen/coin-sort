@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const HTML = path.join(__dirname, '..', '..', 'dev', 'index.html');
+const HTML = process.env.RULES_HTML || path.join(__dirname, '..', '..', 'dev', 'index.html'); // RULES_HTML: another copy of the page (an old one, for before/after checks)
 let SRC = null;
 function rulesSource() {
   if (SRC) return SRC;
@@ -31,7 +31,8 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
   'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
   'CHARMS', 'HAZ', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'dealTick', 'sortGroove', 'doSell', 'hasC',
-  'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset'];
+  'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset',
+  'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'campForce', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'fillPile'];
 
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
 // Each find must appear exactly once.
@@ -47,7 +48,7 @@ function patched(patches) {
 
 function loadRules({ seed = 1, cfg = {}, patches = [] } = {}) {
   const body = patched(patches) + `
-return {${EXPORTS.join(',')},
+return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join(',')}, // a name missing from an older page is just undefined
   get S(){return S}, set S(v){S=v},
   get C(){return C}, set C(v){C=v},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},

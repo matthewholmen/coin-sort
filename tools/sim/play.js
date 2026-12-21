@@ -5,7 +5,7 @@
 // a copy of the game state, fast (bots copy it thousands of times a game). Keep in step with the fields of S.
 const clone = S => ({ ...S, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(), bk: S.bk.slice(),
   items: { ...S.items }, bag: { ...S.bag }, pile: S.pile.slice(), goal: S.goal && { ...S.goal },
-  charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()), run: S.run && { ...S.run }, bf: S.bf && { ...S.bf },
+  charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()), eb: S.eb && S.eb.slice(), pick: S.pick.slice(), order: S.order.slice(), run: S.run && { ...S.run }, bf: S.bf && { ...S.bf },
   shop: S.shop && { ...S.shop, offers: S.shop.offers.slice(), sold: S.shop.sold.slice() } });
 
 // every pour the page would allow: [from, to, coins]
@@ -23,7 +23,7 @@ const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length &
 // bots don't choose where a new groove opens: always the first locked one
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 function settle(G) { let k = 0; place(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; } return k; }
-const canDeal = G => G.open().some(i => G.dealable(i)); // room, no ice, not a Safe groove
+const canDeal = G => G.canDealNow(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
 
 function apply(G, a) {
   if (a.type === 'move') G.doMove(...a.m);
