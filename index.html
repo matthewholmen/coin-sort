@@ -1657,9 +1657,9 @@ function curseArt(o,t,st={}){
       if(st.n)A.back=poly(o,[[-2,-2,Z],[x,-2,Z],[x,Y,Z],[-2,Y,Z]],'#f6e38c');
       A.front=poly(o,[[-2,Y,0],[X,Y,0],[X,Y,Z],[-2,Y,Z]],'#e8b93a',q)+poly(o,[[X,-2,0],[X,Y,0],[X,Y,Z],[X,-2,Z]],'#f2cf6b',q)
         +poly(o,[[x,-2,Z],[X,-2,Z],[X,Y,Z],[x,Y,Z]],'#f6e38c',q)}
-  }else if(t==='mirror'){ // a tall sheet of glass behind the coins
+  }else if(t==='mirror'){ // a tall sheet of see-through glass behind the coins
     const z=HC*1.28, y=-3, gl=(a,b)=>line(o,[[L*a,y,z*.62],[L*b,y,z*.9]],2.2,'#fff');
-    A.back=box(o,-2,X,y-3,y,0,z,['#fffaf2','#8fb9cc',st.on?GLASS:'#ddd6cb'])+gl(.62,.74)+gl(.72,.84);
+    A.back=poly(o,[[-2,y,0],[X,y,0],[X,y,z],[-2,y,z]],st.on?GLASS:'#ddd6cb',' fill-opacity=".7"')+poly(o,[[X,y-3,0],[X,y,0],[X,y,z],[X,y-3,z]],'#8fb9cc')+poly(o,[[-2,y-3,z],[X,y-3,z],[X,y,z],[-2,y,z]],'#fffaf2')+gl(.62,.74)+gl(.72,.84);
   }else if(t==='lode'){ // the groove is a bar magnet: grey while idle, red tips while it pulls
     const z=-HC*.24, a=L*.24, tip=st.on?IRON:PALE;A.drop=-z;
     A.under=poly(o,[[-2,Y,0],[a,Y,0],[a,Y,z],[-2,Y,z]],tip[2])+poly(o,[[a,Y,0],[L-a,Y,0],[L-a,Y,z],[a,Y,z]],STONE[2])+poly(o,[[L-a,Y,0],[X,Y,0],[X,Y,z],[L-a,Y,z]],tip[2])
@@ -1688,7 +1688,7 @@ function laneSVG(i,add,kind){
     return `<g class="lane lock" aria-label="Locked groove">${poly(o,floor,'none',' stroke-dasharray="3 3" opacity=".45"')}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" letter-spacing="1.2" fill="${INK}" opacity=".5">${adv()?'BEAT A BOSS':(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0))}</text></g>`;
   }
   const s=S.slots[i], up=i===sel||i===armA?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+4)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
-  const [kx,ky]=P(o,L+2,WD+2,0), [ex,ey0]=P(o,4,WD+3,0);
+  const [kx,ky]=P(o,L+2,WD+2,0), nx=i%COLS&&isOpen(i-1)?({lane:10,mirror:4})[hz(i-1)]||0:0, [ex,ey0]=P(o,4+nx,WD+3,0); // nx: the left neighbour's wall or glass stands in front of where the label starts
   let pk=null;
   if(peek&&peek.i===i){const pv=V(s[peek.j]);let b=peek.j,e=peek.j;while(b>0&&V(s[b-1])===pv)b--;while(e<s.length-1&&V(s[e+1])===pv)e++;pk=[b,e]}
   const hull=[[0,0,HC],[L,0,HC],[L,0,0],[L,WD,0],[0,WD,0],[0,WD,HC]];
@@ -1732,7 +1732,7 @@ function laneSVG(i,add,kind){
     g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
     // a curse's countdown: one dot per merge it takes to break, emptied as you merge
     +Array.from({length:dots},(_,n)=>`<circle cx="${ics.length*12+4+n*8}" cy="4.2" r="2.9" fill="${n<h.lv?'#8f2b35':'#fffaf2'}" stroke="#8f2b35" stroke-width="1.1"/>`).join('')
-    +`<text x="${ics.length*12+(dots?dots*8+4:0)}" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="${lab.length>14?.3:1}" fill="${h?'#8f2b35':INK}" opacity="${h?1:.75}">${lab}</text></g>`}
+    +`<text x="${ics.length*12+(dots?dots*8+4:0)}" dominant-baseline="hanging" font-size="8.5" font-weight="700" letter-spacing="${lab.length>14||nx>4&&lab.length>9?.3:1}" fill="${h?'#8f2b35':INK}" opacity="${h?1:.75}">${lab}</text></g>`}
   return g+'</g>';
 }
 // is groove i the one opposite an open Mirror? (drawn with a dashed red outline: Mirror copies land here)
@@ -1774,7 +1774,8 @@ function overSVG(late){
   return `<g class="over${late?' late':''}" pointer-events="none">${g}</g>`;
 }
 function render(add={},kind='in'){
-  board.innerHTML=S.slots.map((_,i)=>laneSVG(i,add,kind)).join('')+overSVG(kind==='pop');drawNews();
+  // back to front: rows top to bottom, and right to left within a row, since the groove on the left is the nearer one
+  board.innerHTML=S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind==='pop');drawNews();
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
   $('lvl').textContent=pz?S.pz.n-c0+1:S.level;
   $('xp').style.width=(pz?solved/cn*100:Math.min(100,S.xp/need(S.level)*100))+'%';
