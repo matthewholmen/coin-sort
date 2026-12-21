@@ -43,6 +43,13 @@ Curses so far limited where coins go; these limit what a groove is good for. **A
 - Sim: Adventure median level 12 with or without the curses added since Dec 19 (24 seeds). The bot's score knows about `noMerge`.
 - Idea not built: "No repeats" (a groove can't merge the same value twice in a row).
 
+## Dispenser curse (Dec 20 2026, Matt's idea: a vending machine)
+- `disp` in `HAZ` / `ADVHAZ`. Nothing goes in and deals skip it (`capOf` = 0, so Echo, Spring, Mirror and Siphon can't land there either). It keeps `STOCK` (4) coins ready; take some and `refill()` slides new ones in at the back, valued like the dealer's. The colours behind the front coin tell you what's coming. Pulls are free and cost no deal; the lost groove is the price (Matt's call).
+- **What stops endless coins is the curse rule**: 3 merges anywhere break it, and the coins left in it become an ordinary pile. So it must never be a boss curse (those don't break); the Jester's draw leaves it out.
+- `h.q` = the next 4 coins, rolled ahead, so undo can't fish for a better one. `fed[i]` = coins the last action slid in, for the UI (`feedIn()`: a slide with a small overshoot).
+- Art: a housing at the back and a spring pushing the coins to the front end over a low lip. `laneSVG` shifts the coins (`push`).
+- Sim (careful bot, Adventure, 40 seeds): median level 12 without it, with it in the pool, and with one on every hazard level (`nodisp`, `adventure`, `moredisp`). About 14 coins taken per Dispenser. The bot's score skips its pile.
+
 ## Vows, one curse rule, level-up card, 3×3 (Dec 20 2026, Matt's playtest) — where this disagrees with older sections below, this wins
 - **Board**: default is 3×3, 7 grooves open, top value 3 at the start (`DEF`). Matt likes the size and look of 3×3. Saved settings without `cfgv:3` keep their board for the game in progress; the next new game takes the mode's new preset (`freshCfg()`).
 - **Curses** (hazards; `HAZ`, `S.hz` in code, "curse" in anything the player reads): one rule for all of them and for ice: any `C.ice` (3) merges, anywhere on the board, break it (`breakN()`; `S.hz[i].lv` = merges left; red dots before the label count down, one per merge left, because Matt found "MERGE 3" spelled out too wordy). No level timers, no breaks-on-a-merge-in-its-groove. The Frost's ice is 3 too. Adventure places a new set on both curse levels. Frostbite doubles it for curses as well.

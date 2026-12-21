@@ -1,5 +1,6 @@
 // Named rule variants for the sim: settings (cfg) and/or patches to the rules source ([find, replace], see load.js).
 // When an idea proves out, build it into the game behind a Tune toggle and drop the patch.
+const ADV = { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 };
 module.exports = {
   base: {},
 
@@ -21,12 +22,15 @@ module.exports = {
   // Adventure before the Dec 19 keepers: only Gold and Magnet grooves, only Gate / One-way / Wall / Sticky hazards
   advold: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 },
     patches: [
-      ["const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror','even','odd','low'];", "const ADVHAZ=['gate','oneway','wall','sticky'];"],
+      ["const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror','even','odd','low','disp'];", "const ADVHAZ=['gate','oneway','wall','sticky'];"],
       ["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['gold','magnet'];"],
     ] },
   // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
   newench: { cfg: { mode: 'sandbox', haz: 0 }, patches: [["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['bank','spring','forge','safe','echo'];"]] },
   newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ);", "const HAZKEYS=['narrow','lane','mirror'];"]] },
+  // the Dispenser (Dec 20 2026): Adventure without it, and with one as the first curse of every hazard level
+  nodisp: { cfg: ADV, patches: [["'even','odd','low','disp'];", "'even','odd','low'];"]] },
+  moredisp: { cfg: ADV, patches: [["addHaz(msg,r,ks[n])}", "addHaz(msg,r,n?ks[n]:'disp')}"]] },
   // the 4×3 board every result before Dec 20 2026 used, with today's rules
   adv43: { cfg: { mode: 'adventure', cols: 4, start: 9, bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 } },
   classic: { cfg: { mode: 'classic', bund: 0, frz: 0, ench: 0, items: 0, goals: 0, shop: 0, par: 0, charms: 0, haz: 0 } },

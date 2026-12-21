@@ -13,7 +13,7 @@ function score(G) {
   const tops = new Map();
   for (const i of G.open()) {
     const s = S.slots[i];
-    if (G.frozen(i)) continue;
+    if (G.frozen(i) || S.hz[i]?.t === 'disp') continue; // a Dispenser refills itself: its pile says nothing about the board
     if (!s.length) { sc += W.empty; continue; }
     const r = G.runLen(s); let brk = 0;
     for (let p = 1; p < s.length; p++) { const a = G.V(s[p - 1]), b = G.V(s[p]); if (a && b && a !== b) brk++; }
