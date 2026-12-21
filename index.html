@@ -248,7 +248,10 @@ footer .deal{flex:1}
 .nbtn{display:flex;gap:10px}
 .nbtn .big{flex:1}
 .vw{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #1d1b2618}
-.vw>div:first-child{flex:1}
+.vw>div:not(.pips){flex:1}
+.vw .ico{width:28px;height:28px;flex:none}
+.vtot .ico{width:24px;height:24px;margin-right:8px}
+.vtot span:first-of-type{flex:1}
 .vw strong{display:block;font-size:15px}
 .vw span{display:block;font-size:12px;color:var(--mute);line-height:1.3;margin-top:1px}
 .pips{display:flex;gap:4px}
@@ -289,7 +292,7 @@ footer .deal{flex:1}
     <div class="best"><small>Best</small><b class="mini" id="best">1</b></div>
     <div class="cashb" id="cashb"><small>Cash</small><b id="cash">$0</b></div>
     <button class="menu" id="bookb" aria-label="Compendium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
-    <button class="menu" id="tuneb" aria-label="Vows and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="menu" id="tuneb" aria-label="Vows and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/></svg></button>
     <button class="menu" id="menu" aria-label="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
   </header>
   <div class="map" id="map" role="button" aria-label="Run map"></div>
@@ -1402,7 +1405,6 @@ const ICO={
   adventure:'<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z" fill="#f6e38c"/><path d="M9 4v13.5M15 6.5V20"/>',
   classic:'<circle cx="12" cy="12" r="8.5" fill="#e4472f"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fffaf2"/>',
   puzzle:'<path d="M4 8.5h4a2.2 2.2 0 1 1 4 0h4v4a2.2 2.2 0 1 1 0 4V20H4v-3.5a2.2 2.2 0 1 0 0-4z" fill="#d7c4ef"/>',
-  bag:'<path d="M9 3.5h6l-1.8 3.3c3.6 1.4 6.3 4.6 6.3 8.2 0 3.3-2.6 5.5-7.5 5.5S4.5 18.3 4.5 15c0-3.6 2.7-6.8 6.3-8.2z" fill="#d9cbb6"/><path d="M10 7h4"/><circle cx="12" cy="14.5" r="2.6" fill="#e4472f"/>',
   sandbox:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="#a3c6f0"/><circle cx="10" cy="17" r="2" fill="#a3c6f0"/>',
   oneway:'<path d="M12 3v12M7 10l5 5 5-5M4 20.5h16"/>',
   wall:'<rect x="3" y="5" width="18" height="14" rx="1" fill="#f4a3a0"/><path d="M3 12h18M9 5v7M15 12v7"/>',
@@ -1426,6 +1428,20 @@ Object.assign(ICO,{mason:ICO.wall,conductor:ICO.lane,turnstile:ICO.oneway,toll:I
   weaver:'<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/><rect x="8" y="8" width="8" height="8" fill="#f4a3a0"/>',
   jester:'<path d="M4 17 2.5 7l5.5 4L12 4l4 7 5.500-4L20 17z" fill="#c9b0ec"/><path d="M4 20.500h16"/><circle cx="12" cy="3.500" r="1.300" fill="#f2cf6b"/>',
   boss:'<path d="M12 3a8 8 0 0 0-8 8c0 3 1.500 4.800 3.500 6v3.500h9V17c2-1.200 3.500-3 3.500-6a8 8 0 0 0-8-8z" fill="#fffaf2"/><circle cx="9" cy="11.500" r="1.900" fill="'+INK+'"/><circle cx="15" cy="11.500" r="1.900" fill="'+INK+'"/><path d="M12 17.500v3"/>'});
+// From Tabler Icons (https://tabler.io/icons, MIT License, Copyright (c) 2020-2026 Paweł Kuna), with flat fills added: Vows, the
+// bag and one icon per vow. Take new icons from Tabler too: 24×24, round line caps, same look as the hand-drawn ones above.
+Object.assign(ICO,{
+  vows:'<path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5" fill="#fffaf2"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/>',
+  bag:'<path d="M4 17v-1a8 8 0 1 1 16 0v1a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4" fill="#d9cbb6"/><path d="M9.5 3h5a1.5 1.5 0 0 1 1.5 1.5a3.5 3.5 0 0 1 -3.5 3.5h-1a3.5 3.5 0 0 1 -3.5 -3.5a1.5 1.5 0 0 1 1.5 -1.5" fill="#f2cf6b"/>',
+  v_tall:'<path d="M12 20h-6a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h6"/><path d="M18 14v7"/><path d="M18 3v7"/><path d="M15 18l3 3l3 -3"/><path d="M15 6l3 -3l3 3"/>',
+  v_pile:'<path d="M9 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M6.835 9h10.33a1 1 0 0 1 .984 .821l1.637 9a1 1 0 0 1 -.984 1.179h-13.604a1 1 0 0 1 -.984 -1.179l1.637 -9a1 1 0 0 1 .984 -.821" fill="#9ea2a9"/>',
+  v_mix:'<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" fill="#a3c6f0"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
+  v_slots:'<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" fill="#d9cbb6"/><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" fill="#d9cbb6"/><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" fill="#d9cbb6"/><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/>',
+  v_fuse:'<path d="M15.349 5.349l3.301 3.301a1.2 1.2 0 0 1 0 1.698l-.972 .972a7.5 7.5 0 1 1 -5 -5l.972 -.972a1.2 1.2 0 0 1 1.698 0l.001 .001" fill="#f4a3a0"/><path d="M17 7l1.293 -1.293a2.414 2.414 0 0 0 .707 -1.707a1 1 0 0 1 1 -1h1"/><path d="M7 13a3 3 0 0 1 3 -3"/>',
+  v_curse:'<path d="M12 4c4.418 0 8 3.358 8 7.5c0 1.901 -.755 3.637 -2 4.96l0 2.54a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-2.54c-1.245 -1.322 -2 -3.058 -2 -4.96c0 -4.142 3.582 -7.5 8 -7.5" fill="#fffaf2"/><path d="M10 17v3"/><path d="M14 17v3"/><path d="M8 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M14 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
+  v_hold:'<path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/>',
+  v_price:'<path d="M3 8v4.172a2 2 0 0 0 .586 1.414l5.71 5.71a2.41 2.41 0 0 0 3.408 0l3.592 -3.592a2.41 2.41 0 0 0 0 -3.408l-5.71 -5.71a2 2 0 0 0 -1.414 -.586h-4.172a2 2 0 0 0 -2 2" fill="#f2cf6b"/><path d="M18 19l1.592 -1.592a4.82 4.82 0 0 0 0 -6.816l-4.592 -4.592"/><path d="M7 10h-.01"/>',
+});
 // a flat coin chip with its number, for offers and the bag sheet (Gold values get a star, short merges a corner tag; same marks as on the coins)
 function vchip(v){const [c,t]=pal(v), b=C.bag?vb(v):{};
   return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${c}" stroke="${INK}" stroke-width="1.4"/>`
@@ -1635,7 +1651,7 @@ function render(add={},kind='in'){
   drawShop();
   $('deckb').style.display=C.shop&&!pz?'':'none';
   $('shopic').innerHTML=ico('shop');
-  if(C.shop){$('deckic').innerHTML=coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
+  if(C.shop){$('deckic').innerHTML=C.bag?ico('bag'):coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
@@ -1829,7 +1845,7 @@ const XSPEC=[['ice','Merges to break a curse',1,6],['haz','Curse on level-up',0,
 let D;
 const fmt=([k,,,,,u,o])=>o?o[D[k]]:k==='par'&&!D[k]?'No limit':D[k]+(u||'');
 const stepper=(k,label,val)=>`<div class="tr"><span>${label}</span><div class="st"><button data-k="${k}" data-d="-1" aria-label="Less">−</button><b>${val}</b><button data-k="${k}" data-d="1" aria-label="More">+</button></div></div>`;
-const vowTotal=(e,c)=>{const p=vowPts(c);e.classList.toggle('on',p>0);e.innerHTML=p?`<span>${p} rank${p>1?'s':''} of vows</span><span>+${p*VOWPT}% score</span>`:'<span>No vows</span><span>Normal score</span>'};
+const vowTotal=(e,c)=>{const p=vowPts(c);e.classList.toggle('on',p>0);e.innerHTML=ico('vows')+(p?`<span>${p} rank${p>1?'s':''} of vows</span><span>+${p*VOWPT}% score</span>`:'<span>No vows</span><span>Normal score</span>')};
 function drawTune(){
   $('tmode').textContent=`For ${MODES[C.mode][0]} mode, from your next game. Reset puts everything back, vows too.`;
   $('live').innerHTML=stepper('open','Unlocked grooves',`${S.open} / ${N}`);
@@ -1837,7 +1853,7 @@ function drawTune(){
   $('xdraft').innerHTML=XSPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
   const ks=Object.keys(VOWS).filter(k=>vowOk(k,D));
   $('vows').innerHTML=ks.length?ks.map(k=>{const [n,d,max]=VOWS[k], on=vow(k,D);
-    return `<div class="vw"><div><strong>${n}</strong><span>${d}</span></div><div class="pips">${Array.from({length:max},(_,q)=>`<button data-vow="${k}" data-r="${q+1}" class="${q<on?'on':''}" aria-pressed="${q<on}" aria-label="${n}, rank ${q+1}">${q+1}</button>`).join('')}</div></div>`}).join(''):'<p class="note">Puzzles have no vows.</p>';
+    return `<div class="vw">${ico("v_"+k)}<div><strong>${n}</strong><span>${d}</span></div><div class="pips">${Array.from({length:max},(_,q)=>`<button data-vow="${k}" data-r="${q+1}" class="${q<on?'on':''}" aria-pressed="${q<on}" aria-label="${n}, rank ${q+1}">${q+1}</button>`).join('')}</div></div>`}).join(''):'<p class="note">Puzzles have no vows.</p>';
   vowTotal($('vtot'),D);
 }
 const openTune=()=>{D={...(C.cfgv===3||C.puz?C:modeCfg(C.mode)),vow:{...C.vow}};drawTune();$('tune').classList.add('on')};

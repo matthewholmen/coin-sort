@@ -34,3 +34,10 @@ Endless play makes meta progression hard to hang anything on. Proposal:
 - Does the bar get the track, or a separate strip under the header? (The goal strip lives there now.)
 - Do grooves still unlock on the crunch timer, or only from bosses and the shop? Bosses giving a groove is a clean reward and fixes "New groove is too easy to buy".
 - How much XP should a boss level need? Probably the same; the boss's rule makes it hard, not the XP.
+
+## Boss idea: count down instead of up (Matt, Dec 20 2026, not built)
+Coin sort counts up: deals keep coming and you race to fill a bar. Water sort is the other way round: a fixed set, no deals, done when every tube is empty or one colour. A boss could switch the run into that mode. Three versions:
+- **Clear the table**: the boss stops the deals. A fixed board where merges remove coins instead of making new ones; empty it to win.
+- **Boss health**: the boss has a pile of, say, 60 coins. Every merge takes 10 off. The bar runs down, deals still come. Smallest to build: the same bar, drawn in reverse.
+- **Last deck**: a fixed number of coins left, shown on the Deal button. When it's gone, tidy what remains: every groove empty or one value.
+Clear the table is the one that plays differently. It needs a solvable board, and Puzzle mode's solver already checks that for small ones.

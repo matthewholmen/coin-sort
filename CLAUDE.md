@@ -42,6 +42,9 @@ Matt: vows made it properly challenging; park progression (sketch: pick a vow af
 - Balance check: `node tools/sim/bosses.js` (~50 s, 6 processes; `--limits` for real overtime).
 - **Grooves open row by row from the bottom left** (ZXC, ASD, QWE), Matt's ask. `reorder()` moves the grooves of saves without `ov:2` so no coins end up locked.
 
+## Icons (Dec 20 2026)
+- Library: Tabler Icons (MIT, 24×24 stroke; keep the credit comment). Used for Vows (header, New game, one per vow as `v_<vow id>`) and the bag (`ICO.bag`: Bag mode's footer button and mode picker). Copy single paths into `ICO`, add one flat fill, no library loaded. SVGs: `https://unpkg.com/@tabler/icons/icons/outline/<name>.svg`. The deck button outside Bag mode keeps its coin stack.
+
 ## Tune panel (dev toggles; now "Advanced settings")
 - Sliders button in the header opens Tune. "This game": unlock/lock grooves live (locking takes the last unlocked groove in `ORDER` and only if it's empty). "New game settings": columns 3–5, rows 2–4, coins per groove, open at start, deal share %, pile min/max, values per deal, switch chance %, values-rise-every-N-levels, unlock per level. Restart applies them. Saved settings from before the crunch pacing (no `crunch` key) get the new unlock default.
 - Settings live in `C` (defaults `DEF`), saved under localStorage `coinsort.cfg`; `applyCfg()` derives board size, `ORDER`, `KEYS` and geometry. Geometry scales with column width; groove length is fixed, so more coins per groove = thinner coins.
