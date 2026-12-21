@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tenfold</title>
+<meta name="description" content="Sort coins into trays. Ten matching coins become two of the next number. Free, no ads.">
+<meta property="og:title" content="Tenfold">
+<meta property="og:description" content="Sort coins into trays. Ten matching coins become two of the next number.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://matthewholmen.github.io/tenfold/">
+<meta property="og:image" content="https://matthewholmen.github.io/tenfold/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -631,7 +640,7 @@ const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
   CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,6),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
-  CH(2,'trick',['fd'],[4,8],[2,2,6,6],8),CH(2,'conductor',['lane'],[5,9],[2,2,4,4],8),CH(2,'toll',['gate'],[6,10],[2,2,6,6],8),CH(2,'twins',['mirror'],[6,11],[2,2,6,6],6),CH(2,'rot',['decay'],[7,11],[2,2,2,2],9),
+  CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,6,4],8),CH(2,'twins',['mirror'],[6,12],[2,4,4,4],6),CH(2,'rot',['decay'],[7,12],[2,2,2,2],11),
   CH(3,'turnstile',['oneway'],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],10),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:3,echo:4,magnet:5,spring:6};
