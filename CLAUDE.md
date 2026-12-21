@@ -34,6 +34,15 @@ Matt: the curses looked the same (red dashed floor + a tiny icon) and the half-b
 - Never cover the front coin's number: tall parts go behind the coins, front parts stay under about a third of a coin's height (the Gate's arch was in front at first and hid it). Column 0 has about 10 units of room to its left.
 - `run.js` has no `--help`; any call starts a full run.
 
+## Merge curses (Dec 20 2026, Matt's idea)
+Curses so far limited where coins go; these limit what a groove is good for. **Any coin can still go in, the wrong ones just don't merge** (Matt confirmed: not a movement restriction).
+- `even`, `odd`, `low` in `HAZ` and `ADVHAZ`. Low's limit is `S.hz[i].v`, set when placed (`lowCap()`: middle of the dealt values, at least 2). Rule text: `hzRule(h)`.
+- `noMerge(i,v)` = the curse stopping value v from merging on groove i, or ''. `primed(i)` = `ready()` and not stopped; use it, not `ready()`, to ask whether a groove will merge. Fuse is refused there too. When the curse breaks, a stuck full pile merges at once.
+- Art: a sign behind the pile with the values that merge ("2 4 6", "1 3 5", "1–3"). Even = cream, two legs and studs; Odd = dark, one; Low = grey board. It turns red with ✕ when the held coins, or its own full pile, won't merge. Echo/Spring show the ✕ badge instead of the arrow then.
+- Boss **The Checkerboard** (`checker`): Odd and Even alternating over all 9, odd on corners and centre. Every merge has to change groove to merge again. Bot (24 fights each, no overtime): won 24 / 18 / 2 in acts 1–3, about like the Vise. Bosses mode only.
+- Sim: Adventure median level 12 with or without the curses added since Dec 19 (24 seeds). The bot's score knows about `noMerge`.
+- Idea not built: "No repeats" (a groove can't merge the same value twice in a row).
+
 ## Vows, one curse rule, level-up card, 3×3 (Dec 20 2026, Matt's playtest) — where this disagrees with older sections below, this wins
 - **Board**: default is 3×3, 7 grooves open, top value 3 at the start (`DEF`). Matt likes the size and look of 3×3. Saved settings without `cfgv:3` keep their board for the game in progress; the next new game takes the mode's new preset (`freshCfg()`).
 - **Curses** (hazards; `HAZ`, `S.hz` in code, "curse" in anything the player reads): one rule for all of them and for ice: any `C.ice` (3) merges, anywhere on the board, break it (`breakN()`; `S.hz[i].lv` = merges left; red dots before the label count down, one per merge left, because Matt found "MERGE 3" spelled out too wordy). No level timers, no breaks-on-a-merge-in-its-groove. The Frost's ice is 3 too. Adventure places a new set on both curse levels. Frostbite doubles it for curses as well.

@@ -474,7 +474,11 @@ const HAZ={gate:['GATE','Your first move after each deal must go into or out of 
   // Dec 19 2026 keepers: three more plain "no"s in the spirit of the Wall
   narrow:['NARROW','Holds only 6 coins, so nothing merges here.'],
   lane:['COLUMN ONLY','Moves only to and from grooves in its own column.'],
-  mirror:['MIRROR','A move into it drops one more coin on the groove opposite.']};
+  mirror:['MIRROR','A move into it drops one more coin on the groove opposite.'],
+  // Dec 20 2026 (Matt): merge rules instead of movement rules. Any coin can still go in; the wrong ones just don't merge (noMerge())
+  even:['EVEN ONLY','Only even coins merge here. Odd ones can still wait here.'],
+  odd:['ODD ONLY','Only odd coins merge here. Even ones can still wait here.'],
+  low:['LOW ONLY','Only low coins merge here, up to the number on the sign.']};
 const HAZKEYS=Object.keys(HAZ);
 const NARROW=6;
 const breakN=()=>C.ice+vow('hold'); // merges, anywhere, that break a curse or a block of ice
@@ -484,7 +488,7 @@ const hzName=t=>HAZ[t][0][0]+HAZ[t][0].slice(1).toLowerCase();
 // grooves: as many as the act number, from ADVHAZ, a new set at each haz level), 'boss' (a dealer with a rule for the level).
 const ACTLEN=6, ACTS=3;
 const STOPS=['','','shop','haz','haz','boss'];
-const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror'];
+const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror','even','odd','low'];
 // Bosses: [name, rule, deals to beat it in]. Fill the bar within that many deals and the boss gives you a groove
 // ($8 if none are locked); past it you're in overtime and get nothing.
 const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value is dealt.',[8,11,14]],
@@ -504,6 +508,7 @@ const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value i
   vise:['The Vise','The four corners hold only 6 coins, so nothing merges there.',[5,7,10],()=>layAll((c,r)=>corner(c,r)?'narrow':'')],
   rot:['The Rot','Every deal, coins in the four corners drop one value.',[5,6,8],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
   bees:['The Beekeeper','Sticky corners and centre. Coins moved there stay till a deal or merge.',[5,7,9],()=>layAll((c,r)=>corner(c,r)||!edge(c,r)?'sticky':'')],
+  checker:['The Checkerboard','Grooves merge only odds or only evens, like a chessboard.',[5,7,9],()=>layAll((c,r)=>(c+r)%2?'even':'odd')],
   jester:['The Jester','Four random curses, reshuffled with every deal.',[5,7,9],()=>{
     const m={}, gs=open().sort(()=>rng()-.5);
     for(const t of ADVHAZ.slice().sort(()=>rng()-.5).slice(0,4)){const k=gs.findIndex(i=>t!=='mirror'||isOpen(opp(i)));if(k>=0)m[gs.splice(k,1)[0]]=t}
@@ -516,7 +521,7 @@ function layAll(f){const m={};for(const i of open()){const t=f(i%COLS,rowOf(i));
 function bossSet(d){
   const b=bossOf(S.level), m=b&&BOSS[b][3]?BOSS[b][3](d):{};
   for(const i of open()){const h=S.hz[i];
-    if(m[i]){if(!h?.b||h.t!==m[i])S.hz[i]={t:m[i],b:1,lv:0,n:m[i]==='gate'?1:0,d:0}}
+    if(m[i]){if(!h?.b||h.t!==m[i])S.hz[i]={t:m[i],b:1,lv:0,n:m[i]==='gate'?1:0,d:0,v:m[i]==='low'?lowCap():0}}
     else if(h?.b)S.hz[i]=null}
 }
 const bossLim=(b,st=S)=>BOSS[b][2][Math.min(actOf(st?.level||1),2)]-vow('fuse'); // deal limits are per act
@@ -580,6 +585,12 @@ const lift=(s,room=CAP)=>{if(!s.length)return 0;const t=top(s);let n=0,p=s.lengt
 const vb=(v,st=S)=>st?.vb?.[v]||{};
 const mz=(v,st=S)=>C.bag&&vb(v,st).m||CAP; // coins of value v that make a merge
 const ready=s=>{const t=top(s);return t>0&&sz(s)>=mz(t)&&s.every(v=>fits(V(v),t))};
+// Merge curses: the curse on groove i that stops coins of value v merging there, or ''. primed(i) = it's about to merge.
+// Low only's limit is set when it's placed: the middle of the values being dealt.
+const lowCap=()=>{const [lo,hi]=range(S.level);return Math.max(2,Math.floor((lo+hi)/2))};
+const noMerge=(i,v=top(S.slots[i]))=>{const t=hz(i);return v&&(t==='even'&&v%2||t==='odd'&&!(v%2)||t==='low'&&v>S.hz[i].v)?t:''};
+const primed=i=>ready(S.slots[i])&&!noMerge(i);
+const hzRule=h=>h.t==='low'?`Only coins up to ${h.v} merge here. Higher ones can still wait here.`:HAZ[h.t][1];
 const openOf=st=>(st.order||ORDER).slice(0,st.open);
 const open=()=>openOf(S);
 const isOpen=i=>i===TR?hasC('tray'):(k=>k>=0&&k<S.open)((S.order||ORDER).indexOf(i));
@@ -712,7 +723,7 @@ function addHaz(msg,r,t){
   // a Mirror needs an open groove opposite; a Narrow goes where it fits if it can (the coins it holds stay)
   let cand=open().filter(i=>!S.hz[i]&&!frozen(i)&&!r.includes(i)&&(t!=='mirror'||isOpen(opp(i))));
   if(t==='narrow'&&cand.some(i=>S.slots[i].length<=NARROW))cand=cand.filter(i=>S.slots[i].length<=NARROW);
-  if(cand.length){const g=pick(cand);S.hz[g]={t,lv:breakN(),n:t==='shrink'?2:t==='gate'?1:0,d:0};msg.push({ic:t,red:1,t:`Curse: ${hzName(t)}`,d:`${HAZ[t][1]} Breaks after ${breakN()} merges.`})}
+  if(cand.length){const g=pick(cand);S.hz[g]={t,lv:breakN(),n:t==='shrink'?2:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Curse: ${hzName(t)}`,d:`${hzRule(S.hz[g])} Breaks after ${breakN()} merges.`})}
 }
 function hazards(msg,r){ageHaz();if(rng()<C.haz/100)addHaz(msg,r,pick(HAZKEYS))}
 // Adventure, on arriving at level S.level (l0 = the level just finished): boss result, map hazards, boss intro
@@ -752,7 +763,7 @@ function levelUps(r=[]){
     if(unlocksAt(S.level)){const e=gainGroove();if(e!==null)msg.push(grooveRow(e))}
     if(C.items&&!C.shop){const k=pick(STARTITEMS);S.items[k]++;msg.push({ic:k,t:`Free item: ${ITEMS[k][0]}`,d:SHOP[k][2]})}
     if(rng()<C.frz/100){
-      const cand=open().filter(i=>!frozen(i)&&S.slots[i].length&&!r.includes(i)&&!ready(S.slots[i]));
+      const cand=open().filter(i=>!frozen(i)&&S.slots[i].length&&!r.includes(i)&&!primed(i));
       if(cand.length&&open().filter(i=>!frozen(i)).length>3){const g=pick(cand);S.ice[g]=breakN();msg.push({ic:'frost',red:1,t:'A groove froze',d:`Can’t be used until ${breakN()} merges crack the ice.`})}}
     if(adv())advStop(msg,r,S.level-1,beat);else if(C.haz)hazards(msg,r);
     if(vow('curse')&&rng()<.25*vow('curse'))addHaz(msg,r,pick(ADVHAZ));
@@ -942,6 +953,7 @@ function doMove(f,t,n){
   S.fz=-1;
   for(const i of open())if(hz(i)==='gate')S.hz[i].n=0; // the first pour after a deal is done
   if(hz(t)==='sticky')S.hz[t].n=1;
+  if(t!==TR&&ready(dst)&&noMerge(t))out.push(`${tv}s don’t merge here`);
   if(hz(f)==='lode')S.hz[f].n=1;
   if(hasC('steady')&&C.shop&&++S.steady%5===0){S.cash++;out.push('Steady hand +$1')}
   S.rb=S.rb.map(x=>Math.max(0,x-1));
@@ -968,7 +980,7 @@ function dealTick(){
 function doDeal(){noteAims();dealTick();S.shop=null;const add=addCoins(S);S.dealsLv++;
   // the Frost freezes a groove at each deal (never more than 3 at once)
   if(bossOf(S.level)==='frost'&&open().filter(frozen).length<3){
-    const c=open().filter(i=>!frozen(i)&&S.slots[i].length&&!ready(S.slots[i]));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
+    const c=open().filter(i=>!frozen(i)&&S.slots[i].length&&!primed(i));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
   return add}
 // a groove's coins grouped by value: biggest group on top, bundles kept in threes, wild coins on the very top
 function sortGroove(s){
@@ -999,7 +1011,7 @@ function doItem(k,i,j){
         const n=lift(a,roomOf(i));for(let c=0;c<n;c++)s.push(a.pop());moved+=n}
       if(!moved)return null;
     }
-    else if(k==='fuse'){const n=runLen(s);if(n<7||!top(s))return null;
+    else if(k==='fuse'){const n=runLen(s);if(n<7||!top(s)||noMerge(i))return null;
       S.items[k]--;S.over=false;const m=doMerge([i],{[i]:s.length-n});return out.concat(m.msg)}
     else{const n=runLen(s);
       if(k==='hammer'){out=pay(n);s.splice(-n)}
@@ -1010,7 +1022,7 @@ function doItem(k,i,j){
   S.items[k]--;S.over=false;reveal();
   return out.concat(goalEv(k==='torch'?{thawed:1}:{}));
 }
-const mergeable=()=>open().filter(i=>!frozen(i)&&ready(S.slots[i]));
+const mergeable=()=>open().filter(i=>!frozen(i)&&primed(i));
 // would a hazard stop coins landing on t from neighbour f outside a pour (Spring, Echo)? Walls and Lanes do.
 const takeBlock=(f,t)=>!!offLine(f,t);
 // How many free coins a merge on groove i into value v echoes. They stack: an Echo groove, an Echo value in the bag, the
@@ -1082,13 +1094,13 @@ function isOver(){
   if(S.pick.length)return false; // a groove is waiting to be opened
   if(C.puz)return false; // a puzzle ends on its goal or its move limit (UI: puzCheck)
   const free=open().filter(i=>!frozen(i)), it=S.items;
-  if(free.some(i=>dealable(i))||free.some(i=>ready(S.slots[i])))return false;
+  if(free.some(i=>dealable(i))||free.some(primed))return false;
   // nothing is dealt to a Safe groove, so it only helps while a pour into it frees a groove a deal can reach
   // (Safe to Safe frees nothing: two Safe grooves could otherwise trade coins forever)
   if(free.some(t=>roomOf(t)>0&&free.some(f=>S.ench[f]!=='safe'&&pourCount(f,t))))return false;
   if(hasC('tray')&&free.some(i=>pourCount(i,TR)))return false;
   if(C.items&&(it.hammer>0||it.up>0||it.dyna>0||it.torch>0&&open().some(frozen)
-    ||it.down>0&&free.some(i=>top(S.slots[i])>1)||it.fuse>0&&free.some(i=>top(S.slots[i])&&runLen(S.slots[i])>=7)))return false;
+    ||it.down>0&&free.some(i=>top(S.slots[i])>1)||it.fuse>0&&free.some(i=>top(S.slots[i])&&runLen(S.slots[i])>=7&&!noMerge(i))))return false;
   if(S.shop&&S.shop.offers.some((k,n)=>!S.shop.sold.includes(n)&&cost(k)<=S.cash&&['hammer','up','dyna','groove'].includes(k)))return false;
   return true;
 }
@@ -1497,6 +1509,10 @@ const ICO={
   sandbox:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="#a3c6f0"/><circle cx="10" cy="17" r="2" fill="#a3c6f0"/>',
   oneway:'<path d="M12 3v12M7 10l5 5 5-5M4 20.5h16"/>',
   wall:'<rect x="3" y="2.5" width="18" height="4.500" rx="1" fill="#f4a3a0"/><rect x="3" y="17" width="18" height="4.500" rx="1" fill="#f4a3a0"/><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+  even:'<path d="M7.5 14v7M16.5 14v7"/><rect x="3" y="5" width="18" height="9" rx="1.5" fill="#fffaf2"/><circle cx="8.500" cy="9.500" r="1.4" fill="#36322e"/><circle cx="15.5" cy="9.500" r="1.4" fill="#36322e"/>',
+  odd:'<path d="M12 14v7"/><rect x="3" y="5" width="18" height="9" rx="1.5" fill="#5a544e"/><circle cx="12" cy="9.500" r="1.4" fill="#fffaf2" stroke="none"/>',
+  low:'<path d="M5 14v7M19 14v7"/><rect x="3" y="4" width="18" height="10" rx="1.5" fill="#c9c2b6"/><path d="M8.500 7.500l3.5 3.5 3.5-3.5"/>',
+  checker:'<rect x="3.500" y="3.500" width="17" height="17" rx="1.5" fill="#fffaf2"/><path d="M3.500 3.500H12V12H3.500zM12 12h8.500v8.500H12z" fill="#5a544e"/>',
   sticky:'<path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z" fill="#f6e38c"/>',
   shrink:'<path d="M2.5 12h6M5.5 9l3 3-3 3M21.5 12h-6M18.5 9l-3 3 3 3M12 4v16"/>',
   lode:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#c9c2b6"/><path d="M4.5 7.5h5M14.5 7.5h5"/>',
@@ -1633,6 +1649,7 @@ function box(o,x0,x1,y0,y1,z0,z1,[t,f,d]){
 function blob(o,a,fill){const p=a.map(([x,y])=>P(o,x,y,0)), m=(b,c)=>[(b[0]+c[0])/2,(b[1]+c[1])/2].map(n=>n.toFixed(1)).join(' '), n=p.length;
   return `<path d="M${m(p[n-1],p[0])}${p.map((q,k)=>`Q${q.map(v=>v.toFixed(1)).join(' ')} ${m(q,p[(k+1)%n])}`).join('')}Z" fill="${fill}" stroke="${INK}" stroke-width="1.1"/>`}
 const line=(o,a,w=1.1,c=INK)=>`<polyline points="${pts(o,a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SIGN={even:['#fffaf2','#e9dcc8','#cdbda5'],odd:['#7a736c','#5a544e','#403b37'],low:['#c9c5bf','#b3b0ad','#8b8884']};
 function curseArt(o,t,st={}){
   const A={under:'',back:'',front:'',sink:0,drop:0}, X=L+2, Y=WD+2, h=HC*.34, w=HC*.065;
   if(t==='oneway'){ // a pit: coins drop in and the rim holds them
@@ -1661,6 +1678,14 @@ function curseArt(o,t,st={}){
   }else if(t==='mirror'){ // a tall sheet of see-through glass behind the coins
     const z=HC*1.28, y=-3, gl=(a,b)=>line(o,[[L*a,y,z*.62],[L*b,y,z*.9]],2.2,'#fff');
     A.back=poly(o,[[-2,y,0],[X,y,0],[X,y,z],[-2,y,z]],st.on?GLASS:'#ddd6cb',' fill-opacity=".7"')+poly(o,[[X,y-3,0],[X,y,0],[X,y,z],[X,y-3,z]],'#8fb9cc')+poly(o,[[-2,y-3,z],[X,y-3,z],[X,y,z],[-2,y,z]],'#fffaf2')+gl(.62,.74)+gl(.72,.84);
+  }else if(SIGN[t]){ // a merge rule: a sign standing above the pile with the values that merge here, ✕ when the coins in question won't.
+    // Even stands on two legs with two studs on top, Odd on one, so they differ without reading; Low hangs from a plain wide board
+    const n=t==='even'?2:t==='odd'?1:0, c=st.no?IRON:SIGN[t], z0=HC*1.03, z1=HC*1.41, p=WD*.09, at=n===2?[.2,.8]:n?[.5]:[.08,.92], q=k=>[WD*k-p,WD*k+p];
+    for(const k of at)A.back+=box(o,-2-p,-2,...q(k),0,z0,c);
+    A.back+=box(o,-3-p,-1,-1,WD+1,z0,z1,c);
+    if(n)for(const k of at)A.back+=box(o,-3-p,-1,...q(k),z1,z1+HC*.11,c);
+    const [x,y]=P(o,-1,WD/2,(z0+z1)/2);
+    A.back+=`<text transform="translate(${x.toFixed(1)},${y.toFixed(1)}) matrix(.866,-.5,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${(FS*(st.no?.75:.56)).toFixed(1)}" font-weight="700" fill="${t==='odd'&&!st.no?'#fffaf2':INK}">${st.no?'✕':t==='low'?'1–'+(st.v||3):t==='even'?'2 4 6':'1 3 5'}</text>`;
   }else if(t==='lode'){ // the groove is a bar magnet: grey while idle, red tips while it pulls
     const z=-HC*.24, a=L*.24, tip=st.on?IRON:PALE;A.drop=-z;
     A.under=poly(o,[[-2,Y,0],[a,Y,0],[a,Y,z],[-2,Y,z]],tip[2])+poly(o,[[a,Y,0],[L-a,Y,0],[L-a,Y,z],[a,Y,z]],STONE[2])+poly(o,[[L-a,Y,0],[X,Y,0],[X,Y,z],[L-a,Y,z]],tip[2])
@@ -1674,10 +1699,11 @@ function curseArt(o,t,st={}){
   return A;
 }
 // how curse h on groove i looks right now
-const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,cap:capOf(i),n:S.slots[i].length});
+const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,cap:capOf(i),n:S.slots[i].length,v:h.v,
+  no:!!(sel>=0&&sel!==i?noMerge(i,top(slot(sel))):ready(S.slots[i])&&noMerge(i))}); // no: the held coins, or this full pile, won't merge here
 // a curse's shape on an empty groove, for the Compendium and the level-up card
 function curseTile(t){
-  const o=[0,0], A=curseArt(o,t,{on:t!=='sticky',cap:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'?1.6:t==='mirror'?1.3:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+20;
+  const o=[0,0], A=curseArt(o,t,{on:t!=='sticky',cap:NARROW}), x0=-.866*WD-12, y0=-HC*(t==='gate'||SIGN[t]?1.6:t==='mirror'?1.3:.42)-4, w=.866*(L+WD)+24, b=.5*(L+WD)+20;
   return `<svg class="ico curse" viewBox="${[x0,y0,w,b-y0].map(n=>n.toFixed(1)).join(' ')}" aria-hidden="true">${A.under}${poly(o,FLOOR(-A.sink),A.sink?CLAY[0]:'#e3d5c1')}${A.back}${A.sink?poly(o,FLOOR(0),'none'):''}${A.front}</svg>`}
 const FLOOR=z=>[[-2,-2,z],[L+2,-2,z],[L+2,WD+2,z],[-2,WD+2,z]];
 function laneSVG(i,add,kind){
@@ -1697,7 +1723,7 @@ function laneSVG(i,add,kind){
   // and softens every other groove until this deal's first pour has gone through it
   const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&(S.pz?.r?!pourCount(sel,i):!!blocked(sel,i)), soft=S.pick.length||sel<0&&!armed&&gs.length&&!gs.includes(i);
   const A=h&&curseArt(o,h.t,curseSt(i,h)), pit=A?.sink||0;
-  let g=`<g class="lane${ready(s)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}${gs.includes(i)?' glow':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`
+  let g=`<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}${gs.includes(i)?' glow':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`
     +(A?.under||'')+(pit?`<clipPath id="pit${i}"><polygon points="${pts(o,[[-2,-2,HC*4],[-2,WD+2,HC*4],[-2,WD+2,0],[L+2,WD+2,0],[L+2,-2,0],[L+2,-2,HC*4]])}"/></clipPath><g clip-path="url(#pit${i})">`:'')
     +poly(o,FLOOR(-pit),exit?'#b9d9a0':en?en[1]:pit?CLAY[0]:'#e3d5c1')+(rb?RAIN.map((c,n)=>`<polygon points="${pts(o,[[-2,-2+n*bw,0],[L+2,-2+n*bw,0],[L+2,-2+(n+1)*bw,0],[-2,-2+(n+1)*bw,0]])}" fill="${c}"/>`).join('')+poly(o,floor,'none'):'')+(A?.back||'')+(pit?'</g>'+poly(o,floor,'none'):'')
     +(gs.includes(i)?`<polygon class="gl" points="${pts(o,floor)}" fill="none" stroke="#8f2b35" stroke-width="3.5" stroke-linejoin="round"/>`:'')
@@ -1726,7 +1752,7 @@ function laneSVG(i,add,kind){
   // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
   // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
   const ics=[exit?'exit':hk?'key':rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
-  if(ics.length||mn){const dots=h&&!h.b?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':HAZ[h.t][0]
+  if(ics.length||mn){const dots=h&&!h.b?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':h.t==='low'?h.v+'s AND UNDER':HAZ[h.t][0]
       :exit||mn||hk?[exit?'EXIT':hk?'KEY':'',mn?`${mn}s AND UP`:''].filter(Boolean).join(' · ')
       :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en[0];
     const ey=ey0+(A?.drop||0);
@@ -1757,9 +1783,10 @@ function overSVG(late){
     const sp=e==='spring', ec=echoes(i,v+1)&&(e==='echo'||sz(s)>=mz(v)-3);
     if(!sp&&!ec)continue;
     // drawn from the same plan the merge uses; a groove about to merge shows the target it's locked to. A number = how many coins
-    const p=planOf(i,ready(s));
-    for(const [j,n] of p.to)g+=arrow(mid(i),mid(j),j===p.sp?ENCH.spring[1]:ENCH.echo[1],n);
-    if(p.to.length)continue;
+    const p=planOf(i,primed(i));
+    const off=noMerge(i); // a merge curse stops it going off: no arrow, the ✕ instead
+    if(!off)for(const [j,n] of p.to)g+=arrow(mid(i),mid(j),j===p.sp?ENCH.spring[1]:ENCH.echo[1],n);
+    if(p.to.length&&!off)continue;
     // nowhere to land right now: a grey ✕ badge by the front corner, so a missing arrow isn't a mystery
     if(e==='spring'||e==='echo'){const [x,y]=P(origin(i),L+9,WD*.5,0), k=4;
       g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#e4ddd2" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2 2"/><path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`}
@@ -1807,7 +1834,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
-  $('hint').textContent=S.pick.length?(e=>e?`Tap where to open your ${hzNameOf(e[0])} groove`:'Tap a locked groove to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:HAZ[sh.t][1]):sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  $('hint').textContent=S.pick.length?(e=>e?`Tap where to open your ${hzNameOf(e[0])} groove`:'Tap a locked groove to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?ENCH[S.ench[sel]][2]
     :sel>=0&&pz&&pz.r?(isKey(S.slots[sel].at(-1))?'The key moves to any lit empty groove':open().some(t=>pourCount(sel,t))?'Lit grooves are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0?'Tap an empty groove or a matching coin'
@@ -1896,7 +1923,7 @@ function tap(i,j){
 }
 function useItem(k,i,j){
   const snap=JSON.stringify(S), m=doItem(k,i,j);
-  if(!m){if(k==='forecast')return toast('The forecast is already showing');if(armA>=0){armA=-1;render()}return nope(j??i)}
+  if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));if(k==='forecast')return toast('The forecast is already showing');if(armA>=0){armA=-1;render()}return nope(j??i)}
   undo=k==='hold'?null:snap;if(k==='hold')rw=snap;armed=null;armA=-1;sel=-1;
   render(k==='up'||k==='down'?{[i]:runLen(S.slots[i])}:{},'pop');save();
   said(m);

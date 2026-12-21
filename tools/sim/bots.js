@@ -18,7 +18,9 @@ function score(G) {
     const r = G.runLen(s); let brk = 0;
     for (let p = 1; p < s.length; p++) { const a = G.V(s[p - 1]), b = G.V(s[p]); if (a && b && a !== b) brk++; }
     sc += W.run * r * r - W.brk * brk + (brk ? 0 : W.pure);
-    if (s.length >= G.CAP && !G.ready(s)) sc -= W.dead;
+    const no = G.noMerge(i); // a merge curse: these coins can only be stored here
+    if (no) sc -= W.run * r * r / 2;
+    if (s.length >= G.CAP && (no || !G.ready(s))) sc -= W.dead;
     const t = G.top(s); tops.set(t, (tops.get(t) || 0) + 1);
   }
   // two grooves showing the same top value can be combined later

@@ -21,7 +21,7 @@ module.exports = {
   // Adventure before the Dec 19 keepers: only Gold and Magnet grooves, only Gate / One-way / Wall / Sticky hazards
   advold: { cfg: { mode: 'adventure', bund: 0, frz: 0, ench: 1, items: 1, goals: 0, shop: 1, par: 5, charms: 1, haz: 0, unlock: 0 },
     patches: [
-      ["const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror'];", "const ADVHAZ=['gate','oneway','wall','sticky'];"],
+      ["const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror','even','odd','low'];", "const ADVHAZ=['gate','oneway','wall','sticky'];"],
       ["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['gold','magnet'];"],
     ] },
   // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
