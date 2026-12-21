@@ -26,7 +26,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 18px)}
 small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 
-header{display:grid;grid-template-columns:auto 1fr auto auto auto auto;align-items:center;gap:12px}
+header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;align-items:center;gap:12px}
+@media (max-width:380px){header{gap:7px}header .menu{width:28px}}
+@media (max-width:340px){header{gap:4px}header .menu{width:24px}.menu svg{width:20px;height:20px}}
 .lvl{display:flex;flex-direction:column;line-height:1}
 .lvl b{font-size:30px;font-weight:700}
 .bar{height:16px;border:1.5px solid var(--ink);border-radius:5px;background:#fffaf2;position:relative;overflow:hidden}
@@ -145,6 +147,24 @@ footer .deal{flex:1}
 .dk span{font-size:12px;color:var(--mute);line-height:1.3}
 .dk .ico{width:34px;height:34px;flex:none;margin:0 6px}
 .dk.gone{opacity:.45}
+/* Compendium (Dec 20 2026): every groove, hazard, item, charm, coin and boss in one sheet */
+#book .card{max-width:400px;text-align:left;padding:16px 18px 18px;height:min(720px,calc(100dvh - 32px));display:flex;flex-direction:column}
+#book h2{font-size:22px;margin:0}
+.btabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px 10px;border-bottom:1px solid #1d1b2618;flex:none}
+.btabs button{flex:none;width:auto;height:auto;font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:1.5px solid var(--ink);border-radius:999px;background:#fffaf2;color:var(--ink);white-space:nowrap;cursor:pointer}
+.btabs button.on{background:var(--sun)}
+#blist{overflow:auto;flex:1;min-height:0;margin:0 -18px;padding:0 18px}
+.bk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #1d1b2618}
+.bk:first-of-type{border-top:0}
+.bk .tile{width:56px;height:44px;flex:none;display:grid;place-items:center}
+.bk .tile>svg{width:100%;height:100%}
+.bk .tile .ico{width:34px;height:34px}
+.bk div{flex:1}
+.bk strong{display:block;font-size:16px}
+.bk span{display:block;font-size:13px;color:var(--ink);line-height:1.3;margin-top:2px}
+.bk em{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.bk em.red{color:#8f2b35}
+.bwhere{font-size:12px;color:var(--mute);margin:10px 0 2px;line-height:1.35}
 .dk.bv{cursor:pointer}
 .dk.bv.on{border-bottom:0}
 .bacts{padding:0 0 10px 52px}
@@ -234,6 +254,7 @@ footer .deal{flex:1}
     <div class="bar" aria-label="Progress to next level"><i id="xp"></i><span id="xpt">0 / 70</span></div>
     <div class="best"><small>Best</small><b class="mini" id="best">1</b></div>
     <div class="cashb" id="cashb"><small>Cash</small><b id="cash">$0</b></div>
+    <button class="menu" id="bookb" aria-label="Compendium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
     <button class="menu" id="tuneb" aria-label="Tune difficulty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button class="menu" id="menu" aria-label="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
   </header>
@@ -282,6 +303,11 @@ footer .deal{flex:1}
   <div class="th"><h2 id="deckh">Your deck</h2><button id="deckx" aria-label="Close">×</button></div>
   <p class="note" id="decknote"></p>
   <div id="decklist"></div>
+</div></div>
+<div class="modal" id="book"><div class="card">
+  <div class="th"><h2>Compendium</h2><button id="bookx" aria-label="Close">×</button></div>
+  <div class="btabs" id="btabs"></div>
+  <div id="blist"></div>
 </div></div>
 <div class="modal" id="over"><div class="card"><h2 id="overh">No room left</h2><p id="overt"></p><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
 <div class="modal" id="pzc"><div class="card"><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
@@ -1111,6 +1137,9 @@ $('decklist').onclick=e=>{
   const r=e.target.closest('[data-v]');if(!r)return;
   const v=+r.dataset.v;bagV=bagV===v?0:v;bagPick='';drawDeck()};
 $('deckx').onclick=()=>$('deck').classList.remove('on');
+$('bookb').onclick=()=>{$('book').classList.add('on');drawBook()};
+$('bookx').onclick=()=>$('book').classList.remove('on');
+$('book').onclick=e=>{if(e.target.id==='book')$('book').classList.remove('on')};
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 function newGame(){
   if(C.puz)return puzGo(pzNext());
@@ -1250,6 +1279,55 @@ function bagHTML(){
       +(open?`<div class="bacts">${acts.length?acts.map(k=>`<button data-bk="${k}" class="${k===pk?'on':''}${S.cash<cost(k)?' poor':''}">${lab[k.split(':')[0]]} <b>${k===pk?'Buy ':''}$${cost(k)}</b></button>`).join(''):'<p class="note">Nothing more to change on this value.</p>'}`
         +`<p class="note">${pk?offerOf(pk)[2]:'Tap a change to see it, then tap again to buy.'}</p></div>`:'')}).join('');
 }
+// Compendium: tabs of entries; each entry = a picture (a mini groove for grooves and hazards, the icon or the
+// coin itself for the rest), its name, its rule and where you find it. Built from the same tables the game uses.
+let bookTab='grooves';
+const nameCase=t=>t.split(' ·')[0].charAt(0)+t.split(' ·')[0].slice(1).toLowerCase();
+// a little isometric groove floor in `fill`, with an icon badge standing on it
+function miniGroove(fill,icon,haz){
+  return `<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M3 30 L23 18.5 L53 35.5 L33 43 Z" fill="${fill}" stroke="${haz?'#8f2b35':INK}" stroke-width="1.3"${haz?' stroke-dasharray="3 2"':''}/>`
+    +`<rect x="15" y="2" width="26" height="26" rx="7" fill="#fffaf2" stroke="${INK}" stroke-width="1.3"/>`
+    +`<svg x="18" y="5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></svg>`}
+function bookData(){
+  const row=(tile,name,rule,tag,red)=>({tile,name,rule,tag,red});
+  const coin=v=>coinIcon(v,3);
+  return {
+    basics:['How coins and grooves work. Some of these only show up in certain modes.',[
+      row(coin(4),'Merge','Ten coins of one value in a groove merge into 2 coins of the next value up.'),
+      row(coin(-3),'Bundle','Three coins strapped together. They only move as a unit.','Sandbox'),
+      row(miniGroove('#dbe9f2',ICO.frost),'Ice','A frozen groove can’t be touched or dealt to. Every merge anywhere cracks it.','Sandbox, the Frost'),
+      row(miniGroove('#fffaf2',ICO.rainbow),'Rainbow groove',`Takes any coin for ${RBN} moves.`,'Rainbow item')]],
+    grooves:['Helpful grooves. You start with Gold plus one more; new grooves come enchanted, and the shop sells Enchant.',
+      Object.entries(ENCH).map(([k,[l,c,h]])=>row(miniGroove(c,ICO[k]),nameCase(l),h,k==='bank'?'Needs the shop':''))],
+    hazards:['Blockers the board throws at you: Adventure’s hazard levels, and level-ups in Sandbox. Red dashed floor on the board.',
+      Object.entries(HAZ).map(([k,[l,h]])=>row(miniGroove('#f6d4cf',ICO[k],1),nameCase(l),h,BREAKS.includes(k)?'Breaks on a merge':'Lasts 2 levels',1))],
+    items:['One-shot tools. Bought in the shop, used from the bar under the board.',
+      ITEMKEYS.map(k=>row(ico(k),SHOP[k][1],SHOP[k][2],'$'+SHOP[k][3]))],
+    charms:['Always on while you hold them. Three slots; sell one in the shop for half price.',
+      CHARMKEYS.map(k=>row(ico(k),CHARMS[k][0],CHARMS[k][1],'$'+SHOP[k][3]))],
+    coins:['Special coins. Bought once, dealt once every level onto the top of a pile.',
+      Object.keys(DECK).map(k=>row(coin(DECK[k]),SHOP[k][1],SHOP[k][2].replace(/ Dealt once a level\.$/,''),'$'+SHOP[k][3]))],
+    upgrades:['Shop upgrades that change the board for the rest of the run.',
+      ['parx','ench','groove'].map(k=>row(ico(k),SHOP[k][1],SHOP[k][2],'$'+SHOP[k][3]))],
+    bosses:['Adventure: every 6th level is a boss with one rule. Beat it within its deal limit to open a groove.',
+      Object.entries(BOSS).map(([k,[n,r,lim]])=>row(ico(ICO[k]?k:'frost'),n,r,`${lim} deals`,1))],
+    bag:['Bag mode: changes you buy for one value, any time, from the bag button.',[
+      row(vchip(4),'Fewer','That value comes out half as often.','$3'),
+      row(vchip(4),'More','That value comes out twice as often.','$2'),
+      row(vchip(4),'Retire','Stops coming once none are left on the board.','$5+'),
+      row(`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${pal(4)[0]}" stroke="${INK}" stroke-width="1.4"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="${pal(4)[1]}">4</text><rect x="14.5" y="14.5" width="8" height="8" rx="1.5" fill="#fffaf2" stroke="${INK}"/><text x="18.5" y="19" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="700" fill="${INK}">9</text></svg>`,'Short merge','That value merges with one coin fewer (down to 6). A tag on the coin shows how many.','$8+'),
+      row(`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${pal(4)[0]}" stroke="${INK}" stroke-width="1.4"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="${pal(4)[1]}">4</text><circle cx="5" cy="5" r="4.6" fill="#f2cf6b" stroke="${INK}"/><path d="M5 2.2l.8 1.8 1.9.2-1.4 1.3.4 1.9L5 6.4 3.3 7.4l.4-1.9-1.4-1.3 1.9-.2z" fill="#fffaf2"/></svg>`,'Gold value','Its merges pay double XP and $2. A gold star on the coin.'),
+      row(`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${pal(4)[0]}" stroke="${INK}" stroke-width="1.4"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="${pal(4)[1]}">4</text><circle cx="5" cy="19" r="4.6" fill="#d7c4ef" stroke="${INK}"/></svg>`,'Echo value','Every merge of it drops a free coin of the next value on a neighbour.','$6')]],
+  }}
+const BOOKTABS={basics:'Basics',grooves:'Grooves',hazards:'Hazards',items:'Items',charms:'Charms',coins:'Coins',upgrades:'Upgrades',bosses:'Bosses',bag:'Bag'};
+function drawBook(){
+  $('btabs').innerHTML=Object.entries(BOOKTABS).map(([k,t])=>`<button data-bt="${k}"${k===bookTab?' class="on"':''}>${t}</button>`).join('');
+  const [where,rows]=bookData()[bookTab];
+  $('blist').innerHTML=`<p class="bwhere">${where}</p>`+rows.map(r=>`<div class="bk"><div class="tile">${r.tile}</div><div><strong>${r.name}</strong><span>${r.rule}</span>${r.tag?`<em${r.red?' class="red"':''}>${r.tag}</em>`:''}</div></div>`).join('');
+  $('blist').scrollTop=0;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){const x=$('btabs').scrollLeft;bookTab=b.dataset.bt;drawBook();const t=$('btabs');t.scrollLeft=x;const o=t.querySelector('.on');t.scrollTo({left:o.offsetLeft-t.clientWidth/2+o.offsetWidth/2,behavior:'smooth'})}});
+
 function drawDeck(){
   if(!$('deck').classList.contains('on'))return;
   $('deckh').textContent=C.bag?'Your bag':'Your deck';
@@ -1584,7 +1662,7 @@ $('again').onclick=()=>{const r=C.puz&&S.pz?.res;
   if(S.won===1&&!S.over){S.won=2;save();render()}else newGame()};
 $('again2').onclick=()=>{if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('deck').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(e.key==='Escape'){if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
   if(e.defaultPrevented||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
   if(e.key==='p'&&S.shop){openShop();return}
   const mod=e.metaKey||e.ctrlKey;
