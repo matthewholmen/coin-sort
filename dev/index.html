@@ -93,6 +93,7 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 @keyframes float{to{transform:translateY(-44px);opacity:0}}
 
 .hint{text-align:center;margin:-4px 0 0}
+main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
 #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
 .goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:14px;font-weight:700;margin-top:-4px}
 .goal small{flex:none}
@@ -2403,7 +2404,7 @@ function merge(chain=0){
   setTimeout(()=>{
     const hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), la=lvAdd, sw=swept, S0=S;lvAdd=swept=null;
     if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
-    pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();floatText(`+${g}`+(cs?`  $${cs}`:''),b.left+b.width/2,b.top)});
+    pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();const t=C.camp?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
     if(msg.includes('Goal done'))goalPop=true;if(msg.some(x=>x.ic==='shop'))undo=null;
     busy=false;
     // a coin an Echo or Spring dropped can finish another merge: it goes off at once (a chain), up to 6 in a row
