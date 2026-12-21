@@ -1496,7 +1496,7 @@ function laneSVG(i,add,kind){
   // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
   const ics=[rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
   if(ics.length){const dots=h?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':HAZ[h.t][0]
-      :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ONLY ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en[0];
+      :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en[0];
     g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
     // a curse's countdown: one dot per merge it takes to break, emptied as you merge
     +Array.from({length:dots},(_,n)=>`<circle cx="${ics.length*12+4+n*8}" cy="4.2" r="2.9" fill="${n<h.lv?'#8f2b35':'#fffaf2'}" stroke="#8f2b35" stroke-width="1.1"/>`).join('')
