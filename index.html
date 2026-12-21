@@ -524,7 +524,7 @@ const GOALS={make:g=>`Make a ${g.v}`,streak:g=>`Merge ${g.n} times without deali
 // board shape from the config: N grooves of CAP coins; ORDER = the order grooves unlock in
 function shapeCfg(){
   COLS=C.cols;ROWS=C.rows;N=COLS*ROWS;CAP=C.cap+vow('tall');START=Math.max(3,Math.min(C.start,N)-vow('slots'));
-  ORDER=[];for(let r=ROWS-1;r>=0;r--)for(let c=0;c<COLS;c++)ORDER.push(r*COLS+c); // unlock row by row, bottom left to top right (ZXC, ASD, QWE)
+  ORDER=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)ORDER.push(r*COLS+c); // unlock column by column, left to right (QAZ, WSX, EDC)
 }
 
 const rnd=n=>Math.floor(rng()*n);
@@ -843,7 +843,7 @@ function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false
 // a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
 function newState(pn=0){
   if(C.puz)return puzStart(pn); // Puzzle mode: puzzle pn's board (returns S, not the deal counts)
-  S=norm({ov:2,slots:Array.from({length:N},()=>[]),open:START,level:C.mode==='boss'?C.bact*ACTLEN:C.lv0||1,xp:0,best:1,merges:0,over:false});
+  S=norm({ov:3,slots:Array.from({length:N},()=>[]),open:START,level:C.mode==='boss'?C.bact*ACTLEN:C.lv0||1,xp:0,best:1,merges:0,over:false});
   // starting past level 1: open the grooves you'd have by then (one per boss passed on the map, else by the unlock rule)
   if(S.level>1){let n=0;if(adv())n=actOf(S.level);else for(let l=2;l<=S.level;l++)if(unlocksAt(l))n++;S.open=Math.min(N,START+n)}
   if(C.items)STARTITEMS.forEach(k=>S.items[k]=1);
@@ -1904,11 +1904,11 @@ addEventListener('keydown',e=>{
 });
 
 applyCfg();
-// games saved before Dec 20 2026 opened grooves column by column: move each groove, coins and all, to its place in the new order
+// games saved with ov:2 opened grooves row by row from the bottom (tried for a day, Dec 20 2026): move each groove, coins and
+// all, to its place in the column order. Saves with no ov are from before that and already use columns.
 function reorder(g){
-  if(g.ov===2||g.pz){return g}
-  g.ov=2;if(g.open>=N)return g;
-  const old=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)old.push(r*COLS+c);
+  const was=g.ov;g.ov=3;if(was!==2||g.pz||g.open>=N)return g;
+  const old=[];for(let r=ROWS-1;r>=0;r--)for(let c=0;c<COLS;c++)old.push(r*COLS+c);
   for(const k of ['slots','rb','ice','ench','hz','bk'])if(Array.isArray(g[k])){const a=g[k].slice();ORDER.forEach((i,n)=>{g[k][i]=a[old[n]]})}
   return g}
 function start(d){

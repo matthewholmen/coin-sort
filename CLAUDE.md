@@ -33,14 +33,14 @@ An ad-free coin sort / merge puzzle for phones, built as one self-contained page
 - **Settings sheet**: the sliders button opens Vows; the old Tune rows sit under "Advanced settings". Dealer numbers and crunch are no longer in the UI (sim: `--set`).
 - Sim (careful bot, 20–24 seeds): Adventure 4×3 before = level 22; 3×3 now = level 12 with 7 open (6 open: 5–7; 8 open: 13). Tall grooves rank 1 = 11, rank 1 of every vow = 2 (bots don't use the shop's newer items).
 
-## Bosses mode and row order (Dec 20 2026)
+## Bosses mode and groove order (Dec 20 2026)
 Matt: vows made it properly challenging; park progression (sketch: pick a vow after each boss, unlock mechanics across runs) and use the kit we have for unique bosses, all selectable, then sort out progression later.
 - **Bosses mode** (`MODES.boss`, `C.bk` boss, `C.bact` act 1–3): New game → Bosses → pick an act and a boss (`openBosses()`, `#bosses`; the strip under the header reopens it). One fight at level 6/12/18 with all 9 grooves, items on, no shop: fill the bar (`S.bf = {k,act,res,deals}`). Past the limit is overtime, not a loss; a full board is. Wins within the limit are kept in localStorage `coinsort.boss`. Vows apply (not Cursed).
 - **Boss table** `BOSS[k] = [name, rule (≤ 66 characters, it's the hint), [deal limit per act], lay(d)]`. `lay(d)` gives {groove: curse} for deal d; `bossSet()` applies it at the start and at every deal, so layouts can move. Boss curses have `b:1`: they never break and show no dots. Bosses: Miser, Frost, Trickster (no layout) + Mason (diagonal Walls), Conductor (Lanes on the four edges), Weaver (Wall and Lane corners), Turnstile (a One-way row that moves), Tollkeeper (moving Gate, Sticky beside it), Twins (Mirror side columns, one copy per deal or shuttling makes free coins), Vise (Narrow corners), Rot (corners drop a value every deal), Beekeeper (Sticky corners and centre), Jester (4 random curses each deal).
 - Adventure still uses only `ADVBOSS` (Miser, Frost, Trickster). The Miser's limit there is now 8/11/14 by act: the bot met the old flat 9 in 1 of 24 act-3 fights.
 - Learned: Walls are far harsher than any other curse. All-walled, or two walled columns, was never won by the bot. Leave most grooves free to route through.
 - Balance check: `node tools/sim/bosses.js` (~50 s, 6 processes; `--limits` for real overtime).
-- **Grooves open row by row from the bottom left** (ZXC, ASD, QWE), Matt's ask. `reorder()` moves the grooves of saves without `ov:2` so no coins end up locked.
+- **Grooves open column by column, left to right** (QAZ, WSX, EDC). Matt tried rows from the bottom left for a day and switched back: columns felt more natural. `reorder()` converts saves from that day (`ov:2`).
 
 ## Icons (Dec 20 2026)
 - Library: Tabler Icons (MIT, 24×24 stroke; keep the credit comment). Used for Vows (header, New game, one per vow as `v_<vow id>`) and the bag (`ICO.bag`: Bag mode's footer button and mode picker). Copy single paths into `ICO`, add one flat fill, no library loaded. SVGs: `https://unpkg.com/@tabler/icons/icons/outline/<name>.svg`. The deck button outside Bag mode keeps its coin stack.
@@ -51,7 +51,7 @@ Matt: vows made it properly challenging; park progression (sketch: pick a vow af
 - Matt is using this to find the right slots-vs-coins balance (he's asked whether 3×3 is enough challenge). When he settles on numbers, bake them into `DEF`.
 
 ## Rules as built (defaults)
-- Board 4 columns × 3 rows (12 slots), 10 coins per slot, so it maps onto the keyboard. 9 slots open at start (columns 1–3); the rest open down column 4 (`ORDER`; superseded, see "row order" above).
+- Board 4 columns × 3 rows (12 slots), 10 coins per slot, so it maps onto the keyboard. 9 slots open at start (columns 1–3); the rest open down column 4 (`ORDER`).
 - Pacing ("crunch then relief", Dec 18 2026, after Matt found per-level unlocks too easy, "pixel pushing, not puzzle solving"): every `step` (3) levels a new top value arrives, but for `crunch` (2) levels the old lowest value is still dealt too, so there's one extra value to juggle. When the crunch ends the lowest drops out and one groove unlocks (levels 6, 9, 12 by default). Locked grooves show the level they open at. Tune → Unlock grooves: Off / Each level / After crunch. Was 5×3 until Dec 18, 2026.
 - Keyboard (desktop): rows map to QWERT, ASDFG, ZXCVB (3×3 = QWE / ASD / ZXC; 4 rows add the number row on top). Matt briefly tried 123/QWE/ASD and went back to letters only = the grooves in board order (`KEYS`); press one to pick up, another to pour. Space deals, Backspace or Cmd/Ctrl+Z undoes, Esc drops the selection. Key labels and the key legend show only with a mouse/trackpad (`pointer:fine`).
 - Tap a stack to lift its top run of matching coins, tap an empty slot or matching top to pour as many as fit.
