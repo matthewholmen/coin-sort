@@ -267,7 +267,15 @@ footer .deal{flex:1}
 .mode span{font-size:12px;color:var(--mute);line-height:1.3}
 .mode i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--sun);border:1.3px solid var(--ink);border-radius:5px;padding:2px 6px;flex:none}
 .mode:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-#ask .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
+#bosses{z-index:21}
+#bosses .modes{margin:12px 0 0}
+.bactt{display:flex;gap:8px;margin-top:12px}
+.bactt button{flex:1;height:38px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-weight:700}
+.bactt button.on{background:var(--sun)}
+.map strong{font-size:14px;white-space:nowrap}
+#bosses .card{text-align:left;padding:16px 18px 18px}
+#bosses h2{font-size:22px;margin:0}
+#ask .card,#bosses .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
 .mode{position:relative}
 .mode i{position:absolute;top:10px;right:10px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
@@ -315,6 +323,11 @@ footer .deal{flex:1}
   <div id="xdraft"></div>
   </details>
   <div class="row"><button class="big ghost" id="tdef">Reset</button><button class="big deal" id="tgo">New game</button></div>
+</div></div>
+<div class="modal" id="bosses"><div class="card">
+  <div class="th"><h2>Pick a boss</h2><button id="bossx" aria-label="Close">×</button></div>
+  <div class="bactt" id="bacts"></div>
+  <div class="modes" id="blst"></div>
 </div></div>
 <div class="modal" id="news"><div class="card"><h2 id="newsh"></h2><div id="newsl"></div><p id="newss"></p><div class="nbtn"><button class="big ghost" id="newsshop">Shop</button><button class="big deal" id="newsgo">Play on</button></div></div></div>
 <div class="modal" id="shop"><div class="card">
@@ -379,6 +392,7 @@ const MODES={
   adventure:['Adventure','Acts of 6 levels: calm, calm, shop, curses, then a boss.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0}],
   classic:['Classic','Just sort and merge. No shop, items or curses.',{bund:0,frz:0,ench:0,items:0,goals:0,shop:0,par:0,charms:0,haz:0}],
   bag:['Bag','Adventure, plus a bag of coin values you can change any time with your cash.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0,bag:1,vals:3,bagv:2}],
+  boss:['Bosses','Pick any boss and fight it on its own, as hard as act 1, 2 or 3.',{start:9,bund:0,frz:0,ench:1,items:1,goals:0,shop:0,par:5,charms:0,haz:0,unlock:0,bk:'mason',bact:1}],
   puzzle:['Puzzle','Small puzzles that teach one groove at a time. Chapter 1: chain reactions.',{cols:3,rows:2,cap:10,start:6,bund:0,frz:0,ench:1,items:0,goals:0,shop:1,par:0,charms:0,haz:0,unlock:0,puz:1,pzv:2}],
   sandbox:['Sandbox','Everything on at once. Tune it however you like.',{}]};
 DEF.mode='sandbox';DEF.cfgv=3;DEF.vow={}; // cfgv: 3 = the 3×3 board and vows (older saved settings reset at the next new game)
@@ -394,7 +408,7 @@ const VOWS={tall:['Tall grooves','A merge takes 1 more coin.',2],
   price:['Greedy shop','Everything in the shop costs $1 more.',3]};
 const VOWPT=10;
 // a vow only counts where its rule means something (no shop in Classic, no vows in Puzzle)
-const vowOk=(k,c=C)=>!c.puz&&(k==='price'?!!c.shop:k==='fuse'?c.par>0:k==='hold'?c.mode==='adventure'||c.mode==='bag'||c.haz>0||c.frz>0||(c.vow?.curse||0)>0:true);
+const vowOk=(k,c=C)=>!c.puz&&!(c.mode==='boss'&&k==='curse')&&(k==='price'?!!c.shop:k==='fuse'?c.par>0:k==='hold'?c.mode==='adventure'||c.mode==='bag'||c.haz>0||c.frz>0||(c.vow?.curse||0)>0:true);
 const vow=(k,c=C)=>vowOk(k,c)?c.vow?.[k]||0:0;
 const vowPts=(c=C)=>Object.keys(VOWS).reduce((a,k)=>a+vow(k,c),0);
 const modeCfg=m=>({...DEF,...MODES[m][2],mode:m});
@@ -465,11 +479,40 @@ const STOPS=['','','shop','haz','haz','boss'];
 const ADVHAZ=['gate','oneway','wall','sticky','narrow','lane','mirror'];
 // Bosses: [name, rule, deals to beat it in]. Fill the bar within that many deals and the boss gives you a groove
 // ($8 if none are locked); past it you're in overtime and get nothing.
-const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value is dealt.',9],
-  frost:['The Frost','Each deal freezes a groove. Every merge cracks the ice.',7],
-  trick:['The Trickster','Coins are dealt face-down until they reach the top. Tap one to peek.',7]};
-const bossLim=b=>BOSS[b][2]-vow('fuse');
-const adv=()=>C.mode==='adventure'||C.mode==='bag'; // Bag mode plays on the Adventure map
+const BOSS={miser:['The Miser','Piles of only 1–2 coins, and one extra value is dealt.',[8,11,14]],
+  frost:['The Frost','Each deal freezes a groove. Every merge cracks the ice.',[7,7,7]],
+  trick:['The Trickster','Coins are dealt face-down until they reach the top. Tap one to peek.',[7,7,7]],
+  // Dec 20 2026: bosses made of curse layouts. The 4th entry, lay(d), gives {groove: curse} for deal d (0 = the start);
+  // bossSet() puts it on the board at the start and at every deal. These curses never break (S.hz[i].b). Rules ≤ 66 characters
+  // (they're the hint, 2 lines at 320px). For now only the Bosses mode uses them; Adventure draws from ADVBOSS.
+  mason:['The Mason','Walls down the diagonal, one in each row.',[5,7,9],()=>layAll((c,r)=>c===r?'wall':'')],
+  conductor:['The Conductor','The four edges are Lanes: coins only come from above or below.',[5,7,9],()=>layAll((c,r)=>edge(c,r)&&!corner(c,r)?'lane':'')],
+  weaver:['The Weaver','Two corners are walled, the other two are Lanes.',[5,7,9],()=>layAll((c,r)=>!corner(c,r)?'':(c===0)===(r===0)?'wall':'lane')],
+  turnstile:['The Turnstile','One row is One-way. It moves down a row with every deal.',[5,7,9],d=>layAll((c,r)=>r===d%ROWS?'oneway':'')],
+  toll:['The Tollkeeper','The Gate moves every deal, and the grooves beside it are Sticky.',[5,7,9],()=>{
+    const was=open().find(i=>hz(i)==='gate'), full=open().filter(i=>S.slots[i].length&&i!==was);
+    const g=pick(full.length?full:open()), m={[g]:'gate'};for(const j of nbrs(g))m[j]='sticky';return m}],
+  twins:['The Twins','Both side columns are Mirrors. Each copies a coin once a deal.',[4,5,7],()=>layAll(c=>c===0||c===COLS-1?'mirror':'')],
+  vise:['The Vise','The four corners hold only 6 coins, so nothing merges there.',[5,7,10],()=>layAll((c,r)=>corner(c,r)?'narrow':'')],
+  rot:['The Rot','Every deal, coins in the four corners drop one value.',[5,6,8],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
+  bees:['The Beekeeper','Sticky corners and centre. Coins moved there stay till you deal.',[5,7,9],()=>layAll((c,r)=>corner(c,r)||!edge(c,r)?'sticky':'')],
+  jester:['The Jester','Four random curses, reshuffled with every deal.',[5,7,9],()=>{
+    const m={}, gs=open().sort(()=>rng()-.5);
+    for(const t of ADVHAZ.slice().sort(()=>rng()-.5).slice(0,4)){const k=gs.findIndex(i=>t!=='mirror'||isOpen(opp(i)));if(k>=0)m[gs.splice(k,1)[0]]=t}
+    return m}]};
+const ADVBOSS=['miser','frost','trick'];
+const corner=(c,r)=>(c===0||c===COLS-1)&&(r===0||r===ROWS-1);
+const edge=(c,r)=>c===0||c===COLS-1||r===0||r===ROWS-1;
+function layAll(f){const m={};for(const i of open()){const t=f(i%COLS,rowOf(i));if(t)m[i]=t}return m}
+// put the boss's curses for deal d on the board, and lift the ones it no longer has
+function bossSet(d){
+  const b=bossOf(S.level), m=b&&BOSS[b][3]?BOSS[b][3](d):{};
+  for(const i of open()){const h=S.hz[i];
+    if(m[i]){if(!h?.b||h.t!==m[i])S.hz[i]={t:m[i],b:1,lv:0,n:m[i]==='gate'?1:0,d:0}}
+    else if(h?.b)S.hz[i]=null}
+}
+const bossLim=(b,st=S)=>BOSS[b][2][Math.min(actOf(st?.level||1),2)]-vow('fuse'); // deal limits are per act
+const adv=()=>C.mode==='adventure'||C.mode==='bag'||C.mode==='boss'; // Bag mode plays on the Adventure map
 const stopOf=l=>STOPS[(l-1)%ACTLEN];
 const actOf=l=>Math.floor((l-1)/ACTLEN);
 const bossOf=(l,st=S)=>adv()&&stopOf(l)==='boss'&&st?.run?st.run.b[actOf(l)%st.run.b.length]:'';
@@ -478,7 +521,7 @@ const GOALS={make:g=>`Make a ${g.v}`,streak:g=>`Merge ${g.n} times without deali
 // board shape from the config: N grooves of CAP coins; ORDER = the order grooves unlock in
 function shapeCfg(){
   COLS=C.cols;ROWS=C.rows;N=COLS*ROWS;CAP=C.cap+vow('tall');START=Math.max(3,Math.min(C.start,N)-vow('slots'));
-  ORDER=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)ORDER.push(r*COLS+c); // unlock column by column
+  ORDER=[];for(let r=ROWS-1;r>=0;r--)for(let c=0;c<COLS;c++)ORDER.push(r*COLS+c); // unlock row by row, bottom left to top right (ZXC, ASD, QWE)
 }
 
 const rnd=n=>Math.floor(rng()*n);
@@ -600,14 +643,14 @@ function addCoins(st){
   return add;
 }
 // deals past par this level drop one more coin per pile each, up to 3 (Insurance forgives the first)
-const par=st=>{const b=bossOf(st.level,st);return b?bossLim(b)+(st.parx||0):C.par?Math.max(1,C.par+(st.parx||0)-vow('fuse')):0};
+const par=st=>{const b=bossOf(st.level,st);return b?bossLim(b,st)+(st.parx||0):C.par?Math.max(1,C.par+(st.parx||0)-vow('fuse')):0};
 const overtime=st=>{const d=st.dealsLv-(hasC('insure',st)?1:0);return par(st)&&d>=par(st)?Math.min(3,d-par(st)+1):0};
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>rng()-.5)};
 function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz||=Array(N).fill(null);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;
+  st.charms||=[];st.hz||=Array(N).fill(null);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;
   return st;
 }
 function newGoal(){
@@ -649,6 +692,7 @@ function hazards(msg,r){ageHaz();if(rng()<C.haz/100)addHaz(msg,r,pick(HAZKEYS))}
 // Adventure, on arriving at level S.level (l0 = the level just finished): boss result, map hazards, boss intro
 function advStop(msg,r,l0,beat){
   const b=bossOf(l0);
+  for(const i of open())if(S.hz[i]?.b)S.hz[i]=null;
   if(b){
     for(const s of S.slots)for(let p=0;p<s.length;p++)s[p]=unhide(s[p]);
     if(beat){
@@ -659,7 +703,7 @@ function advStop(msg,r,l0,beat){
   }
   ageHaz();
   if(stopOf(S.level)==='haz'){const ks=ADVHAZ.slice().sort(()=>rng()-.5);for(let n=0;n<=Math.min(actOf(S.level),3);n++)addHaz(msg,r,ks[n])}
-  const nb=bossOf(S.level);if(nb)msg.push({ic:nb,red:1,t:`Boss: ${BOSS[nb][0]}`,d:`${BOSS[nb][1]} Beat it in ${par(S)} deals for a reward.`});
+  const nb=bossOf(S.level);bossSet(0);if(nb)msg.push({ic:nb,red:1,t:`Boss: ${BOSS[nb][0]}`,d:`${BOSS[nb][1]} Beat it in ${par(S)} deals for a reward.`});
 }
 // Level-up news: objects {ic: icon key or 'v:N' for a coin, t: title, d: what it means, red} mixed in with the plain toast
 // strings; the page shows them on a card that waits for you (tell()).
@@ -669,6 +713,7 @@ const hzNameOf=l=>{const w=l.split(' ')[0];return w[0]+w.slice(1).toLowerCase()}
 function levelUps(r=[]){
   const msg=[];
   if(C.puz)return msg; // a puzzle has its own goal: no XP levels
+  if(S.bf){if(S.xp>=need(S.level)&&!S.bf.res)Object.assign(S.bf,{res:'win',deals:S.dealsLv});return msg} // Bosses mode: one level, one fight
   let shop=false;
   while(S.xp>=need(S.level)&&!(C.goals===2&&S.goal&&!S.goal.done)){
     const p0=par(S), beat=S.dealsLv<=p0; // par of the level just finished (a boss's deal limit)
@@ -795,15 +840,18 @@ function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false
 // a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
 function newState(pn=0){
   if(C.puz)return puzStart(pn); // Puzzle mode: puzzle pn's board (returns S, not the deal counts)
-  S=norm({slots:Array.from({length:N},()=>[]),open:START,level:C.lv0||1,xp:0,best:1,merges:0,over:false});
+  S=norm({ov:2,slots:Array.from({length:N},()=>[]),open:START,level:C.mode==='boss'?C.bact*ACTLEN:C.lv0||1,xp:0,best:1,merges:0,over:false});
   // starting past level 1: open the grooves you'd have by then (one per boss passed on the map, else by the unlock rule)
   if(S.level>1){let n=0;if(adv())n=actOf(S.level);else for(let l=2;l<=S.level;l++)if(unlocksAt(l))n++;S.open=Math.min(N,START+n)}
   if(C.items)STARTITEMS.forEach(k=>S.items[k]=1);
   if(C.shop)S.cash=C.cash0;
-  if(adv())S.run={b:Object.keys(BOSS).sort(()=>rng()-.5)};
+  if(adv())S.run={b:ADVBOSS.slice().sort(()=>rng()-.5)};
+  if(C.mode==='boss'){S.run={b:[C.bk]};S.bf={k:C.bk,act:C.bact,res:null,deals:0}}
   if(C.ench){const g=open().sort(()=>rng()-.5);S.ench[g[0]]='gold';S.ench[g[1]]=pick(enchPool().filter(k=>k!=='gold'))}
   S.goal=newGoal();
+  bossSet(0);
   const a=addCoins(S), b=addCoins(S);
+  if(bossOf(S.level)==='toll')bossSet(0); // the Gate needs coins in it
   for(const i in b)a[i]=(a[i]||0)+b[i];
   for(const s of S.slots)for(const x of s)S.best=Math.max(S.best,V(x)); // a game started past level 1 already has higher coins
   return a;
@@ -833,6 +881,8 @@ function pourCount(f,t){
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
 // goal progress outside a merge (moves, items): reward and level up right away
+// the Twins' Mirrors copy once per deal, or shuttling coins between them would make free ones forever
+const mirrorDone=i=>!!(S.hz[i].b&&S.hz[i].n);
 const coppers=()=>S.slots.concat([S.tray||[]]).reduce((a,s)=>a+s.filter(x=>K(x)===8).length,0);
 function goalEv(ev){const m=track(ev);if(m.length)m.push(...levelUps());return m}
 function doMove(f,t,n){
@@ -852,8 +902,8 @@ function doMove(f,t,n){
   if(hasC('steady')&&C.shop&&++S.steady%5===0){S.cash++;out.push('Steady hand +$1')}
   S.rb=S.rb.map(x=>Math.max(0,x-1));
   // a pour into a Mirror drops one more coin of that value on the groove opposite, if it has room
-  const add={}, o=hz(t)==='mirror'?opp(t):-1;
-  if(o>=0&&tv&&isOpen(o)&&!frozen(o)&&roomOf(o)>0){S.slots[o].push(tv);add[o]=1;out.push('Mirror')}
+  const add={}, o=hz(t)==='mirror'&&!mirrorDone(t)?opp(t):-1;
+  if(o>=0&&tv&&isOpen(o)&&!frozen(o)&&roomOf(o)>0){S.slots[o].push(tv);add[o]=1;S.hz[t].n=1;out.push('Mirror')}
   reveal();
   const res=out.concat(goalEv({bundles:dst.slice(-n).filter(v=>v<0).length/3}));
   res.add=add; // coins that appeared somewhere other than the pour (for the UI to animate)
@@ -866,8 +916,9 @@ function dealTick(){
     const s=S.slots[i], h=S.hz[i];
     for(let p=s.length-1;p>=0;p--){const g=GH(s[p]);if(g===1)s.splice(p,1);else if(g)s[p]+=s[p]<0?1000:-1000}
     const l=s.length-1;if(l>=0&&K(s[l])===5){s[l]=shift(s[l],1);S.best=Math.max(S.best,V(s[l]))}
-    if(h){h.n=h.t==='shrink'?h.n:h.t==='gate'?1:0;if(h.t==='decay'&&++h.d%3===0)S.slots[i]=s.map(x=>V(x)>1?shift(x,-1):x)}
+    if(h){h.n=h.t==='shrink'?h.n:h.t==='gate'?1:0;if(h.t==='decay'&&(h.b||++h.d%3===0))S.slots[i]=s.map(x=>V(x)>1?shift(x,-1):x)}
   }
+  if(bossOf(S.level))bossSet(S.dealsLv+1);
 }
 function doDeal(){noteAims();dealTick();S.shop=null;const add=addCoins(S);S.dealsLv++;
   // the Frost freezes a groove at each deal (never more than 3 at once)
@@ -973,7 +1024,7 @@ function doMerge(r=mergeable(),keep={}){
   // (not the groove the Frost just froze: the deal's own auto-merges would melt it before you saw it)
   open().forEach(i=>{if(frozen(i)&&i!==S.fz){S.ice[i]=Math.max(0,S.ice[i]-r.length*(hasC('frost')?2:1));if(!S.ice[i]){thawed++;if(hasC('frost')&&C.shop)S.cash+=2}}});
   // and wears every curse down by the same amount
-  for(const i of open()){const h=S.hz[i];if(h&&(h.lv-=r.length*(hasC('frost')?2:1))<=0){msg.push(`${hzName(h.t)} broken`);S.hz[i]=null}}
+  for(const i of open()){const h=S.hz[i];if(h&&!h.b&&(h.lv-=r.length*(hasC('frost')?2:1))<=0){msg.push(`${hzName(h.t)} broken`);S.hz[i]=null}}
   if(thawed)msg.unshift('Thawed');
   reveal();
   msg.push(...track({merged,thawed}),...levelUps(r));
@@ -981,6 +1032,7 @@ function doMerge(r=mergeable(),keep={}){
 }
 // game over: no room for a deal anywhere, nothing to merge, no item or shop offer that could help
 function isOver(){
+  if(S.bf?.res)return true; // the boss is beaten
   if(C.puz)return false; // a puzzle ends on its goal or its move limit (UI: puzCheck)
   const free=open().filter(i=>!frozen(i)), it=S.items;
   if(free.some(i=>dealable(i))||free.some(i=>ready(S.slots[i])))return false;
@@ -1116,7 +1168,7 @@ const savePR=()=>{try{localStorage.setItem('coinsort.puz',JSON.stringify(PR))}ca
 // best score per mode, kept apart from the game
 let HI={};try{HI=JSON.parse(localStorage.getItem('coinsort.hi'))||{}}catch(e){}
 const num=n=>n.toLocaleString('en-US');
-function hiScore(){if(C.puz||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem('coinsort.hi',JSON.stringify(HI))}catch(e){}return true}
+function hiScore(){if(C.puz||C.mode==='boss'||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem('coinsort.hi',JSON.stringify(HI))}catch(e){}return true}
 const scoreLine=()=>`Score ${num(S.score)}${vowPts()?` · +${vowPts()*VOWPT}% from vows`:''}`;
 const pzOk=k=>k===0||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
 const pzNext=()=>{const k=PZL.findIndex(P=>PR.best[P.id]==null);return k<0?0:k};
@@ -1176,9 +1228,9 @@ function tell(m){
 }
 function drawNews(){
   const on=!!news&&!S.over&&S.won!==1;$('news').classList.toggle('on',on);if(!on)return;
-  $('newsh').textContent=`Level ${S.level}`;
+  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':'Play on';
   $('newsl').innerHTML=news.filter(x=>!x.lv).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${x.t}</strong><span>${x.d}</span></div></div>`).join('');
-  $('newss').textContent=scoreLine();
+  $('newss').textContent=bm?'':scoreLine();
   $('newsshop').style.display=S.shop?'':'none';
 }
 // closing is ignored for the first 350 ms, so a tap meant for the board can't dismiss it
@@ -1246,8 +1298,23 @@ function newGame(){
   if(C.puz)return puzGo(pzNext());
   const a=newState();
   sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;
+  if(C.mode==='boss'){const [,rule,,lay]=BOSS[C.bk];newsT=Date.now();
+    news=[{ic:C.bk,red:1,t:'The rule',d:rule+(lay?' These curses don’t break.':'')},{ic:'gold',t:`Fill the bar in ${par(S)} deals`,d:'Every merge fills it. Past the limit, deals drop extra coins.'}]}
   render(a);save();
 }
+// ---- Bosses mode: the picker. BF = fights won within the deal limit, {boss: {act: fewest deals}}, kept apart from the game
+let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem('coinsort.boss'))||{}}catch(e){}
+function drawBosses(){
+  $('bacts').innerHTML=[1,2,3].map(a=>`<button data-act="${a}" class="${a===pickAct?'on':''}">Act ${a}</button>`).join('');
+  $('blst').innerHTML=Object.entries(BOSS).map(([k,[n,d,,lay]])=>{const w=BF[k]?.[pickAct];
+    return `<button class="mode" data-boss="${k}">${ico(k)}<div><strong>${n}</strong><span>${d}</span></div>${w!=null?`<i>✓ ${w} deal${w===1?'':'s'}</i>`:''}</button>`}).join('');
+}
+function openBosses(){pickAct=C.mode==='boss'?C.bact:pickAct;drawBosses();$('bosses').classList.add('on')}
+$('bacts').onclick=e=>{const b=e.target.closest('[data-act]');if(b){pickAct=+b.dataset.act;drawBosses()}};
+$('blst').onclick=e=>{const b=e.target.closest('[data-boss]');if(!b)return;
+  C={...(C.mode==='boss'?C:modeCfg('boss')),vow:{...C.vow},bk:b.dataset.boss,bact:pickAct};saveCfg();applyCfg();
+  $('bosses').classList.remove('on');newGame()};
+$('bossx').onclick=()=>$('bosses').classList.remove('on');
 $('shopgo').onclick=closeShop;
 
 // a strap across a bundled coin: filled band, outlined only along its length so it reads as one tie across 3 coins
@@ -1354,6 +1421,11 @@ const ICO={
   mirror:'<path d="M12 2.5v19" stroke-dasharray="2.2 2.2"/><path d="M9.5 5.5 3 18.5h6.5z" fill="#f4a3a0"/><path d="M14.5 5.5 21 18.5h-6.5z" fill="#fffaf2"/>',
   magnet:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#e46b5c"/><path d="M4.5 7.5h5M14.5 7.5h5"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#fffaf2" stroke="none"/>',
 };
+// bosses made of one curse borrow its icon
+Object.assign(ICO,{mason:ICO.wall,conductor:ICO.lane,turnstile:ICO.oneway,toll:ICO.gate,twins:ICO.mirror,vise:ICO.narrow,rot:ICO.decay,bees:ICO.sticky,
+  weaver:'<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/><rect x="8" y="8" width="8" height="8" fill="#f4a3a0"/>',
+  jester:'<path d="M4 17 2.5 7l5.5 4L12 4l4 7 5.500-4L20 17z" fill="#c9b0ec"/><path d="M4 20.500h16"/><circle cx="12" cy="3.500" r="1.300" fill="#f2cf6b"/>',
+  boss:'<path d="M12 3a8 8 0 0 0-8 8c0 3 1.500 4.800 3.500 6v3.500h9V17c2-1.200 3.500-3 3.500-6a8 8 0 0 0-8-8z" fill="#fffaf2"/><circle cx="9" cy="11.500" r="1.900" fill="'+INK+'"/><circle cx="15" cy="11.500" r="1.900" fill="'+INK+'"/><path d="M12 17.500v3"/>'});
 // a flat coin chip with its number, for offers and the bag sheet (Gold values get a star, short merges a corner tag; same marks as on the coins)
 function vchip(v){const [c,t]=pal(v), b=C.bag?vb(v):{};
   return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${c}" stroke="${INK}" stroke-width="1.4"/>`
@@ -1411,8 +1483,8 @@ function bookData(){
       Object.keys(DECK).map(k=>row(coin(DECK[k]),SHOP[k][1],SHOP[k][2].replace(/ Dealt once a level\.$/,''),'$'+SHOP[k][3]))],
     upgrades:['Shop upgrades that change the board for the rest of the run.',
       ['parx','ench','groove'].map(k=>row(ico(k),SHOP[k][1],SHOP[k][2],'$'+SHOP[k][3]))],
-    bosses:['Adventure: every 6th level is a boss with one rule. Beat it within its deal limit to open a groove.',
-      Object.entries(BOSS).map(([k,[n,r,lim]])=>row(ico(ICO[k]?k:'frost'),n,r,`${lim} deals`,1))],
+    bosses:['Each boss has one rule. Fill the bar within its deal limit to beat it. Adventure has the Miser, the Frost and the Trickster; fight any of them in Bosses mode. A boss’s curses don’t break.',
+      Object.entries(BOSS).map(([k,[n,r,lim]])=>row(ico(k),n,r,`${lim[0]===lim[2]?lim[0]:lim[0]+'–'+lim[2]} deals`,1))],
     bag:['Bag mode: changes you buy for one value, any time, from the bag button.',[
       row(vchip(4),'Fewer','That value comes out half as often.','$3'),
       row(vchip(4),'More','That value comes out twice as often.','$2'),
@@ -1460,7 +1532,7 @@ function laneSVG(i,add,kind){
   // and softens every other groove until this deal's first pour has gone through it
   const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&!!blocked(sel,i), soft=sel<0&&!armed&&gs.length&&!gs.includes(i);
   const stuck=h?.t==='sticky'&&h.n; // honey over the coins
-  let g=`<g class="lane${ready(s)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}${gs.includes(i)?' glow':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${s.length?s.length+' coins, top '+top(s):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+', breaks after '+h.lv+' more merge'+(h.lv>1?'s':''):''}${i===sel?', selected':''}">`
+  let g=`<g class="lane${ready(s)&&!ice?' rdy':''}${ice?' ice':''}${dim?' dim':soft?' soft':''}${gs.includes(i)?' glow':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${s.length?s.length+' coins, top '+top(s):'empty'}${ice?', frozen for '+ice+' merges':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`
     +poly(o,floor,en?en[1]:'#e3d5c1')+(rb?RAIN.map((c,n)=>`<polygon points="${pts(o,[[-2,-2+n*bw,0],[L+2,-2+n*bw,0],[L+2,-2+(n+1)*bw,0],[-2,-2+(n+1)*bw,0]])}" fill="${c}"/>`).join('')+poly(o,floor,'none'):'')+(h?`<polygon points="${pts(o,[[0,0,0],[L,0,0],[L,WD,0],[0,WD,0]])}" fill="#8f2b3514" stroke="#8f2b35" stroke-width="1.8" stroke-dasharray="5 3"/>`:'')
     +(h?.t==='oneway'?[.2,.45,.7,.95].map(f=>{const x=L*f;return `<polyline points="${pts(o,[[x+7,WD*.22,0],[x,WD*.5,0],[x+7,WD*.78,0]])}" fill="none" stroke="#8f2b35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`}).join(''):'')
     +(h?.t==='wall'?poly(o,[[-2,-3,0],[L+2,-3,0],[L+2,-3,HC*.7],[-2,-3,HC*.7]],'#e7b3b3')+`<polyline points="${pts(o,[[-2,-3,HC*.35],[L+2,-3,HC*.35]])}" fill="none" stroke="${INK}" stroke-width=".8"/>`:'')
@@ -1495,7 +1567,7 @@ function laneSVG(i,add,kind){
   // enchantment name runs along the groove's front-left edge, drawn last so coins never hide it
   // enchantment / rainbow / hazard: icons and a name along the groove's front-left edge, drawn last so coins never hide it
   const ics=[rb?'rainbow':en?S.ench[i]:'',h?h.t:''].filter(Boolean);
-  if(ics.length){const dots=h?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':HAZ[h.t][0]
+  if(ics.length){const dots=h&&!h.b?Math.max(breakN(),h.lv):0, lab=h?gs.includes(i)?'USE FIRST':HAZ[h.t][0]
       :rb?`WILD · ${rb} MOVE${rb>1?'S':''}`:S.ench[i]==='magnet'&&top(s)?`MAGNET · ${top(s)}s`:S.ench[i]==='bank'&&C.shop?`BANK · NEXT +$${S.bk[i]+1}`:en[0];
     g+=`<g transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) matrix(.866,.5,0,1,0,0)">`+ics.map((k,n)=>`<svg x="${n*12-1}" y="-1" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`).join('')
     // a curse's countdown: one dot per merge it takes to break, emptied as you merge
@@ -1504,7 +1576,7 @@ function laneSVG(i,add,kind){
   return g+'</g>';
 }
 // is groove i the one opposite an open Mirror? (drawn with a dashed red outline: Mirror copies land here)
-const mirrored=i=>open().some(j=>hz(j)==='mirror'&&opp(j)===i);
+const mirrored=i=>open().some(j=>hz(j)==='mirror'&&!mirrorDone(j)&&opp(j)===i);
 const mid=i=>P(origin(i),L/2,WD/2,HC*.4); // a groove's middle on screen
 // arrows between grooves: where a Spring or Echo merge would land right now (live, from the groove's top value),
 // and the chevrons that say a Lane only takes coins from above and below
@@ -1531,7 +1603,7 @@ function overSVG(late){
   const ch=(x,y,d)=>`<polyline points="${(x-6).toFixed(1)},${(y-3*d).toFixed(1)} ${x.toFixed(1)},${(y+3*d).toFixed(1)} ${(x+6).toFixed(1)},${(y-3*d).toFixed(1)}" fill="none" stroke="#8f2b35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const i of open())if(hz(i)==='lane'){const o=origin(i), [x]=mid(i), [bx,by]=P(o,L+10,WD*.45,0);g+=ch(x,P(o,0,0,HC)[1]-7,1)+ch(bx,by,-1)}
   // the groove a Mirror copies onto: a red badge by its front corner
-  for(const j of open())if(hz(j)==='mirror'&&isOpen(opp(j))){const [x,y]=P(origin(opp(j)),L+9,WD*.5,0);
+  for(const j of open())if(hz(j)==='mirror'&&!mirrorDone(j)&&isOpen(opp(j))){const [x,y]=P(origin(opp(j)),L+9,WD*.5,0);
     g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#f4a3a0" stroke="#8f2b35" stroke-width="1.4"/><svg x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO.mirror}</svg>`}
   return `<g class="over${late?' late':''}" pointer-events="none">${g}</g>`;
 }
@@ -1567,7 +1639,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Your deck, ${S.pile.length} special coin${S.pile.length===1?'':'s'} left this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
-  $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?HAZ[sh.t][1]:sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  $('hint').textContent=armed?(armA>=0?'Now tap the groove to swap with':ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:HAZ[sh.t][1]):sel===TR?'Tap a groove to empty the tray onto':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?ENCH[S.ench[sel]][2]
     :sel>=0?'Tap an empty groove or a matching coin'
     :gates().length?'Gate: your first move this deal must go into it or out of it':pz?PZL[S.pz.n].rule:bk?BOSS[bk][1]:S.merges>2?'Tap a hidden coin to peek at it':'Tap a pile, then tap where it goes';
@@ -1580,6 +1652,9 @@ function render(add={},kind='in'){
   const fx=pz&&PZL[S.pz.n].fixed;$('again2').style.display=res&&!(fx&&res==='lose')?'':'none';
   if(res)$('again2').textContent=res==='win'?(fx?'Play it again':'New board'):'New board';
   if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`+(adv()?` Act ${actOf(S.level)+1}.`:'')+` ${scoreLine()}. `+(newHi?'New best!':`Best: ${num(HI[C.mode]||0)}.`);
+  if(S.over&&S.bf){const f=S.bf, l=par(S), n=BOSS[f.k][0];$('overh').textContent=f.res?`You beat ${n}`:`${n} wins`;
+    $('overt').textContent=f.res?(f.deals<=l?`In ${f.deals} of ${l} deals, act ${f.act}.`:`It took ${f.deals} deals, ${f.deals-l} over the limit of ${l}.`):`No room left. You filled ${Math.floor(S.xp/need(S.level)*100)}% of the bar.`;
+    $('again').textContent='Fight again';$('again2').textContent='Pick another boss';$('again2').style.display=''}
   if(win)$('overt').textContent=`You beat all ${ACTS} bosses. Keep going for a higher coin: the bosses come round again.`;
   if(res){const p=S.pz;$('overt').textContent=res==='win'?`In ${p.mv} move${p.mv>1?'s':''}. `+(p.mv<=p.par?'That’s the fewest possible.':`It can be done in ${p.par}.`)+(p.n===PZL.length-1?' Chapter complete! More chapters to come.':'')
     :`Goal: ${pzGoalLong()}, in ${p.lim} move${p.lim>1?'s':''}. Try again, or get a new board.`}
@@ -1592,6 +1667,7 @@ function drawMap(){
     m.innerHTML=`<small>Puzzles</small><span class="nodes">${PZL.map((P,k)=>`<i class="nd${k===S.pz.n?' now':PR.best[P.id]!=null?' ok':pzOk(k)?'':' lk'}" data-pz="${k}" title="${P.t}">${PR.best[P.id]!=null&&k!==S.pz.n?'✓':k+1}</i>`).join('')}</span><em>${PZL[S.pz.n].t}</em>`;return}
   if(!adv()||!S.run){m.innerHTML='';m.className='map';return}
   const a=actOf(S.level), b=S.run.b[a%S.run.b.length], bk=bossOf(S.level);
+  if(S.bf){m.className='map boss';m.innerHTML=`<small>Act ${S.bf.act}</small><span class="nodes"><i class="nd bs now">${ico(b)}</i></span><strong>${BOSS[b][0]}</strong><em>${Math.max(0,par(S)-S.dealsLv)} deals left</em>`;return}
   const nodes=STOPS.map((st,n)=>{const l=a*ACTLEN+n+1;
     return `<i class="nd${l<S.level?' past':l===S.level?' now':''}${st==='haz'?' hz':st==='boss'?' bs':''}" title="Level ${l}">${st==='shop'?ico('shop'):st==='boss'?ico(b):l}</i>`}).join('');
   const st=stopOf(S.level), left=a*ACTLEN+ACTLEN-S.level;
@@ -1601,6 +1677,7 @@ function drawMap(){
 }
 $('map').onclick=e=>{if(C.puz&&S.pz){const b=e.target.closest('[data-pz]'), k=b?+b.dataset.pz:S.pz.n;
     if(k===S.pz.n){pzCard=true;return render()}if(!pzOk(k))return toast('Solve the one before it first');return puzGo(k)}
+  if(S.bf)return openBosses();
   if(!S.run)return;const b=S.run.b[actOf(S.level)%S.run.b.length];toast(`${BOSS[b][0]}: ${BOSS[b][1]} Beat it in ${bossLim(b)} deals for a new groove.`)};
 function drawModes(){
   vowTotal($('askv'),C);
@@ -1608,6 +1685,7 @@ function drawModes(){
 }
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='boss'){$('ask').classList.remove('on');return openBosses()}
   if(m!==C.mode){C={...modeCfg(m),vow:{...C.vow}};saveCfg();applyCfg()}
   $('ask').classList.remove('on');newGame()};
 const el=i=>board.querySelector(`[data-i="${i}"]`);
@@ -1681,7 +1759,12 @@ function deal(){
   render(add);save();if(S.fz>=0)toast('The Frost froze a groove');
   if(!autoMerge(650))checkOver();
 }
-function checkOver(){if(C.puz)return puzCheck();S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){newHi=hiScore();render();save()}}
+function checkOver(){if(C.puz)return puzCheck();
+  if(S.bf?.res&&!S.over){ // beaten: a beat to see the last merge land, then the result
+    const S0=S, d=S.bf.deals;busy=true;
+    if(d<=par(S)){const o=BF[S.bf.k]=BF[S.bf.k]||{};o[S.bf.act]=Math.min(o[S.bf.act]??99,d);try{localStorage.setItem('coinsort.boss',JSON.stringify(BF))}catch(e){}}
+    setTimeout(()=>{busy=false;if(S!==S0)return;S.over=true;render();save()},800);return}
+  S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){newHi=hiScore();render();save()}}
 let newHi=false; // the finished game set a new best score
 function autoMerge(wait){
   if(!mergeable().length)return false;
@@ -1790,11 +1873,11 @@ $('again').onclick=()=>{const r=C.puz&&S.pz?.res;
   if(r==='win')return puzGo(S.pz.n<PZL.length-1?S.pz.n+1:0);
   if(r==='lose'){puzReset();undo=null;return render(),save()}
   if(S.won===1&&!S.over){S.won=2;save();newsT=0;render()}else newGame()};
-$('again2').onclick=()=>{if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;render();save()}else puzGo(S.pz.n)}};
+$('again2').onclick=()=>{if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(e.key==='Escape'){closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
   if(newsOn()){if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('#news button'))return;e.preventDefault();closeNews()}return}
-  if(e.defaultPrevented||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
+  if(e.defaultPrevented||$('bosses').classList.contains('on')||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
   if(e.key==='p'&&S.shop){openShop();return}
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();$('undo').click();return}
@@ -1805,8 +1888,15 @@ addEventListener('keydown',e=>{
 });
 
 applyCfg();
+// games saved before Dec 20 2026 opened grooves column by column: move each groove, coins and all, to its place in the new order
+function reorder(g){
+  if(g.ov===2||g.pz){return g}
+  g.ov=2;if(g.open>=N)return g;
+  const old=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)old.push(r*COLS+c);
+  for(const k of ['slots','rb','ice','ench','hz','bk'])if(Array.isArray(g[k])){const a=g[k].slice();ORDER.forEach((i,n)=>{g[k][i]=a[old[n]]})}
+  return g}
 function start(d){
-  const g=valid(d?.S)?d.S:load();
+  const g=valid(d?.S)?reorder(d.S):(x=>x&&reorder(x))(load());
   if(g){S=norm(g);if(!('goal' in S))S.goal=newGoal();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])))}else newGame();
 }
 const h=window.claude?.hot;

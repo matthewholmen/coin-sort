@@ -65,3 +65,7 @@ Careful bot, Adventure, median level (p10–p90), 20–24 seeds. Old rules: 4×3
 New rules, 3×3: 6 open 5, 7 open 10, 8 open 13; starting at top value 3: 6 open 7, **7 open 12 (11–17), the new default**.
 Other modes on the new default: Classic 17, Sandbox 18, Bag 14. Vows: Tall grooves 1 = 11; rank 1 of all eight = 2.
 Echo/Spring landings in random play: 12,244 of 12,336 on the arrow shown before the move; the rest had a covered or full target, or were a bonus echo that no longer fit.
+
+## Dec 20 2026: bosses (tools/sim/bosses.js, careful bot, no overtime, 17–18 fights each)
+Fights won, act 1 / 2 / 3: Miser 18/18/18, Trickster 18/18/17, Rot 17/17/17, Twins 17/17/11, Frost 18/17/3, Beekeeper 17/13/2, Tollkeeper 15/9/0, Vise 15/8/1, Jester 16/8/1, Conductor 17/5/0, Turnstile 17/5/0, Mason 18/2/0, Weaver 12/1/0.
+The bot looks one move ahead and hardly uses items, so a 0 means hard, not impossible. No human results yet.
