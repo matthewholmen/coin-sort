@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Coin sort</title>
+<title>Tenfold</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Coin Sort">
+<meta name="apple-mobile-web-app-title" content="Tenfold">
+<script>const NAME='Tenfold',DEV=!!window.claude||/\/dev(\/|$)/.test(location.pathname),PFX=DEV?'coinsort.':'tenfold.'; // DEV: the working copy (own saves, everything on); live: the campaign only
+if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else document.documentElement.className='live'</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,6 +27,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 18px)}
 small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 
+html.live #undo,html.live #tuneb,html.live #askv{display:none}
 header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;align-items:center;gap:12px}
 @media (max-width:380px){header{gap:7px}header .menu{width:28px}}
 @media (max-width:340px){header{gap:4px}header .menu{width:24px}.menu svg{width:20px;height:20px}}
@@ -383,7 +386,7 @@ footer .deal{flex:1}
 
 <script>
 {
-const KEY='coinsort.v3', CFGKEY='coinsort.cfg';
+const KEY=PFX+'v3', CFGKEY=PFX+'cfg';
 // RULES ─ the game's logic, with no DOM: state in S, config in C. tools/sim/ loads this block straight out of
 // this file and plays it with bots, so keep it free of document, window, render, toast and localStorage, and draw
 // every random number from rng() (the sim seeds it).
@@ -1277,14 +1280,15 @@ function puzReset(){
 // END RULES
 
 const saveCfg=()=>{try{localStorage.setItem(CFGKEY,JSON.stringify(C))}catch(e){}};
-try{const saved=JSON.parse(localStorage.getItem(CFGKEY))||{};if(!('crunch' in saved))delete saved.unlock;
+try{const saved=DEV?JSON.parse(localStorage.getItem(CFGKEY))||{}:{}; // live ignores saved settings: it only plays its own mode
+  if(!('crunch' in saved))delete saved.unlock;
   if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved);
   if(C.mode==='bag'&&C.bagv!==2)C=modeCfg('bag'); // the first Bag preset had no items, charms or enchanted grooves
   if(C.mode==='puzzle'&&C.pzv!==2)C=modeCfg('puzzle'); // the first Puzzle mode (one big board, every groove enchanted) is gone
   // a first visit starts in Adventure. Settings from before the 3×3 board and vows (no cfgv) stay for the game in progress;
   // the next new game loads the mode's new preset (freshCfg). A save with no settings is a default game from back then.
   const had=localStorage.getItem(CFGKEY), old=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(!had&&!old){C=modeCfg('adventure');saveCfg()}
+  if(!DEV||!had&&!old){C=modeCfg('adventure');saveCfg()}
   else if(!('cfgv' in saved)&&C.mode!=='puzzle'){C.cfgv=0;if(!had){C={...C,...modeCfg(old.run?'adventure':'sandbox'),cfgv:0};if(old.slots?.length===12)C.cols=4}}}catch(e){}
 let KEYS,COLW,ROWH,T,VBH,SC;
 // a groove's own units, the same on every board; SC scales them to the column width
@@ -1306,12 +1310,12 @@ let sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
 let armA=-1, rw=null, shopOn=false, offer=-1, shopT=0;
 // Puzzle mode: PR = progress kept across games ({best: {id: fewest pours}}), pzCard = the intro card is showing
 let PR={best:{}}, pzCard=false;
-try{PR={best:{},...JSON.parse(localStorage.getItem('coinsort.puz'))}}catch(e){}
-const savePR=()=>{try{localStorage.setItem('coinsort.puz',JSON.stringify(PR))}catch(e){}};
+try{PR={best:{},...JSON.parse(localStorage.getItem(PFX+'puz'))}}catch(e){}
+const savePR=()=>{try{localStorage.setItem(PFX+'puz',JSON.stringify(PR))}catch(e){}};
 // best score per mode, kept apart from the game
-let HI={};try{HI=JSON.parse(localStorage.getItem('coinsort.hi'))||{}}catch(e){}
+let HI={};try{HI=JSON.parse(localStorage.getItem(PFX+'hi'))||{}}catch(e){}
 const num=n=>n.toLocaleString('en-US');
-function hiScore(){if(C.puz||C.mode==='boss'||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem('coinsort.hi',JSON.stringify(HI))}catch(e){}return true}
+function hiScore(){if(C.puz||C.mode==='boss'||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem(PFX+'hi',JSON.stringify(HI))}catch(e){}return true}
 const scoreLine=()=>`Score ${num(S.score)}${vowPts()?` · +${vowPts()*VOWPT}% from vows`:''}`;
 const pzOk=k=>!!PZL[k].free||k===chapOf(k)[0]||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
 const pzNext=(ch=PR.ch)=>{const in_=P=>!ch||P.ch===ch, k=PZL.findIndex(P=>in_(P)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
@@ -1348,7 +1352,7 @@ function applyCfg(){
   COLW=VBW/COLS;SC=COLW/120;T=L/CAP;
   ROWH=(HC+.5*(L+WD))*SC+36;VBH=Math.ceil(ROWS*ROWH+22); // +22: room under the bottom row's trays
   board.setAttribute('viewBox',`0 0 ${VBW} ${VBH}`);board.style.width=`min(100cqw,100cqh*${VBW}/${VBH})`;
-  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · `+(C.puz?'Space restarts · Backspace undoes':'Space deals · Backspace undoes · P opens the shop');
+  $('keys').textContent=`Keys ${KEYS[0].toUpperCase()}–${KEYS[N-1].toUpperCase()} pick grooves · `+(C.puz?'Space restarts'+(DEV?' · Backspace undoes':''):'Space deals'+(DEV?' · Backspace undoes':'')+' · P opens the shop');
 }
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -1471,7 +1475,7 @@ function newGame(){
   render(a);save();
 }
 // ---- Bosses mode: the picker. BF = fights won within the deal limit, {boss: {act: fewest deals}}, kept apart from the game
-let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem('coinsort.boss'))||{}}catch(e){}
+let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem(PFX+'boss'))||{}}catch(e){}
 function drawBosses(){
   $('bacts').innerHTML=[1,2,3].map(a=>`<button data-act="${a}" class="${a===pickAct?'on':''}">Act ${a}</button>`).join('');
   $('blst').innerHTML=Object.entries(BOSS).map(([k,[n,d,,lay]])=>{const w=BF[k]?.[pickAct];
@@ -1999,10 +2003,10 @@ $('map').onclick=e=>{if(C.puz&&S.pz){const b=e.target.closest('[data-pz]'), k=b?
   if(!S.run)return;const b=S.run.b[actOf(S.level)%S.run.b.length];toast(`${BOSS[b][0]}: ${BOSS[b][1]} Beat it in ${bossLim(b)} deals for a new groove.`)};
 function drawModes(){
   vowTotal($('askv'),C);
-  $('modes').innerHTML=Object.entries(MODES).map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico(k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('');
+  $('modes').innerHTML=Object.entries(MODES).filter(([k])=>DEV||k==='adventure').map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico(k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('');
 }
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
-$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(!DEV&&m!=='adventure')return;
   if(m==='boss'){$('ask').classList.remove('on');return openBosses()}
   if(m!==C.mode){C={...modeCfg(m),vow:{...C.vow}};saveCfg();applyCfg()}
   $('ask').classList.remove('on');newGame()};
@@ -2109,7 +2113,7 @@ function deal(){
 function checkOver(){if(C.puz)return puzCheck();
   if(S.bf?.res&&!S.over){ // beaten: a beat to see the last merge land, then the result
     const S0=S, d=S.bf.deals;busy=true;
-    if(d<=par(S)){const o=BF[S.bf.k]=BF[S.bf.k]||{};o[S.bf.act]=Math.min(o[S.bf.act]??99,d);try{localStorage.setItem('coinsort.boss',JSON.stringify(BF))}catch(e){}}
+    if(d<=par(S)){const o=BF[S.bf.k]=BF[S.bf.k]||{};o[S.bf.act]=Math.min(o[S.bf.act]??99,d);try{localStorage.setItem(PFX+'boss',JSON.stringify(BF))}catch(e){}}
     setTimeout(()=>{busy=false;if(S!==S0)return;S.over=true;render();save()},800);return}
   S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){newHi=hiScore();render();save()}}
 let newHi=false; // the finished game set a new best score
@@ -2265,7 +2269,7 @@ function valid(d){return d&&Array.isArray(d.slots)&&d.slots.length===N&&typeof d
 board.addEventListener('click',e=>{const l=e.target.closest('.lane[data-i]');if(!l)return;const c=e.target.closest('.c');tap(+l.dataset.i,c?+c.dataset.j:null)});
 board.addEventListener('keydown',e=>{const l=e.target.closest('.lane[data-i]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+l.dataset.i,null)}});
 $('deal').onclick=deal;
-$('undo').onclick=()=>{if(!undo||busy)return;S=norm(JSON.parse(undo));S.steady=0;undo=null;sel=-1;peek=null;armed=null;armA=-1;render();save()};
+$('undo').onclick=()=>{if(!DEV||!undo||busy)return;S=norm(JSON.parse(undo));S.steady=0;undo=null;sel=-1;peek=null;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
   if(busy||S.over||shopOn)return;
   if(S.pick.length)return toast('Open your new groove first');
@@ -2300,7 +2304,7 @@ function drawTune(){
     return `<div class="vw">${ico("v_"+k)}<div><strong>${n}</strong><span>${d}</span></div><div class="pips">${Array.from({length:max},(_,q)=>`<button data-vow="${k}" data-r="${q+1}" class="${q<on?'on':''}" aria-pressed="${q<on}" aria-label="${n}, rank ${q+1}">${q+1}</button>`).join('')}</div></div>`}).join(''):'<p class="note">Puzzles have no vows.</p>';
   vowTotal($('vtot'),D);
 }
-const openTune=()=>{D={...(C.cfgv===3||C.puz?C:modeCfg(C.mode)),vow:{...C.vow}};drawTune();$('tune').classList.add('on')};
+const openTune=()=>{if(!DEV)return;D={...(C.cfgv===3||C.puz?C:modeCfg(C.mode)),vow:{...C.vow}};drawTune();$('tune').classList.add('on')};
 $('tuneb').onclick=openTune;
 $('askv').onclick=()=>{$('ask').classList.remove('on');openTune()};
 // tap a rank to set it; tap the highest one you have to drop it
@@ -2340,7 +2344,7 @@ addEventListener('keydown',e=>{
   if(e.defaultPrevented||$('bosses').classList.contains('on')||$('ask').classList.contains('on')||$('tune').classList.contains('on')||S.over||shopOn)return;
   if(e.key==='p'&&S.shop){openShop();return}
   const mod=e.metaKey||e.ctrlKey;
-  if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();$('undo').click();return}
+  if(mod&&e.key.toLowerCase()==='z'||!mod&&e.key==='Backspace'){e.preventDefault();if(!DEV)return;$('undo').click();return}
   if(mod||e.altKey)return;
   if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();deal();return}
   const k=KEYS.indexOf(e.key.toLowerCase());

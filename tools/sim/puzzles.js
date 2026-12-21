@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the puzzle chapters (PZL in index.html): for each puzzle, deals boards from many seeds and reports how often
+// Checks the puzzle chapters (PZL in dev/index.html): for each puzzle, deals boards from many seeds and reports how often
 // the solver accepted one, the fewest pours (par), the move limit, and how long making a board takes.
 //   node tools/sim/puzzles.js [--runs 30]
 const { loadRules } = require('./load.js');

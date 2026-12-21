@@ -4,7 +4,7 @@
 //   node tools/sim/run.js --runs 300 --bots careful,sloppy
 //   node tools/sim/run.js --variant oldmagnet --bots dealer
 //   node tools/sim/run.js --compare base,noshop          one table per variant, same seeds
-//   node tools/sim/run.js --set win=8,skew=60           any Tune setting (keys from DEF in index.html)
+//   node tools/sim/run.js --set win=8,skew=60           any Tune setting (keys from DEF in dev/index.html)
 // Every variant plays the same seeds, so differences between variants are the rule, not the luck of the deal.
 const fs = require('fs');
 const path = require('path');

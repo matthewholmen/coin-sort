@@ -1,17 +1,17 @@
-// Loads the game's rules straight out of index.html (the block between "// RULES" and "// END RULES"), so the
+// Loads the game's rules straight out of dev/index.html (the block between "// RULES" and "// END RULES"), so the
 // sim always plays the real game. Each call returns a fresh, independent copy of the rules.
 //   const G = loadRules({seed: 1, cfg: {start: 12}});
 //   G.newState(); G.doDeal(); G.pourCount(f, t); G.doMove(f, t, n); G.doMerge(); G.isOver(); G.S …
 const fs = require('fs');
 const path = require('path');
 
-const HTML = path.join(__dirname, '..', '..', 'index.html');
+const HTML = path.join(__dirname, '..', '..', 'dev', 'index.html');
 let SRC = null;
 function rulesSource() {
   if (SRC) return SRC;
   const html = fs.readFileSync(HTML, 'utf8');
   const a = html.indexOf('// RULES ─'), b = html.indexOf('// END RULES');
-  if (a < 0 || b < a) throw new Error('No RULES block in index.html');
+  if (a < 0 || b < a) throw new Error('No RULES block in dev/index.html');
   return (SRC = html.slice(a, b));
 }
 

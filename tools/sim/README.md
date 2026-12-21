@@ -1,6 +1,6 @@
 # Coin sort sim
 
-Bots play the real game rules (cut straight out of `index.html`) for many seeded games, to compare rule ideas.
+Bots play the real game rules (cut straight out of `dev/index.html`) for many seeded games, to compare rule ideas.
 Design and reasoning: [notes/sim-plan.md](../../notes/sim-plan.md).
 
 ```
@@ -9,19 +9,19 @@ node tools/sim/run.js --runs 300 --bots careful,sloppy
 node tools/sim/run.js --compare base,core              # one table per variant, same seeds
 node tools/sim/run.js --compare base,adventure,classic # the new-game modes
 node tools/sim/run.js --variant oldmagnet --bots dealer
-node tools/sim/run.js --set win=8,skew=60              # any Tune setting (keys from DEF in index.html)
+node tools/sim/run.js --set win=8,skew=60              # any Tune setting (keys from DEF in dev/index.html)
 node tools/sim/run.js --cap 400                        # stop a game after this many deals (default 1500)
 ```
 
 Raw results go to `tools/sim/out/` (not committed).
 
 ## Files
-- `load.js`: cuts the `// RULES` block out of `index.html` and runs it, seeded. Variants patch its source.
+- `load.js`: cuts the `// RULES` block out of `dev/index.html` and runs it, seeded. Variants patch its source.
 - `play.js`: one game loop, mirroring the page (merges after each action, shop after level-up, Deal greyed out when no room).
 - `bots.js`: the board score and the bots.
 - `variants.js`: named rule changes (settings and/or source patches).
 - `run.js`: runs it all and prints the table.
-- `replay.js`: a browser-side before/after check for refactors of `index.html` (see CLAUDE.md).
+- `replay.js`: a browser-side before/after check for refactors of `dev/index.html` (see CLAUDE.md).
 
 ## Bots
 | Bot | Plays |

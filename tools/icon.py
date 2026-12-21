@@ -54,6 +54,6 @@ out.append(f'<polygon points="{pts}" fill="#fff" stroke="none"/>')
 out.append('</svg>')
 
 here = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(here, '..', 'icon.svg'), 'w') as f:
+with open(os.path.join(here, '..', 'dev', 'icon.svg'), 'w') as f:
     f.write('\n'.join(out) + '\n')
 print('wrote icon.svg')

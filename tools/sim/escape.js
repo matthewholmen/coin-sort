@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Finds and checks the boards of Puzzle mode's "Get out" chapter (PZL g1–g3 in index.html).
+// Finds and checks the boards of Puzzle mode's "Get out" chapter (PZL g1–g3 in dev/index.html).
 //   node tools/sim/escape.js                  check every baked board against the real rules
 //   node tools/sim/escape.js --find g2        search for boards to paste into PZL ([--n 8] [--secs 45] [--seed 1])
 // The search uses a small copy of the movement rules (fast); the check solves with the game's own rules.
