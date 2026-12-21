@@ -102,6 +102,8 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 @keyframes float{to{transform:translateY(-44px);opacity:0}}
 
 .hint{text-align:center;margin:-4px 0 0}
+/* iOS 26+ blurs the top of home-screen apps unless a solid fixed element sits at the very top (notes in CLAUDE.md, Live artifact). Everything starts 14px+ below the safe area, so it covers nothing */
+#topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:#fffbe8;pointer-events:none}
 main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
 #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
 .goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:14px;font-weight:700;margin-top:-4px}
@@ -378,6 +380,7 @@ main.camp header,main.camp .map,main.camp .goal{display:none}
 </style>
 </head>
 <body>
+<div id="topedge" aria-hidden="true"></div>
 <div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><button class="big deal" id="tgo2">Play</button><small id="tsub"></small></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
