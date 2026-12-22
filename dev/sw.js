@@ -4,6 +4,7 @@
 // cache after its own scope, and the root worker (whose scope covers /dev/) leaves /dev/ requests alone.
 const SCOPE=self.registration.scope, CACHE='coinsort-offline-'+new URL(SCOPE).pathname.replace(/\W+/g,'_');
 const FILES=['./','dm-sans.woff2','manifest.webmanifest','icon.svg','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png'];
+if(SCOPE.endsWith('/dev/'))FILES.push('builder.js'); // the level builder: only in the dev copy, and always as new as the page
 const WAIT=2500; // ms before giving up on a slow connection
 
 self.addEventListener('install',e=>{
@@ -31,7 +32,7 @@ self.addEventListener('fetch',e=>{
   const saved=()=>caches.open(CACHE).then(c=>c.match(key));
   e.waitUntil(net.catch(()=>{}));
   e.respondWith((async()=>{
-    if(!page){const s=await saved();return s||net}
+    if(!page&&key!=='builder.js'){const s=await saved();return s||net}
     const slow=new Promise(ok=>setTimeout(ok,WAIT));
     const first=await Promise.race([net.catch(()=>{}),slow]);
     return first||await saved()||net;

@@ -58,6 +58,19 @@ Reader = someone who has never played a game like this, on a phone: plain words,
 - States to check when changing the flow: S.pick waiting, `S.won===1` card, reload inside the shop.
 - **Special trays wear a badge** (Matt's pick from `sketches/tray-cues.html`): `badge(k)`, a round cream badge with the kind's icon on the corner nearest the viewer. It replaced the name printed on the side; that side now only carries obstacle names, ON FIRE, WILD and Bank's next pay. `enchSays(k)` = "Name: rule", shown in the hint when you pick a pile up from one and as a toast when you tap an empty one (keep both within 2 lines at 320px). Drawn after `pit()`, so it stays whole when a tray sinks; dots on the short side move over for it.
 
+## Level builder (Dec 22 2026) — `/dev/?build`, dev only
+Matt asked for a standalone builder: drag and drop obstacles, open or remove slots, bigger grids, and dealer effects like frost and fire.
+- **Files**: `dev/builder.js` is the editor (loaded only when `BUILD`); the rules and the player are in `dev/index.html`. `tools/ship.sh` doesn't copy it, and `sw.js` caches it only under `/dev/`. Open it from the dev menu or New game → Level builder. The artifact has no builder.
+- **Saves** are its own: `coinsort.bplay`, `coinsort.bcfg`, levels in `coinsort.levels`. Playing a level never touches the campaign save.
+- **A level is plain data** in `C.lvl` (`newLevel()` = the starting one). `fixLevel()` is the only way in: links (`?build#l=…`) are untrusted, so a new field needs a check there, and names go through `esc()`. Fields: size, coins to merge, row gap, goal, dealer, deal/move limits, `fx`, items, charms, special coins, look. Trays: `s` (1 locked, 2 no tray), `o` merges to open, `e` special, `h` obstacle, `i` ice, `f` fire, `c` coins.
+- **Dealer effects** (`LVFX`): frost, fire, face-down, moving Gate, One-way row, random obstacles, piles growing, numbers rising. Each has how many and how often. A new one needs a row there, a branch in `lvlFx()`/`lvlLay()` and an icon in `FXIC`.
+- **Moving rules** (`L.mv`, `lvlRoad()` called from `blocked()`, `grab()` = most coins a move): directions, no crossing other piles, reach, coins per move. Trays you can't reach sink, like with obstacles; the idle hint lists the rules (`lvlMoves()`). The spare tray, Echo, Spring and items ignore them.
+- **Clock** (`time`, `tadd`, `pace`): the rules only read `S.el` (ms played) and `S.pd` (`S.el` at the last deal); the UI's 200 ms ticker counts, only when `BUILD`, from the first tap, not while hidden. Undo and Rewind keep `S.el`. `deal(true)` = the dealer's own deal, which leaves held coins in hand.
+- **Dispenser settings**: `h.n` on show, `h.m` coins in it, `h.v` a fixed number; on the board `S.hz[i]` has `st`, `m` (left, -1 = endless), `u`.
+- Ideas, with the wired trays sketch (series / parallel): `notes/builder-ideas.md`.
+- **Size**: up to 6 × 8. The board scales to fit, and trays never get bigger than in a 3-column game. The tighter rows (`gap`) apply to builder levels only.
+- **Checks**: `node tools/sim/custom.js --runs 400` plays random levels (no crash, coin counts legal, `fixLevel` stable). `issue()` in the builder warns about levels that can't be won; it doesn't solve them.
+
 ## Coin colours
 - Late game has values 1–20+ on the board at once, so `PAL` has 20 hand-picked colours. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17). Values 21+ reuse the colours with a gold inner frame on the face.
 - Peek: with nothing selected, tapping a buried coin lifts its run for 1.5 s to show its number (Matt's idea).
