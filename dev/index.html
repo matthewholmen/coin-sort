@@ -2292,7 +2292,7 @@ function buttons(o,row,lit,k,front){
   return onSide(o,k==='forge'?72:44,b)+(front?onFront(o,WD/2+4,b):'')}
 // Odd, Even and Low: a height bar behind the pile with the numbers that merge. off = they won't, so it goes pale
 function bar(o,c,txt,off){
-  const z=HC*1.18, h=17, x=-7, m=off?PALE:[CREAM,'#efe5c2'], b=off?[PALE[1],PALE[2]]:c, [a,y]=P(o,x+3,WD/2,z+h/2);let g='',s='';
+  const z=HC, h=17, x=-7, m=off?PALE:[CREAM,'#efe5c2'], b=off?[PALE[1],PALE[2]]:c, [a,y]=P(o,x+3,WD/2,z+h/2);let g='',s='';
   for(const u of [-1,WD-4])g+=sw(o,'x',x-4,x,[u,u+5,-TRAY,z],1.5,m[0],m[1],m[0]);
   for(let u=-20;u<WD+14;u+=14)s+=flat(o,[[x+2,u,z],[x+2,u+7,z],[x+2,u+15,z+h],[x+2,u+8,z+h]],off?PALE[2]:INK);
   return g+sw(o,'x',x-5,x+2,[-6,WD+6,z,z+h],4,b[0],b[1],b[0])+clip(pts(o,[[x+2,-5,z+1],[x+2,WD+5,z+1],[x+2,WD+5,z+h-1],[x+2,-5,z+h-1]]),s)
@@ -2320,7 +2320,7 @@ function curseArt(o,t,st={}){
     if(k)A.back=`<g transform="${CS}"><g class="blk">${sw(o,'x',0,k*T,[0,WD,0,HC],9,INK,INK,INK,{ln:EDGE})}</g></g>`;
   }else if(t==='gate'){ // red until this deal's first move has used it, then the sign drops and switches off
     if(st.on)A.tray=RED;
-    A.under=st.on?`<g class="bob">${sign(o,RED.slice(1),1.46,.36,DOWN)}</g>`:`<g class="${st.flip?'sink':''}">${sign(o,PALE.slice(1),1.2,.36,'')}</g>`+(st.flip?`<g class="fade">${sign(o,RED.slice(1),1.2,.36,DOWN)}</g>`:'');
+    A.under=st.on?`<g class="bob">${sign(o,RED.slice(1),1.36,.36,DOWN)}</g>`:`<g class="${st.flip?'sink':''}">${sign(o,PALE.slice(1),1.2,.36,'')}</g>`+(st.flip?`<g class="fade">${sign(o,RED.slice(1),1.2,.36,DOWN)}</g>`:'');
   }else if(SIGN[t]){ // the values that merge here; switched off when the coins in question won't (they can still wait here)
     const x=t==='low'?'1–'+(st.v||3):SIGN[t];
     const sg=no=>bar(o,t==='even'?['#7fc4e8','#4a95c0']:['#fad830','#e0a90f'],x,no);
