@@ -20,14 +20,14 @@ Effect on difficulty (careful bot, 24 runs, first-try clear, act 1 / 2 / 3): 91 
 - **Mirror into Sticky:** right, a mirrored coin doesn't get stuck. Only a move into the tray sets it. Kept as is.
 
 ## Open: needs a decision
-- **Special trays need a visual cue, and the name on the side is hard to read.** One fix could do both: a picture instead of the word. Mock up a few before building.
-- **Money, items and the shop are one problem.** Idea: the shop moves between chapters (like Balatro) with fewer, stronger offers, and money also buys something you always want, such as an extra deal in a boss fight at a rising price. That is also the "money as a buffer" idea.
+- **Special trays need a visual cue, and the name on the side is hard to read.** One fix could do both: a picture instead of the word. Mock-ups: [../sketches/tray-cues.html](../sketches/tray-cues.html) (side picture, corner badge, floor picture, flag). Matt picked the corner badge; **built in dev (Dec 22)**.
+- **Money, items and the shop are one problem.** Idea: the shop moves between chapters (like Balatro) with fewer, stronger offers, and money also buys something you always want, such as an extra deal in a boss fight at a rising price. That is also the "money as a buffer" idea. **Built in dev (Dec 22)**: shop after every boss with 4 offers, items and special coins in twos; an extra deal in a boss fight costs $4, then $8, $16…
 - **After a boss:** should special trays reset too? Today they stay, and so do items, charms and cash.
 - **Difficulty:** play the new version first; the obstacle change moved it.
 - **Sticky is easy to work around** early on. It now lasts the whole level, which may be enough.
 
 ## Ideas, not started
-- Bosses that act between deals: Stone giant (smashes coins), Fire (burning coins spread when moved, and are destroyed if not merged), Ice, one that pushes coins around.
+- Bosses that act between deals: Stone giant (smashes coins), Fire (burning coins spread when moved, and are destroyed if not merged; **built in dev**, in Bosses mode and the endless chapters), Ice, one that pushes coins around.
 - Boss fights as damage: certain numbers hurt the boss, instead of only making high coins.
 - A whole board that is Row only or Column only, no diagonal moves (a puzzle, or a boss).
 - Recipes: merge a run (4-5-6) instead of a set, primes only.

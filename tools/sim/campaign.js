@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Play the Campaign with a bot, chapter after chapter, and report how each chapter goes.
 //   node tools/sim/campaign.js [--runs 24] [--bot careful|greedy|sloppy] [--only 1,2,3] [--endless 2] [--budget 120] [--quiet]
-// The bot plays like the page: merges after every action, the shop on arrival, retries a lost chapter (up to 6 times,
+// The bot plays like the page: merges after every action, the shop between chapters, extra deals in a boss fight once it's out (NOXD=1: never), retries a lost chapter (up to 6 times,
 // then the chapter is forced past, as if its boss had run you out of deals). Level 1 (the fixed board) is played too.
 // --to 10 stops after chapter 10. --only plays each listed chapter on its own, from a fresh start where the earlier bosses count as beaten (their trays
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
@@ -26,12 +26,12 @@ function runJob(j) {
     G.campRetry(); place(G);
   }
   const bot = BOTS[j.bot](j.s), recs = [], r = { bought: [], choices: 0, wide: 0 };
-  const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0 });
+  const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0, xd: 0 });
   let cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
   for (;;) {
     settle(G);
     const S = G.S;
-    if (S.shop) { bot.shop(G, r); S.shop = null; place(G); }
+    if (S.shop) { bot.shop(G, r); if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     let lost = G.isOver(), a = null;
     if (!lost) {
@@ -46,6 +46,7 @@ function runJob(j) {
       acts = 0; since = 0; continue;
     }
     const before = { level: S.level, deals: S.dealsLv, par: G.par(S) }, isDeal = a.type === 'deal';
+    if (isDeal && G.canXd() && S.dealsLv >= before.par && !process.env.NOXD && G.doXd()) { cur.xd++; before.par++; } // out of deals in a boss fight: buy one more
     if (isDeal) cur.fills.push(fill(G));
     since = isDeal ? 0 : since + 1;
     apply(G, a);
@@ -88,7 +89,7 @@ if (process.env.CAMPW) {
     const G = loadRules(), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : '-'; };
     const pc = (n, d) => d ? String(Math.round(100 * n / d)).padStart(3) + '%' : '  - ';
     console.log(`bot ${bot}; ${total - jobs.length} of ${total} runs started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `; ${errs} runs crashed` : ''}`);
-    console.log('ch boss       range   runs  1st-try  tries  forced  boss<=lim  deals/level (par 5, boss lim)   fill  cash  items  lost on L1/L2/L3/L4');
+    console.log('ch boss       range   runs  1st-try  tries  forced  boss<=lim  deals/level (par 5, boss lim)   fill  cash  items  xdeal  lost on L1/L2/L3/L4');
     const by = {}; for (const r of all) (by[r.ch] ||= []).push(r);
     const act = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
     for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) {
@@ -99,7 +100,7 @@ if (process.env.CAMPW) {
       console.log(String(k + 1).padStart(2) + ' ' + c.b.padEnd(10) + `${c.r[0]}-${c.r[1]}`.padEnd(7) + String(rs.length).padStart(5) + pc(first, rs.length).padStart(9)
         + (avg(rs.map(r => r.att)).toFixed(1)).padStart(8) + pc(rs.filter(r => r.forced).length, rs.length).padStart(8) + pc(ok.filter(r => r.beat).length, ok.length).padStart(10)
         + ('  ' + dl.join('/') + ` (${c.lim})`).padEnd(31) + (Math.round(100 * avg(fl)) + '%').padStart(5) + ('$' + Math.round(avg(rs.map(r => r.cash)))).padStart(6)
-        + avg(rs.map(r => r.items)).toFixed(1).padStart(6) + '   ' + lost.join('/'));
+        + avg(rs.map(r => r.items)).toFixed(1).padStart(6) + avg(rs.map(r => r.xd)).toFixed(1).padStart(7) + '   ' + lost.join('/'));
     }
     console.log('first-try clear by act: ' + [1, 2, 3].map(a => `act ${a} ${pc(act[a][0], act[a][1]).trim()}`).join(', '));
   }

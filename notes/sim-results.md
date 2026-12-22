@@ -106,3 +106,8 @@ Careful bot, full runs from chapter 1, 24 seeds, first-try clear. Before: act 1 
 
 ## Campaign, obstacles that stay and one of each special tray (Dec 22 2026)
 Careful bot, full runs, 24 seeds, first-try clear, act 1 / 2 / 3: 91 / 62 / 32% before, 83 / 48 / 21% after both changes (not measured apart). Biggest drops: Rot 63 → 29, Twins 63 → 38, Jester 33 → 13, Vise 71 → 54. Level 3 now loses attempts of its own (Rot 16 → 39, Tollkeeper 3 → 21). Cash in chapter 7: $218 → $150; chapter 14: $562 → $313. About ±10 points of noise per chapter at 24 runs.
+
+## Shop between chapters, extra deals, the Fire (Dec 22 2026)
+Careful bot, full runs, 24 seeds, first-try clear, act 1 / 2 / 3: 83 / 48 / 21% before, 87 / 54 / 21% after. Cash at the end of chapter 7: $150 → $141; chapter 10: $260 → $175; chapter 14: $313 → $154. Chapter 14 was forced past more often (25% → 50%), chapter 11 too (8% → 25%): within noise at 24 runs or a real cost of having no shop just before the obstacle level, not settled. The bot buys an extra deal whenever it's out: 0–2 a chapter in acts 1–2, 1.4–4.9 in act 3.
+The Fire (Bosses mode, 24 fights an act, limits 4 / 6 / 8): 24 / 24 / 24 beaten, 23 / 20 / 18 within the limit. As first built (1 / 1 / 2 piles, limits 6 / 8 / 10) nearly every fight was won with deals to spare. In an endless chapter (10 fights, no items): 8 beaten but only 1 within the limit; the Rot, Frost, Miser and Beekeeper there: 0 beaten.
+Other modes: 28 seeded games (Adventure, Classic, Sandbox, Bag, three bosses) end the same as before.
