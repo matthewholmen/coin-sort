@@ -58,6 +58,17 @@ Reader = someone who has never played a game like this, on a phone: plain words,
 - States to check when changing the flow: S.pick waiting, `S.won===1` card, reload inside the shop.
 - **Special trays wear a badge** (Matt's pick from `sketches/tray-cues.html`): `badge(k)`, a round cream badge with the kind's icon on the corner nearest the viewer. It replaced the name printed on the side; that side now only carries obstacle names, ON FIRE, WILD and Bank's next pay. `enchSays(k)` = "Name: rule", shown in the hint when you pick a pile up from one and as a toast when you tap an empty one (keep both within 2 lines at 320px). Drawn after `pit()`, so it stays whole when a tray sinks; dots on the short side move over for it.
 
+## The tray is the sign (Dec 22 2026) — where this disagrees with any section, this wins
+Matt's picks over six rounds of mock-ups (`notes/tray-legibility.md`, `sketches/tray-calmer.html`, `sketches/sticky.html`). The tray itself shows its rule: no corner badges, no printed names where the shape says it, no arrows between trays. He found busier versions much worse, so add nothing that isn't needed.
+- **Base** `TRAY` = 22 units tall. Coins are drawn at 95% (`CS`) so every tray shows a rim: anything that touches the coins (straps, cracks, blocks) goes in the same `CS` group. Trays you can't use sink halfway (11), so you can still tell what they are.
+- **Special trays**: `BODY[k](o,q)` draws one (gold bar, steel safe, lilac Echo, furnace, coils, horseshoe). `q.mid` / `q.front` = leave that side free for a button or the countdown dots. Echo's rings (`ringsSVG`) lie on the table and are drawn before all trays. `enchTile(k)` = the picture for the Guide and builder. Bank has no picture: it keeps a coloured tray and `badge()`; so does any special tray while Decay crumbles it.
+- **Row / Column only**: `buttons()`, one black button on each visible side, yellow while its coins are held. **Odd / Even / Low**: `bar()`, a height bar behind the pile, pale when the coins won't merge. Kinds in `SAYS` don't print their name.
+- **Sticky**: coins moved in stay until a merge there; a deal no longer frees them, and **deals pass over a tray while its coins are stuck** (`dealable()`). Without that the bot's first-try clear of chapter 2 fell from 94% to 28%, because a deal buried the pile for good; with it, 81%. Stuck coins sit `SINK` (11) lower, cut off by a clip (`under()`); they land on top, then sink (`.dip`). A tug shows a honey-coated band.
+- **One-way is gone** (it was the same thing). Old saves and level links turn it into Sticky (`norm()`, `fixLevel()`). The Turnstile is now a Sticky row that moves down; chapter 11 teaches no new obstacle, its level 3 borrows three.
+- **Echo and Spring show no arrow** outside Puzzle mode; the Spring is meant to be a bit of a trap. A bag Echo number and the Echo charm on Gold still show theirs.
+- **Safe** shakes its head on every deal (`nah()`).
+- `tools/icon.js` hasn't been rerun: the app icon still shows the old thin tray.
+
 ## Level builder (Dec 22 2026) — `/dev/?build`, dev only
 Matt asked for a standalone builder: drag and drop obstacles, open or remove slots, bigger grids, and dealer effects like frost and fire.
 - **Files**: `dev/builder.js` is the editor (loaded only when `BUILD`); the rules and the player are in `dev/index.html`. `tools/ship.sh` doesn't copy it, and `sw.js` caches it only under `/dev/`. Open it from the dev menu or New game → Level builder. The artifact has no builder.

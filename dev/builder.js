@@ -43,7 +43,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint()
 const LOCK='<path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830"/>';
 function boardSVG(l,edit){
   G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);
-  let g='';const n=l.cols*l.rows, o=[0,0], wrap=(i,s)=>`<g transform="translate(${G.origin(i).map(v=>v.toFixed(1)).join(' ')}) scale(${G.SC.toFixed(4)})">${s}</g>`;
+  let g=l.trays.map((t,i)=>t.e==='echo'&&!t.s?G.ringsSVG(i):'').join('');const n=l.cols*l.rows, o=[0,0], wrap=(i,s)=>`<g transform="translate(${G.origin(i).map(v=>v.toFixed(1)).join(' ')}) scale(${G.SC.toFixed(4)})">${s}</g>`;
   const ring=(m,q)=>`<polygon points="${G.pts(o,G.rim(m,8))}" fill="none" stroke-linejoin="round" ${q}/>`, [cx,cy]=G.P(o,G.L/2,G.WD/2,0);
   for(let k=0;k<n;k++){const r=Math.floor(k/l.cols), i=r*l.cols+l.cols-1-k%l.cols, t=l.trays[i];
     if(t.s===2){if(edit)g+=`<g class="lane hole" data-i="${i}" role="button" tabindex="0" aria-label="Place ${i+1}: no tray">${wrap(i,ring(0,`stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round" opacity=".35"`)+`<path d="M${cx-8} ${cy}h16M${cx} ${cy-8}v16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" opacity=".45"/>`)}</g>`;continue}
@@ -91,7 +91,7 @@ const PLAIN='#fffdf2', name=k=>G.hzNameOf(ENCH[k][0]), hname=k=>G.nameCase(HAZ[k
 
 const PANEL={
   board:()=>pal([tile({k:'s',v:0},slot(`fill="${PLAIN}" stroke="${INK}"`),'Open tray'),tile({k:'s',v:1},slot(`fill="#ddd3b4" stroke="${INK}"`,`<svg x="0" y="12" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.200">${LOCK}</svg>`),'Locked'),
-      tile({k:'s',v:2},slot('fill="none" stroke="currentColor" stroke-dasharray="6 7" opacity=".5"'),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.miniGroove(ENCH[k][1],icon(k)),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
+      tile({k:'s',v:2},slot('fill="none" stroke="currentColor" stroke-dasharray="6 7" opacity=".5"'),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
     +num('cols','Columns',1,G.LVMAX)+num('rows','Rows',1,G.LVROWS)+num('cap','Coins to merge',4,14)+seg('gap','Space between rows',[[0,'Tight'],[8,'Snug'],[20,'Normal'],[36,'Roomy']],8),
   haz:()=>pal([tile({k:'i'},G.miniGroove('#dbe9f2',icon('frost')),'Ice'),tile({k:'f'},G.miniGroove('#f7a58c',icon('fire')),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
     +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
