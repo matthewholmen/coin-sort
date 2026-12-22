@@ -18,19 +18,28 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tenfold">
+<meta name="theme-color" content="#fffbe8">
 <script>const NAME='Tenfold',DEV=!!window.claude||/\/dev(\/|$)/.test(location.pathname),PFX=DEV?'coinsort.':'tenfold.'; // DEV: the working copy (own saves, everything on); live: the campaign only
 if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else document.documentElement.className='live'
+// light or dark: '' = like the phone, else what the menu says. Set here, before the first paint
+const DARKMQ=matchMedia('(prefers-color-scheme:dark)');let look='';try{look=localStorage.getItem(PFX+'look')||''}catch(e){}
+const isDark=()=>look?look==='dark':DARKMQ.matches;
+const paintLook=()=>{const d=isDark();document.documentElement.dataset.look=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#282431':'#fffbe8'};paintLook();
 // the title screen is plain HTML so the name shows at once; here we only decide what it says (a saved campaign game = Continue)
 let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(DEV&&c&&c.mode!=='campaign')document.documentElement.classList.add('notitle');
   const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d&&d.cp&&Array.isArray(d.slots)&&(d.level>1||d.tp))TS=d.level}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fffbe8">
 <meta name="claude:search" content="An ad-free coin sorting puzzle game for phones. Tap a pile of numbered coins, tap another pile to move matching coins onto it, deal new coins, and ten matching coins merge into two coins of the next number. Minimal isometric look: thick three-tone coins with thin ink outlines stand on edge in trays on cream paper. Similar to coin sort, merge and stack-sorting mobile games.">
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
-:root{color-scheme:light;--paper:#fffbe8;--ink:#15131c;--sun:#fad830;--mute:#15131ca8}
+/* Colours by role (dark mode, Dec 22 2026). card = sheets and buttons, line = outlines and hard shadows (always near black, like the coins'),
+   on = text on yellow or on a tile, tile = the small paper square behind an icon: icons are drawn in ink with light fills, so they keep paper under them */
+:root{color-scheme:light;--paper:#fffbe8;--ink:#15131c;--sun:#fad830;--mute:#15131ca8;--line:#15131c;--on:#15131c;--card:#fffaf2;--card2:#fff;--tile:#fffaf2;--glow:#fff6dc;--done:#f8e3a6;--dim:#efe3d2;--rose:#f6dcdc;--red:#8f2b35;--rule:#1d1b2618;--faint:#15131c30;--veil:#fffbe8d9}
+:root[data-look=dark]{color-scheme:dark;--paper:#282431;--ink:#f3ecda;--sun:#f0cb35;--mute:#f3ecdaad;--line:#0f0d14;--card:#383343;--card2:#423c4f;--tile:#ddd3b9;--glow:#574a25;--done:#574a25;--dim:#4a4457;--rose:#4d2a35;--red:#ff9da0;--rule:#ffffff1c;--faint:#f3ecda3d;--veil:#282431e0}
+[data-look=dark] .ico.tl{background:var(--tile);border-radius:22%;box-shadow:0 0 0 2px var(--tile)}
+[data-look=dark] .nd .ico.tl{background:none;box-shadow:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -45,11 +54,11 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 @media (max-width:340px){header{gap:4px}header .menu{width:24px}.menu svg{width:20px;height:20px}}
 .lvl{display:flex;flex-direction:column;line-height:1}
 .lvl b{font-size:30px;font-weight:700}
-.bar{height:16px;border:1.5px solid var(--ink);border-radius:5px;background:#fffaf2;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sun);transition:width .4s}
+.bar{color:var(--on);height:16px;border:1.5px solid var(--line);border-radius:5px;background:var(--tile);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sun);color:var(--on);transition:width .4s}
 .bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.06em}
 .best{display:flex;flex-direction:column;align-items:center;gap:3px}
-.mini{display:grid;place-items:center;min-width:30px;height:24px;padding:0 5px;border:1.5px solid var(--ink);border-radius:5px;background:var(--c);color:var(--t);font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.mini{display:grid;place-items:center;min-width:30px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:5px;background:var(--c);color:var(--t);font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--line)}
 .menu{width:36px;height:40px;display:grid;place-items:center}
 .menu svg,.undo svg{width:22px;height:22px}
 
@@ -103,14 +112,14 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 
 .hint{text-align:center;margin:-4px 0 0}
 /* iOS 26+ blurs the top of home-screen apps unless a solid fixed element sits at the very top (notes in CLAUDE.md, Live artifact). Everything starts 14px+ below the safe area, so it covers nothing */
-#topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:#fffbe8;pointer-events:none}
+#topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:var(--paper);pointer-events:none}
 main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
 #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
-.goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:14px;font-weight:700;margin-top:-4px}
+.goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:700;margin-top:-4px}
 .goal small{flex:none}
 .goal span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goal em{font-style:normal;font-size:12px;color:var(--mute);flex:none}
-.goal.done{background:#f8e3a6}
+.goal.done{background:var(--done)}
 .goal.done em{color:var(--ink)}
 .goal:empty{display:none}
 .goal.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -118,23 +127,23 @@ main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .cashb{display:flex;flex-direction:column;align-items:center;gap:3px}
 .cashb b{font-size:18px;font-weight:700;line-height:24px}
 .deal .dl{display:block;font-size:11px;letter-spacing:.14em;opacity:.7;margin-top:2px}
-.deal.ot .dl{opacity:1;color:#8f2b35}
+.deal.ot .dl{opacity:1;color:var(--red)}
 #shop .card{max-width:400px;text-align:left;padding:18px}
 #shop h2{margin:0}
 .shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
 .shead b{font-size:22px}
 .offers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
-.offer{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;box-shadow:0 3px 0 var(--ink)}
+.offer{border:1.5px solid var(--line);border-radius:10px;background:var(--card2);padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;box-shadow:0 3px 0 var(--line)}
 .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .oh svg{width:32px;height:32px;flex:none}
 .offer small{font-size:9px}
 .offer strong{font-size:16px}
 .offer span{font-size:12px;color:var(--mute);flex:1;line-height:1.3}
-.offer i{font-style:normal;font-weight:700;align-self:flex-start;background:var(--sun);border:1.5px solid var(--ink);border-radius:6px;padding:2px 8px}
+.offer i{font-style:normal;font-weight:700;align-self:flex-start;background:var(--sun);color:var(--on);border:1.5px solid var(--line);border-radius:6px;padding:2px 8px}
 .offer:disabled{opacity:.4;cursor:default}
-.offer.on{background:#fff6dc;box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--sun)}
+.offer.on{background:var(--glow);box-shadow:0 3px 0 var(--line),0 0 0 3px var(--sun)}
 .offer.on i{background:var(--ink);color:var(--paper)}
-.offer.full i{background:#efe3d2}
+.offer.full i{background:var(--dim);color:var(--ink)}
 #shop .card{max-height:calc(100dvh - 32px);overflow:auto}
 #shop h3{margin:4px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 #shop .note{font-size:12px;color:var(--mute);margin:4px 0 0}
@@ -143,7 +152,7 @@ main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .mc .ico{width:26px;height:26px;flex:none}
 .mc div{flex:1;line-height:1.25}
 .mc span{color:var(--mute);font-size:12px}
-.mc button{border:1.5px solid var(--ink);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;background:#fffaf2}
+.mc button{border:1.5px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;background:var(--card)}
 .mc.empty{color:var(--mute);font-size:12px}
 .offer.sold{opacity:.35;box-shadow:none}
 .bag{font-size:12px;color:var(--mute);margin:0 0 12px}
@@ -151,27 +160,27 @@ main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .items::-webkit-scrollbar{display:none}
 .charms{display:flex;gap:6px;justify-content:center;margin-top:-4px;flex-wrap:wrap}
 .charms:empty,.fc:empty{display:none}
-.ch{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border:1.5px solid var(--ink);border-radius:14px;background:#fffaf2;font-size:12px;font-weight:700}
+.ch{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:12px;font-weight:700}
 .ch .ico{width:18px;height:18px}
 .fc{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-4px 0}
 .fc span{display:flex;gap:2px}
-.chip{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1.2px solid var(--ink);border-radius:4px;font-size:11px;font-weight:700;font-style:normal}
-.tray{flex:none;width:96px;height:50px;border:1.5px dashed var(--ink);border-radius:10px;background:#efe3d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.chip{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1.2px solid var(--line);border-radius:4px;font-size:11px;font-weight:700;font-style:normal}
+.tray{flex:none;width:96px;height:50px;border:1.5px dashed var(--line);border-radius:10px;background:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
 .tray span{display:flex;gap:2px;min-height:20px}
-.tray.on{background:var(--sun);border-style:solid;color:var(--ink)}
+.tray.on{background:var(--sun);color:var(--on);border-style:solid}
 .shopb{position:relative}
 .undo.shopb{display:none}
-.undo.shopb.on{display:grid;background:var(--sun);animation:shopb 1.2s ease-in-out infinite}
+.undo.shopb.on{display:grid;background:var(--sun);color:var(--on);animation:shopb 1.2s ease-in-out infinite}
 @keyframes shopb{50%{transform:translateY(-3px)}}
 .shopb b{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:11px;background:#8f2b35;color:#fff;font-size:13px;display:grid;place-items:center}
 .shopb svg{width:30px;height:30px}
 .bar.near{animation:near 1s ease-in-out infinite alternate}
 @keyframes near{to{box-shadow:0 0 0 3px #f2b42266}}
 .items:empty{display:none}
-.it{position:relative;flex:none;width:78px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--ink);border-radius:10px;background:#fffaf2;box-shadow:0 3px 0 var(--ink);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
+.it{position:relative;flex:none;width:78px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
 .it .ico{width:22px;height:22px;flex:none}
 .it b{position:absolute;top:-8px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:11px;display:grid;place-items:center}
-.it.on{background:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.it.on{background:var(--sun);color:var(--on);transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .it:disabled{opacity:.4;cursor:default}
 footer{display:flex;gap:12px;align-items:center;padding-bottom:5px}
 footer .deal{flex:1}
@@ -182,7 +191,7 @@ footer .deal{flex:1}
 #deck .card{max-width:360px;text-align:left;padding:16px 18px 18px}
 #deck h2{font-size:22px;margin:0}
 #deck .note{font-size:12px;color:var(--mute);margin:4px 0 8px}
-.dk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #1d1b2618}
+.dk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
 .dk svg{width:46px;height:46px;flex:none}
 .dk div{flex:1}
 .dk strong{display:block;font-size:16px}
@@ -192,11 +201,11 @@ footer .deal{flex:1}
 /* Compendium (Dec 20 2026): every groove, hazard, item, charm, coin and boss in one sheet */
 #book .card{max-width:400px;text-align:left;padding:16px 18px 18px;height:min(720px,calc(100dvh - 32px));display:flex;flex-direction:column}
 #book h2{font-size:22px;margin:0}
-.btabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px 10px;border-bottom:1px solid #1d1b2618;flex:none}
-.btabs button{flex:none;width:auto;height:auto;font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:1.5px solid var(--ink);border-radius:999px;background:#fffaf2;color:var(--ink);white-space:nowrap;cursor:pointer}
-.btabs button.on{background:var(--sun)}
+.btabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px 10px;border-bottom:1px solid var(--rule);flex:none}
+.btabs button{flex:none;width:auto;height:auto;font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);white-space:nowrap;cursor:pointer}
+.btabs button.on{background:var(--sun);color:var(--on)}
 #blist{overflow:auto;flex:1;min-height:0;margin:0 -18px;padding:0 18px}
-.bk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #1d1b2618}
+.bk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
 .bk:first-of-type{border-top:0}
 .bk .tile{width:56px;height:44px;flex:none;display:grid;place-items:center}
 .bk .tile>svg{width:100%;height:100%}
@@ -206,92 +215,92 @@ footer .deal{flex:1}
 .bk strong{display:block;font-size:16px}
 .bk span{display:block;font-size:13px;color:var(--ink);line-height:1.3;margin-top:2px}
 .bk em{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:4px}
-.bk em.red{color:#8f2b35}
+.bk em.red{color:var(--red)}
 .bwhere{font-size:12px;color:var(--mute);margin:10px 0 2px;line-height:1.35}
 .dk.bv{cursor:pointer}
 .dk.bv.on{border-bottom:0}
 .bacts{padding:0 0 10px 52px}
 .bacts .note{margin:6px 0 0;font-size:12px}
-.bacts button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 10px;border:1.5px solid var(--ink);border-radius:9px;background:#fffaf2;color:var(--ink);cursor:pointer}
-.bacts button.on{background:var(--sun)}
+.bacts button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+.bacts button.on{background:var(--sun);color:var(--on)}
 .bacts button.poor{opacity:.5}
-.bagbar{display:flex;gap:2px;height:14px;margin:4px 0 10px;border:1.5px solid var(--ink,#1d1b26);border-radius:7px;overflow:hidden}
+.bagbar{display:flex;gap:2px;height:14px;margin:4px 0 10px;border:1.5px solid var(--line);border-radius:7px;overflow:hidden}
 .bagbar i{display:block;min-width:2px}
 .dkh{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:16px 0 2px;color:var(--mute)}
 .dk em{font-style:normal;font-weight:700;font-size:12px;text-align:right;flex:none}
 .dk em.out{color:var(--mute)}
-.big,.undo{height:58px;border:1.5px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.big,.undo{height:58px;border:1.5px solid var(--line);border-radius:10px;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
 .big{font-size:20px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.deal{background:var(--sun)}
-.undo{width:58px;background:#fffaf2;display:grid;place-items:center}
-.big:active:not(:disabled),.undo:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.deal{background:var(--sun);color:var(--on)}
+.undo{width:58px;background:var(--card);display:grid;place-items:center}
+.big:active:not(:disabled),.undo:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .big:disabled,.undo:disabled{opacity:.4;cursor:default}
 
-.toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);background:#fffaf2;border:1.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:10px 20px;border-radius:10px;font-size:18px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;width:max-content;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);background:var(--card);border:1.5px solid var(--line);box-shadow:0 4px 0 var(--line);padding:10px 20px;border-radius:10px;font-size:18px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;width:max-content;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.hi{top:calc(env(safe-area-inset-top) + 6px)}
-.modal{position:fixed;inset:0;background:#fffbe8d9;display:none;place-items:center;z-index:20;padding:24px}
+.modal{position:fixed;inset:0;background:var(--veil);display:none;place-items:center;z-index:20;padding:24px}
 .modal.on{display:grid}
-.card{background:#fffaf2;border:1.5px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:14px;padding:24px 20px 22px;max-width:320px;width:100%;text-align:center}
+.card{background:var(--card);border:1.5px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:14px;padding:24px 20px 22px;max-width:320px;width:100%;text-align:center}
 .card h2{margin:0 0 8px;font-size:26px;font-weight:700}
 .card p{margin:0 0 22px;color:var(--mute)}
 .card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card .big{font-size:14px;height:48px}
-.ghost{background:#fffaf2}
+.ghost{background:var(--card)}
 #tune{place-items:start center;overflow:auto}
 #tune .card{max-width:380px;text-align:left;padding:16px 18px 18px;margin:8px 0}
 #tune h2{font-size:22px;margin:0}
 #tune h3{margin:16px 0 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .th{display:flex;justify-content:space-between;align-items:center}
 .th button{width:36px;height:36px;font-size:22px}
-.tr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #1d1b2618;font-size:15px}
+.tr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--rule);font-size:15px}
 .st{display:flex;align-items:center;gap:6px;flex:none}
-.st button{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:18px;font-weight:700;line-height:1}
+.st button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:18px;font-weight:700;line-height:1}
 .st button:active{transform:translateY(1px)}
 .st b{min-width:46px;text-align:center}
 #tune .row{margin-top:16px}
 #tune .note{font-size:12px;color:var(--mute);margin:4px 0 0}
-.map{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;margin-top:-4px;cursor:pointer}
+.map{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);margin-top:-4px;cursor:pointer}
 .map:empty{display:none}
 .map small{flex:none}
 .map .nodes,.cr1 .nodes{display:flex;gap:4px;flex:none}
-.map .nd,.cr1 .nd{width:24px;height:22px;border:1.3px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:#fffaf2}
+.map .nd,.cr1 .nd{width:24px;height:22px;border:1.3px solid var(--line);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--tile);color:var(--on)}
 .map .nd .ico,.cr1 .nd .ico{width:16px;height:16px}
 .map .nd.past,.cr1 .nd.past{opacity:.35}
-.map .nd.now,.cr1 .nd.now{background:var(--sun);box-shadow:0 2px 0 var(--ink);transform:translateY(-1px)}
+.map .nd.now,.cr1 .nd.now{background:var(--sun);color:var(--on);box-shadow:0 2px 0 var(--line);transform:translateY(-1px)}
 .map .nd.hz,.cr1 .nd.hz{border-color:#8f2b35;border-style:dashed;color:#8f2b35}
 .map .nd.bs,.cr1 .nd.bs{background:#36322e;border-color:#36322e}
 .map .nd.bs .ico,.cr1 .nd.bs .ico{filter:grayscale(1) invert(1)}
-.map .nd.bs.now,.cr1 .nd.bs.now{background:#8f2b35;border-color:var(--ink)}
+.map .nd.bs.now,.cr1 .nd.bs.now{background:#8f2b35;border-color:var(--line)}
 .map .nd.ok,.cr1 .nd.ok{background:#b5dc9e}
 .map .nd.lk,.cr1 .nd.lk{opacity:.35}
 .pzi{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
 .pzi .ico{width:44px;height:44px}
 .pzt{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
-.pzt button{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;border:1.2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
-.pzt button.on{background:var(--ink);color:#fffaf2}
+.pzt button{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;border:1.2px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pzt button.on{background:var(--ink);color:var(--card)}
 #pzc p{color:var(--ink);margin:0 0 12px}
 #pzc .pg{font-weight:700;margin-bottom:20px}
 #pzc small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 .map em{flex:1;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.map.boss{background:#f6dcdc;border-color:#8f2b35}
-.map.boss em{color:#8f2b35}
+.map.boss{background:var(--rose);border-color:var(--red)}
+.map.boss em{color:var(--red)}
 .lane.choose{cursor:pointer}
 .lane.choose .gl{animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{from{stroke-opacity:.35}to{stroke-opacity:1}}
 #board .over.late{animation:late .25s .9s both}
 @keyframes late{from{opacity:0}}
 #news .card{text-align:left;max-width:340px;padding:20px 18px 18px;max-height:calc(100dvh - 32px);overflow:auto}
-.nw{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #1d1b2618}
+.nw{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
 .nw .ico{width:32px;height:32px;flex:none}
 .nw div{flex:1}
 .nw strong{display:block;font-size:16px}
 .nw span{display:block;font-size:13px;color:var(--mute);line-height:1.3;margin-top:1px}
-.nw.red strong{color:#8f2b35}
+.nw.red strong{color:var(--red)}
 #news p{margin:8px 0 14px;font-size:12px;font-weight:700}
 .nbtn{display:flex;gap:10px}
 .nbtn .big{flex:1}
-.vw{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #1d1b2618}
+.vw{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--rule)}
 .vw>div:not(.pips){flex:1}
 .vw .ico{width:28px;height:28px;flex:none}
 .vtot .ico{width:24px;height:24px;margin-right:8px}
@@ -299,26 +308,26 @@ footer .deal{flex:1}
 .vw strong{display:block;font-size:15px}
 .vw span{display:block;font-size:12px;color:var(--mute);line-height:1.3;margin-top:1px}
 .pips{display:flex;gap:4px}
-.pips button{width:30px;height:34px;border:1.5px solid var(--ink);border-radius:7px;background:#fffaf2;font-size:13px;font-weight:700}
+.pips button{width:30px;height:34px;border:1.5px solid var(--line);border-radius:7px;background:var(--card);font-size:13px;font-weight:700}
 .pips button.on{background:#8f2b35;color:#fff}
-.vtot{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0;padding:9px 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-size:14px;font-weight:700}
-.vtot.on{background:#f6dcdc;border-color:#8f2b35;color:#8f2b35}
-#tune details{margin-top:14px;border-top:1px solid #1d1b2618;padding-top:12px}
+.vtot{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:700}
+.vtot.on{background:var(--rose);border-color:var(--red);color:var(--red)}
+#tune details{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
 #tune summary{font-size:15px;font-weight:700;cursor:pointer}
 #ask .vtot{width:100%;margin:0 0 12px;text-align:left}
 .modes{display:flex;flex-direction:column;gap:10px;margin:14px 0 16px}
-.mode{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:12px;box-shadow:0 3px 0 var(--ink)}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--card2);padding:12px;box-shadow:0 3px 0 var(--line)}
 .mode .ico{width:34px;height:34px;flex:none}
 .mode div{flex:1}
 .mode strong{display:block;font-size:17px}
 .mode span{font-size:12px;color:var(--mute);line-height:1.3}
-.mode i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--sun);border:1.3px solid var(--ink);border-radius:5px;padding:2px 6px;flex:none}
-.mode:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.mode i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--sun);color:var(--on);border:1.3px solid var(--line);border-radius:5px;padding:2px 6px;flex:none}
+.mode:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 #bosses{z-index:21}
 #bosses .modes{margin:12px 0 0}
 .bactt{display:flex;gap:8px;margin-top:12px}
-.bactt button{flex:1;height:38px;border:1.5px solid var(--ink);border-radius:8px;background:#fffaf2;font-weight:700}
-.bactt button.on{background:var(--sun)}
+.bactt button{flex:1;height:38px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}
+.bactt button.on{background:var(--sun);color:var(--on)}
 .map strong{font-size:14px;white-space:nowrap}
 #bosses .card{text-align:left;padding:16px 18px 18px}
 #bosses h2{font-size:22px;margin:0}
@@ -350,30 +359,30 @@ main.camp header,main.camp .map,main.camp .goal{display:none}
 .cr1 .nd{width:28px;height:26px}.cr1 .nd .ico{width:18px;height:18px}
 .cr1 .grow{flex:1}
 .cr1 .cash2{font-size:18px;font-weight:700}
-.cgoal{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fffaf2;box-shadow:0 3px 0 var(--ink)}
-.cgoal.boss{background:#f6dcdc;border-color:#8f2b35;box-shadow:0 3px 0 #8f2b35}
+.cgoal{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line)}
+.cgoal.boss{background:var(--rose);border-color:var(--red);box-shadow:0 3px 0 var(--red)}
 .cgoal>.ico{width:42px;height:42px;flex:none}
 .gt{flex:1;display:flex;flex-direction:column;gap:6px}
 .gt b{font-size:21px;font-weight:700;line-height:1.1}
 .gp{display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap;font-size:12px;font-weight:700}
 .gp .pip{width:14px;height:14px;flex:none}
-.gp .bd{display:flex;align-items:center;gap:4px;margin-left:6px;color:#8f2b35}
+.gp .bd{display:flex;align-items:center;gap:4px;margin-left:6px;color:var(--red)}
 .gp .bd .ico{width:16px;height:16px}
 .cgoal.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
 /* Campaign items: five equal square slots in one row, one item each */
 .items.five{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 0 3px;margin:0;overflow:visible}
 .items.five .it{width:auto;height:auto;aspect-ratio:1;padding:4px 1px;gap:3px;font-size:10px;letter-spacing:0}
 .items.five .it .ico{width:26px;height:26px}
-.items.five .it.empty{border:1.5px dashed #15131c30;background:none;box-shadow:none}
-.ch.on{background:var(--sun)}
+.items.five .it.empty{border:1.5px dashed var(--faint);background:none;box-shadow:none}
+.ch.on{background:var(--sun);color:var(--on)}
 .ch .chip{margin-left:2px}
 @keyframes nudge{0%,22%,100%{transform:none}8%,16%{transform:translateY(-7px)}12%{transform:none}}
 .lane.nudge .pl{animation:nudge 3.6s 1.4s infinite}
-.menurow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 4px;border-top:1px solid #1d1b2618;font-size:17px;font-weight:700}
+.menurow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 4px;border-top:1px solid var(--rule);font-size:17px;font-weight:700}
 .menurow:first-of-type{border-top:0}
 .menurow .ico{width:26px;height:26px;flex:none}
 .menurow small{display:block;margin-top:2px;letter-spacing:0;text-transform:none;font-weight:500;font-size:12px}
-#menu2 .card{max-width:340px;text-align:left;padding:18px 18px 14px}
+#menu2 .card{max-width:340px;max-height:calc(100dvh - 32px);overflow:auto;text-align:left;padding:18px 18px 14px}
 #menu2 h2{margin:0 0 6px}
 #menu2 p{margin:4px 0 14px;font-size:14px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.ta{display:none}.tb{animation:none;opacity:1}.lane.nudge .pl{animation:none}}
@@ -537,7 +546,10 @@ const ENCH={gold:['GOLD ×2','#fad830','Merges here give double XP.'],magnet:['M
   safe:['SAFE · NO DEALS','#adc3e4','Deals never drop coins here. Use it to park coins.'],
   echo:['ECHO','#c9acf3','A merge here drops a free coin of the new number at its arrow.']};
 const enchPool=()=>C.camp?Object.keys(CENCH).filter(k=>CENCH[k]<=chIdx(S.level)+1):Object.keys(ENCH).filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop (Campaign: the kinds taught so far, never Bank)
-const newEnch=()=>pick(enchPool());
+// at most one of each kind on the board, trays won but not placed yet included (Dec 22 2026, Matt); '' = none left, so a plain tray
+const enchLeft=()=>enchPool().filter(k=>!S.ench.includes(k)&&!S.pick.includes(k));
+const newEnch=()=>{const l=enchLeft();return l.length?pick(l):''};
+const canEnch=()=>!!C.ench&&enchLeft().length>0&&open().some(i=>!S.ench[i]);
 // Consumable items: [button label, hint while armed]. INSTANT ones act on tap, with no groove to pick.
 const ITEMS={hammer:['Smash','Tap a tray to smash the matching coins on top'],up:['+1','Tap a tray: its top coins go up by one'],
   torch:['Thaw','Tap a frozen tray to thaw it'],rainbow:['Rainbow',`Tap a tray. For ${RBN} moves it takes any coin`],
@@ -648,7 +660,7 @@ const CHAPS=[
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:3,echo:4,magnet:5,spring:6};
 const SHOPCH={hammer:1,up:1,sort:2,torch:3,swap:4,rainbow:5,fuse:6,dyna:8,piggy:1,tray:2,chain:2,insure:3,frost:4,steady:5,heavy:6,gambler:6,undertaker:7,
-  lucky:1,wild:2,twin:4,copper:5,seed:6,ench:2,parx:3};
+  lucky:1,wild:2,twin:4,copper:5,seed:6,parx:3}; // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
 const chIdx=l=>Math.floor((l-1)/CHL), lvIn=l=>(l-1)%CHL;
 const cstop=l=>{const n=lvIn(l);return n===3?'boss':n===2?chIdx(l)?'haz':'shop':n===1&&chIdx(l)?'shop':''};
 const chap=(l,st=S)=>{const k=chIdx(l);if(k<CHAPS.length)return CHAPS[k];
@@ -666,14 +678,16 @@ const taught=k=>[...new Set(CHAPS.slice(0,k).flatMap(c=>c.o))];
 function freezeOne(msg,r){
   const cand=open().filter(i=>!frozen(i)&&!S.hz[i]&&S.slots[i].length&&!r.includes(i)&&!primed(i));
   if(cand.length&&open().filter(i=>!frozen(i)).length>3){S.ice[pick(cand)]=breakN();msg.push({ic:'frost',red:1,t:'A tray froze',d:`You can’t use it until ${breakN()} more merges crack the ice.`})}}
-// the obstacle level: (act number) obstacles, the chapter's new ones first, the rest from ones already taught; 4 in endless
+// the obstacle level: (act number) obstacles, the chapter's new ones first, the rest from ones already taught; 4 in endless.
+// The chapter's own stay for the whole level (Dec 22 2026, Matt: three merges cleared the theme off its own level). Not the
+// Dispenser (its free coins would never end) or ice (a frozen tray that never thaws is just a lost tray).
 function placeObs(msg,r){
   const k=chIdx(S.level), c=chap(S.level), n=k>=CHAPS.length?4:c.a, ts=c.o.slice(), pool=taught(k).filter(t=>!ts.includes(t)).sort(()=>rng()-.5);
   while(ts.length<n&&pool.length)ts.push(pool.shift());
   for(const t of ts.slice(0,n)){
     if(t==='ice')freezeOne(msg,r);
     else if(t==='fd'){S.fd=1;msg.push({ic:'trick',red:1,t:'Face-down coins',d:'About half the piles dealt this level land face-down. Tap a coin to peek.'})}
-    else addHaz(msg,r,t)}
+    else addHaz(msg,r,t,c.o.includes(t)&&t!=='disp')}
 }
 // the boss level starts: every leftover obstacle and block of ice goes, then the boss's own layout
 function bossStart(msg){
@@ -783,7 +797,7 @@ function shapeCfg(){
   ORDER=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)ORDER.push(r*COLS+c); // unlock column by column, left to right (QAZ, WSX, EDC)
   // Campaign: Gold pays cash instead of doubling XP (levels there are goals, XP is only the score)
   ENCH.gold[0]=C.camp?`GOLD +$${GOLDPAY}`:'GOLD ×2';ENCH.gold[2]=C.camp?`Each merge here pays you $${GOLDPAY}.`:'Merges here pay double XP.';
-  CHARMS.steady[1]=C.camp?'Every 5th move pays $1.':'Every 5th move pays $1. Undo resets the count.'; // no undo in the campaign
+  CHARMS.steady[1]=C.camp?'Every 5th move pays $1.':'Every 5th move pays $1. Undo resets the count.';SHOP.steady[2]=CHARMS.steady[1]; // no undo in the campaign
 }
 
 const rnd=n=>Math.floor(rng()*n);
@@ -979,12 +993,12 @@ function track(ev={}){
 }
 // a Shrink tightens at each level-up
 function ageHaz(){for(const i of open()){const h=S.hz[i];if(h?.t==='shrink')h.n=Math.min(CAP-2,h.n+2)}}
-function addHaz(msg,r,t){
+function addHaz(msg,r,t,stay){ // stay: it doesn't break (b, like a boss's); bossStart() clears it
   // a Mirror needs an open groove opposite; a Narrow goes where it fits if it can (the coins it holds stay)
   let cand=open().filter(i=>!S.hz[i]&&!frozen(i)&&!r.includes(i)&&(t!=='mirror'||isOpen(opp(i))));
   if(t==='narrow'&&cand.some(i=>S.slots[i].length<=NARROW))cand=cand.filter(i=>S.slots[i].length<=NARROW);
   if(t==='disp'&&cand.some(i=>S.slots[i].length<=STOCK))cand=cand.filter(i=>S.slots[i].length<=STOCK);
-  if(cand.length){const g=pick(cand);S.hz[g]={t,lv:breakN(),n:t==='shrink'?2:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Obstacle: ${hzName(t)}`,d:`${hzRule(S.hz[g])} Any ${breakN()} merges break it.`});if(t==='disp')refill()}
+  if(cand.length){const g=pick(cand);S.hz[g]={t,b:stay?1:0,lv:stay?0:breakN(),n:t==='shrink'?2:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Obstacle: ${hzName(t)}`,d:`${hzRule(S.hz[g])} ${stay?'It stays for the whole level.':`Any ${breakN()} merges break it.`}`});if(t==='disp')refill()}
 }
 function hazards(msg,r){ageHaz();if(rng()<C.haz/100)addHaz(msg,r,pick(HAZKEYS))}
 // Adventure, on arriving at level S.level (l0 = the level just finished): boss result, map hazards, boss intro
@@ -1094,7 +1108,7 @@ function bagOk(t,v){
 const cost=k=>offerOf(k)[3]+(k==='groove'?8*(S.gbuy||0):0)+(hasC('gambler')?1:0)+vow('price');
 const shopOk=k=>{const t=SHOP[k][0];
   if(C.camp&&!campShop(k))return false;
-  return k==='parx'?C.par>0:k==='ench'?C.ench&&open().some(i=>!S.ench[i]):k==='groove'?canGain():
+  return k==='parx'?C.par>0:k==='ench'?canEnch():k==='groove'?canGain():
     t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
 const SHOPN=6;
 const KINDW={Coin:'Special coin'}; // what the shop card says for each kind of offer (the kind itself is a code key)
@@ -1119,7 +1133,7 @@ function doBag(k){
 // buy shop offer n; false if it's sold, too dear, or (a charm) every slot is full
 function doBuy(n){
   const sh=S.shop,k=sh.offers[n],kind=offerOf(k)[0],price=cost(k);
-  if(sh.sold.includes(n)||S.cash<price||k==='groove'&&!canGain()||kind==='Charm'&&S.charms.length>=3||C.camp&&kind==='Item'&&itemsHeld()>=ITEMMAX)return false;
+  if(sh.sold.includes(n)||S.cash<price||k==='groove'&&!canGain()||k==='ench'&&!canEnch()||kind==='Charm'&&S.charms.length>=3||C.camp&&kind==='Item'&&itemsHeld()>=ITEMMAX)return false;
   S.cash-=price;sh.sold.push(n);
   if(kind==='Item')S.items[k]++;
   else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
@@ -1534,6 +1548,12 @@ const $=id=>document.getElementById(id);
 const board=$('board');
 const RAIN=[1,8,3,11,2,9].map(v=>PAL[v-1][0]); // the Rainbow's bands: the coins' own colours
 let nudge=false, sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, goalPop=false;
+// Waiting on an animation never blocks play (Dec 22 2026, Matt): hold(f,ms) runs f after ms with the board locked, and a tap,
+// Deal or item in the meantime calls hurry(), which finishes everything still waiting (chained merges too) at once.
+// Dropped if the game was replaced meanwhile (undo, restart).
+let held=null;
+function hold(f,ms){const S0=S, h={};busy=true;held=h;h.go=()=>{clearTimeout(h.t);if(held===h)held=null;if(S!==S0)return;busy=false;f()};h.t=setTimeout(h.go,ms)}
+function hurry(){for(let n=0;held&&n<20;n++)held.go()}
 // armA = Swap's first groove; rw = the state before the last deal (for the Rewind item);
 // shopOn = shop sheet showing; offer = the card picked in the shop (buying is pick, then Buy); shopT = when it opened
 let armA=-1, rw=null, shopOn=false, offer=-1, shopT=0;
@@ -1681,6 +1701,7 @@ function buy(n){
   if(C.camp&&offerOf(k)[0]==='Item'&&itemsHeld()>=ITEMMAX)return toast(`You can only hold ${ITEMMAX} items. Drop one first.`);
   if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
   if(k==='groove'&&!canGain())return toast('Every tray is already open');
+  if(k==='ench'&&!canEnch())return toast('No tray left to upgrade');
   if(doBuy(n)){undo=null;offer=-1;if(k==='groove'){shopOn=false;render();save();return tell([grooveRow(S.pick.length?S.pick.at(-1):S.ench[S.order[S.open-1]])])}render();save();toast(`Bought ${offerOf(k)[1]}`)}
 }
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
@@ -1878,7 +1899,7 @@ function vchip(v){const [c,t]=pal(v), b=C.bag?vb(v):{};
     +(b.g?`<circle cx="5" cy="5" r="4.6" fill="#f2cf6b" stroke="${INK}"/><path d="M5 2.2l.8 1.8 1.9.2-1.4 1.3.4 1.9L5 6.4 3.3 7.4l.4-1.9-1.4-1.3 1.9-.2z" fill="#fffaf2"/>`:'')
     +(b.e?`<circle cx="5" cy="19" r="4.6" fill="#c9b0ec" stroke="${INK}"/><path d="M4.2 17.2a2.4 2.4 0 0 1 0 3.6M6 15.8a4.4 4.4 0 0 1 0 6.4" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/>`:'')
     +(b.m?`<rect x="14.5" y="14.5" width="9" height="9" rx="2" fill="#fffaf2" stroke="${INK}"/><text x="19" y="19.3" text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" fill="${INK}">${b.m}</text>`:'')+'</svg>'}
-const ico=k=>k.includes(":")?vchip(+k.split(':')[1]):`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const ico=k=>k.includes(":")?vchip(+k.split(':')[1]):`<svg class="ico tl" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 
 // Bag mode: a bar of each value's share of the deal, then one row per value with what's been done to it
 function bagHTML(){
@@ -1965,7 +1986,7 @@ function campBook(){
       row(ico('full'),'Running out of room','If every tray is full and nothing can merge, you start the chapter again with the trays, items and cash you had then.')]],
     grooves:['Special trays help you. Each has its own colour and rule.',
       some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(miniGroove(ENCH[k][1],ICO[k]),nameCase(ENCH[k][0]),ENCH[k][2])]))],
-    hazards:[`Obstacles make trays harder to use. Any ${breakN()} merges on the board break one, but a boss’s obstacles stay until the chapter ends.`,some(obs)],
+    hazards:[`Obstacles make trays harder to use. Any ${breakN()} merges on the board break one. A chapter’s new obstacle stays for its whole level, and a boss’s stay until the chapter ends.`,some(obs)],
     items:['One-use tools you buy in the shop. They wait in the five slots under the board.',
       shopL(ITEMKEYS,k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
     charms:['Always on while you hold them. Three slots; sell one in the shop for half price.',
@@ -2007,16 +2028,22 @@ function drawDeck(){
 // push (how far the coins sit from the back end). st: on = Gate still to use / Lodestone pulling / Sticky holding / Mirror ready,
 // flip = the Gate was used just now, cap = coins that fit, n = coins in it, up = lifted ones, late = coins landing, bare = no straps (peeking).
 const CREAM='#fffaf2', PALE=['#efe5c2','#fffdf2','#e3d6ac'], RED=['#f7a58c','#f0542d','#c23a18'], GLASS='#a9d8ec';
-const trayOf=c=>[shade(c,1,.35),c,shade(c,0,.2)];
+const trayOf=c=>dark?[shade(c,0,.1),c,shade(c,0,.28)]:[shade(c,1,.35),c,shade(c,0,.2)];
+// dark mode on the board: plain trays go dimmer, the holes darker, and solid black parts get a pale outline (they'd vanish into the table)
+let dark=false, EDGE=INK;const PIT=[];
+function setLook(){paintLook();dark=isDark();EDGE=dark?'#a29ab0':INK;
+  PALE.splice(0,3,...(dark?['#c6bca1','#d8cfb6','#a69c82']:['#efe5c2','#fffdf2','#e3d6ac']));PIT.splice(0,2,...(dark?['#1b1822','#131118']:['#e9deb9','#c9b985']))}
+setLook();
+DARKMQ.addEventListener('change',()=>{setLook();if(S)render();if(titleOn())titleArt()});
 let uid=0;
 const chev=(x,y,d,s,c,w)=>`<path d="M${x-d*s*.5} ${y-s}l${d*s} ${s}l${-d*s} ${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const clip=(shape,g)=>`<clipPath id="q${++uid}"><polygon points="${shape}"/></clipPath><g clip-path="url(#q${uid})">${g}</g>`;
-const dark=(o,ax,a0,a1,q,R)=>sw(o,ax,a0,a1,q,R,INK,INK,INK,{w:1.6,edge:CREAM}); // a solid black part, its edge picked out in cream
+const solid=(o,ax,a0,a1,q,R)=>sw(o,ax,a0,a1,q,R,INK,INK,INK,{w:1.6,edge:CREAM,ln:EDGE}); // a solid black part, its edge picked out in cream
 // a board on two posts behind the pile: the Gate and the merge rules share it. c = [front, side], z = its top edge
 function sign(o,c,z,h,txt){
   const z0=HC*z-HC*h, [a,b]=P(o,-5,WD/2,z0+HC*h/2);let g='';
-  for(const y of [2,WD-6])g+=sw(o,'x',-11,-7,[y,y+4,-1,z0+4],1,c[0],c[1],c[0],{w:1.5});
-  return g+sw(o,'x',-12,-5,[-3,WD+3,z0,HC*z],5,c[0],c[1],c[0],{w:1.6,edge:c[0]===INK?CREAM:''})+`<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) matrix(.866 -.5 0 1 0 0)">${txt}</g>`}
+  for(const y of [2,WD-6])g+=sw(o,'x',-11,-7,[y,y+4,-1,z0+4],1,c[0],c[1],c[0],{w:1.5,ln:c[0]===INK?EDGE:INK});
+  return g+sw(o,'x',-12,-5,[-3,WD+3,z0,HC*z],5,c[0],c[1],c[0],{w:1.6,edge:c[0]===INK?CREAM:'',ln:c[0]===INK?EDGE:INK})+`<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) matrix(.866 -.5 0 1 0 0)">${txt}</g>`}
 const DOWN=[-15,0,15].map(x=>`<path d="M${x-3.8}-2.6L${x} 2.4L${x+3.8}-2.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 // chevrons across the floor or a pile's top, x0..x1, exactly sideways (row) or up and down (column) on screen; bg = the strap under them
 function cross(o,x0,x1,z,row,ink,bg){
@@ -2043,7 +2070,7 @@ function curseArt(o,t,st={}){
     if(n&&!st.bare)A.front=strap(cross(o,(up<n?n-up:0)*T,n*T,HC,row,CREAM,INK),up);
   }else if(t==='narrow'||t==='shrink'){ // the slots that are gone are one solid black block at the back
     const k=CAP-Math.max(st.cap,n);A.push=k*T;
-    if(k)A.back=`<g class="blk">${sw(o,'x',0,k*T,[0,WD,0,HC],9,INK,INK,INK)}</g>`;
+    if(k)A.back=`<g class="blk">${sw(o,'x',0,k*T,[0,WD,0,HC],9,INK,INK,INK,{ln:EDGE})}</g>`;
   }else if(t==='gate'){ // red until this deal's first move has used it, then the sign drops and switches off
     if(st.on)A.tray=RED;
     A.back=st.on?`<g class="bob">${sign(o,RED.slice(1),1.46,.36,DOWN)}</g>`:`<g class="${st.flip?'sink':''}">${sign(o,PALE.slice(1),1.2,.36,'')}</g>`+(st.flip?`<g class="fade">${sign(o,RED.slice(1),1.2,.36,DOWN)}</g>`:'');
@@ -2058,13 +2085,13 @@ function curseArt(o,t,st={}){
         return p+`L${f(len-e)} ${f(-HC*u)}V0Z`}, q=[.62,.3,.78,.42,.88,.36,.66].slice(0,Math.max(2,Math.min(7,n)));
       A.front=strap(face(o,'left',0,WD+.3,0,`<path d="${climb(n*T,q,.14,0)}" fill="${INK}"/>`)+face(o,'right',n*T+.3,WD,0,`<path d="${climb(WD,[.25,.14,.21,.13,.24],.08,1)}" fill="${INK}"/>`),0,' goo')}
   }else if(t==='disp'){ // a housing at the back whose spring pushes the coins up to the mouth, over a low lip
-    const x1=(CAP-n)*T-1, a=[];A.push=(CAP-n)*T;A.back=dark(o,'x',-13,-3,[-3,WD+3,0,HC*1.2],7);
+    const x1=(CAP-n)*T-1, a=[];A.push=(CAP-n)*T;A.back=solid(o,'x',-13,-3,[-3,WD+3,0,HC*1.2],7);
     if(x1>T)for(let k=0;k<=48;k++){const u=k/48, w=u*6*Math.PI;a.push([-2+(x1+2)*u,WD/2+Math.sin(w)*HC*.3,HC*.5+Math.cos(w)*HC*.3])}
-    if(a.length)A.back+=line(o,a,3.2);
-    A.front=dark(o,'x',L+.5,X,[-3,WD+3,0,HC*.14],2);
+    if(a.length)A.back+=line(o,a,3.2,EDGE);
+    A.front=solid(o,'x',L+.5,X,[-3,WD+3,0,HC*.14],2);
   }else if(t==='mirror'){ // a sheet of glass in a black frame behind the coins, grey once it has copied
     const z=HC*1.36, y=-4, c=st.on?GLASS:'#ddd3b4';
-    A.back=dark(o,'y',y-4,y,[-2,L+2,0,z],8)+sw(o,'y',y-.1,y,[3,L-3,5,z-5],5,c,c,c,{w:0,capw:0})
+    A.back=solid(o,'y',y-4,y,[-2,L+2,0,z],8)+sw(o,'y',y-.1,y,[3,L-3,5,z-5],5,c,c,c,{w:0,capw:0})
       +(st.on?[[.6,.14],[.5,.04]].map(([a,b])=>flat(o,[[L*a,y,6],[L*(a+b),y,6],[L*(a+b+.18),y,z-6],[L*(a+.18),y,z-6]],'#fff','opacity=".8"')).join(''):'')
       +clip(pts(o,[[3,y,5],[L-3,y,5],[L-3,y,z-5],[3,y,z-5]]),`<g class="gln">${flat(o,[[-26,y,4],[-8,y,4],[8,y,z-4],[-10,y,z-4]],'#fff')}</g>`);
   }else if(t==='lode'){ // a bar magnet: black ends while idle, red while it pulls
@@ -2099,10 +2126,10 @@ function laneSVG(i,add,kind){
   const o=[0,0], wrap=g=>`<g transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g></g>`;
   if(!isOpen(i)){
     if(C.camp&&S.level===1&&!S.pick.length)return ''; // level 1 shows only its four trays
-    const [cx,cy]=P(o,L/2,WD/2,0), txt=(t,q)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="${INK}" ${q}>${t}</text>`;
+    const [cx,cy]=P(o,L/2,WD/2,0), txt=(t,q)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="currentColor" ${q}>${t}</text>`;
     if(S.pick.length){const e=ENCH[S.pick[0]];
-      return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked tray ${i+1}${e?' as '+nameCase(e[0])+' tray':''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE)+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE','font-size="13" letter-spacing=".8"'))}
-    return '<g class="lane lock" aria-label="Locked tray">'+wrap(`<polygon points="${pts(o,rim())}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/>`+txt(adv()?(C.camp?'BOSS REWARD':'BEAT A BOSS'):(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0)),'font-size="10.500" letter-spacing=".8" opacity=".55"'));
+      return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked tray ${i+1}${e?' as '+nameCase(e[0])+' tray':''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE)+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE',`font-size="13" letter-spacing=".8" color="${INK}"`))}
+    return '<g class="lane lock" aria-label="Locked tray">'+wrap(`<polygon points="${pts(o,rim())}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/>`+txt(adv()?(C.camp?'BOSS REWARD':'BEAT A BOSS'):(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0)),'font-size="10.500" letter-spacing=".8" opacity=".55"'));
   }
   const s=S.slots[i], up=i===sel||i===armA?lift(s):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
   let pk=null;
@@ -2141,16 +2168,16 @@ function laneSVG(i,add,kind){
   if(h&&!h.b){const d=Math.max(breakN(),h.lv), w=Math.min(10,44/d);
     g+=face(o,'right',L+4,WD+4,0,Array.from({length:d},(_,n)=>`<circle cx="${((WD+8)/2+(n-(d-1)/2)*w).toFixed(1)}" cy="${TRAY/2}" r="${n<h.lv?2.8:2.2}" fill="${n<h.lv?ink:'none'}" stroke="${ink}" stroke-width="${n<h.lv?0:1.2}"/>`).join(''))}
   const [kx,ky]=P(o,L+4,WD+4,-TRAY);
-  g+=`<text class="key" x="${(kx-6).toFixed(1)}" y="${(ky+1).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="${INK}" opacity=".45">${KEYS[i].toUpperCase()}</text>`;
+  g+=`<text class="key" x="${(kx-6).toFixed(1)}" y="${(ky+1).toFixed(1)}" text-anchor="end" dominant-baseline="hanging" font-size="11" font-weight="700" fill="currentColor" opacity=".45">${KEYS[i].toUpperCase()}</text>`;
   was[i]={down,d:h?.t==='decay'?h.d:0,no:fullNo(i),hot:h?.t==='lode'&&h.n,ice,rb,cap:h?.t==='shrink'?capOf(i):CAP};
   if(down||w0.down)g=pit(g,down?(w0.down?'sk':'sk dn'):'rise');
-  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen, '+ice+' more merges to thaw':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?' until the boss is beaten':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
+  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${ice?', frozen, '+ice+' more merges to thaw':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?bossOf(S.level)?' until the boss is beaten':' for the whole level':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
 }
 // the hole a closed pile sinks into: its two far walls, then the pile cut off at the hole's near edge
 function pit(g,cls){
   const e=rim().map(([x,y])=>[x,y,-TRAY]), fr=[...e.slice(24),...e.slice(0,11)], p=fr.map(q=>P([0,0],...q)), [r,l]=[p[0],p.at(-1)], z=-TRAY, d=z-30, out=cls==='rise'?' fade':'';
   const cut=[...p,[l[0]-20,l[1]],[l[0]-20,-400],[r[0]+20,-400],[r[0]+20,r[1]]].map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' '), id='q'+ ++uid;
-  return `<g class="${out}">${clip(pts([0,0],e),flat([0,0],[[-4,-4,z],[-4,WD+4,z],[-4,WD+4,d],[-4,-4,d]],'#e9deb9')+flat([0,0],[[-4,-4,z],[L+4,-4,z],[L+4,-4,d],[-4,-4,d]],'#c9b985'))}${flat([0,0],e,'none',`stroke="${INK}" stroke-width="1.8"`)}</g>`
+  return `<g class="${out}">${clip(pts([0,0],e),flat([0,0],[[-4,-4,z],[-4,WD+4,z],[-4,WD+4,d],[-4,-4,d]],PIT[0])+flat([0,0],[[-4,-4,z],[L+4,-4,z],[L+4,-4,d],[-4,-4,d]],PIT[1]))}${flat([0,0],e,'none',`stroke="${INK}" stroke-width="1.8"`)}</g>`
     +`<clipPath id="${id}"><polygon points="${cut}"/></clipPath><g class="cut" clip-path="url(#${id})"><g class="${cls}">${g}</g></g><g class="${out}">${line([0,0],fr,1.8)}</g>`}
 // a see-through block over the whole groove with the merges still needed on top, and a crack for each merge so far
 const CRACKS=[[[[[25,1,2],[29,1,-9],[23,1,-15],[27,1,-31]],[[23,1,-15],[15,1,-19],[13,1,-26]],[[25,1,0],[31,40],[24,33],[33,24],[27,15],[29,6]],[[24,33],[15,30],[11,21]],[[33,24],[41,20]]]],
@@ -2281,7 +2308,7 @@ function drawCamp(){
   const left=Math.max(0,par(S)-S.dealsLv), pc=pal(gv)[0];
   $('cgoal').className='cgoal'+(b?' boss':'');
   $('cgoal').innerHTML=`${ico('v:'+gv)}<div class="gt"><b>${campGoal()}</b><div class="gp">`
-    +Array.from({length:gn},(_,q)=>`<svg class="pip" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.8" fill="${q<made?pc:'none'}" stroke="${INK}" stroke-width="1.4"/></svg>`).join('')
+    +Array.from({length:gn},(_,q)=>`<svg class="pip" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.8" fill="${q<made?pc:'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`).join('')
     +(b?`<span class="bd">${ico(b)}${BOSS[b][0].replace('The ','')} · ${overtime(S)?'out of deals':left+' deal'+(left===1?'':'s')+' left'}</span>`:'')+'</div></div>';
   $('cgoal').setAttribute('aria-label',`${campGoal()}, ${made} of ${gn} made`)}
 // what the hint line says: level 1 teaches by what you just did, level 2 says what Deal is, then the usual hints
@@ -2302,7 +2329,7 @@ const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,sort:1,torch:1,swap:1}; // up to
 const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?JKIT:{});news=q.msg.length?q.msg:null;newsT=Date.now();
   sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;render(q.add);save()};
 const mrow=(a,ic,t,d='')=>`<button class="menurow" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
-const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function drawMenu(){
   const k=chIdx(S.level)+1, held=itemsHeld(), lost=`Chapter ${k}${held?`, ${held} item${held>1?'s':''}`:''}${S.cash?`, $${S.cash}`:''}`;
   const ask=(t,go)=>`<p>${t}</p><div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="${go}">${go==='chap2'?'Restart':'Start over'}</button></div>`;
@@ -2313,6 +2340,7 @@ function drawMenu(){
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and cash. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :mrow('go',mi('<path d="M7 4v16l13-8z"/>'),'Resume')+mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide','What you’ve met so far')
       +mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter',`Back to the start of Chapter ${k}`)+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over','Back to Chapter 1')
+      +mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Same as your phone')
       +(DEV?mrow('jump',ico('jump'),'Jump to a chapter','Dev')+mrow('modes',ico('adventure'),'Modes','Dev')+mrow('tune',ico('vows'),'Settings','Dev'):'')}
 function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
 $('cmenu').onclick=openMenu;
@@ -2321,6 +2349,7 @@ $('menu2').onclick=e=>{
   const t=e.target.closest('[data-k]');
   if(t&&DEV&&mconf==='jump'){const k=t.dataset.k,d=+t.dataset.d,[lo,hi,by]={ch:[1,JMAX,1],lv:[1,CHL,1],cash:[0,200,10],kit:[0,1,1]}[k];J[k]=Math.min(hi,Math.max(lo,J[k]+d*by));return drawMenu()}
   const b=e.target.closest('[data-m2]');if(!b)return;const a=b.dataset.m2;
+  if(a==='look'){look={'':'dark',dark:'light',light:''}[look];try{localStorage.setItem(PFX+'look',look)}catch(e){}setLook();render();return drawMenu()}
   if(a==='jump')J.ch=chIdx(S.level)+1;
   if(a==='chap'||a==='over'||a==='jump'){mconf=a;return drawMenu()}
   if(a==='no'){mconf='';return drawMenu()}
@@ -2379,6 +2408,7 @@ function showPeek(i,j){
   peekT=setTimeout(()=>{peek=null;render()},1500);
 }
 function tap(i,j){
+  hurry();
   if(busy||S.over||shopOn||newsOn())return;
   if(!S.tp){S.tp=1;if(nudge)nudge=false}
   if(S.pick.length){ // a new groove to place; Undo takes the choice back
@@ -2436,7 +2466,7 @@ function move(f,t,n){
   for(const i of bit){S.slots[i]=now[i];S.hz[i].d=0}
   save();if(hz(f)==='disp')fed[f]=n;feedIn();
   const after=()=>{said(m,1);if(!autoMerge(420))checkOver()};
-  if(bit.length){busy=true;const S0=S;setTimeout(()=>{busy=false;if(S!==S0)return;render();for(const i of bit)crumble(i,m.bite[i]);after()},620)}else after();
+  if(bit.length)hold(()=>{render();for(const i of bit)crumble(i,m.bite[i]);after()},620);else after();
   for(const i in m.add)if(hz(t)==='mirror')reflect(t,+i);
   if(m.cap){const b=el(m.cap[0]).getBoundingClientRect();floatText(`Captured ${m.cap[1]}`,b.left+b.width/2-14,b.top)}
   const te=el(t);if(!from||!te)return; // the tray isn't on the board: no flight
@@ -2459,6 +2489,7 @@ function feedIn(){
 }
 function deal(){
   if(C.puz&&S.pz){if(busy)return;undo=null;sel=-1;armed=null;puzReset();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])));save();return}
+  if(held){const l=S.level;hurry();if(S.level!==l)return} // that merge finished the level: don't spend a deal of the next one
   if(busy||S.over||shopOn||newsOn()||$('deal').disabled||shopWarn())return; // disabled: no groove a deal can reach (a Safe groove may still have room)
   sel=-1;armed=null;armA=-1;peek=null;
   rw=JSON.stringify(S);undo=null;
@@ -2475,21 +2506,20 @@ function checkOver(){if(C.puz)return puzCheck();
 let newHi=false; // the finished game set a new best score
 function autoMerge(wait){
   if(!mergeable().length)return false;
-  busy=true;setTimeout(()=>{busy=false;merge()},wait);return true;
+  hold(()=>merge(),wait);return true;
 }
 function merge(chain=0){
   const r=mergeable();
   if(busy||!r.length)return;
-  busy=true;sel=-1;peek=null;armed=null;
+  sel=-1;peek=null;armed=null;
   const ms=Math.max(...r.map(ripple));
-  setTimeout(()=>{
+  hold(()=>{
     const hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), la=lvAdd, sw=swept, S0=S;lvAdd=swept=null;
     if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
     pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();const t=C.camp?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
     if(msg.includes('Goal done'))goalPop=true;if(msg.some(x=>x.ic==='shop'))undo=null;
-    busy=false;
     // a coin an Echo or Spring dropped can finish another merge: it goes off at once (a chain), up to 6 in a row
-    const next=()=>{if(chain<6&&mergeable().length){chain++;busy=true;setTimeout(()=>{busy=false;merge(chain)},fly.length?1000:420)}else checkOver()};
+    const next=()=>{if(chain<6&&mergeable().length){chain++;hold(()=>merge(chain),fly.length?1000:420)}else checkOver()};
     if(sw){ // the chapter is over: show the merge on the old board first, then sweep it and deal the new chapter in
       const now={slots:S.slots,ice:S.ice,hz:S.hz,rb:S.rb,tray:S.tray};
       Object.assign(S,sw);render(add,'mg');Object.assign(S,now);save();flyIn(fly,add);
@@ -2633,10 +2663,11 @@ board.addEventListener('keydown',e=>{const l=e.target.closest('.lane[data-i]');i
 $('deal').onclick=deal;
 $('undo').onclick=()=>{if(!DEV||!undo||busy)return;S=norm(JSON.parse(undo));S.steady=0;undo=null;sel=-1;peek=null;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
+  const b=e.target.closest('[data-it]');hurry(); // found first: finishing a merge redraws the buttons
   if(busy||S.over||shopOn)return;
   if(S.pick.length)return toast('Open your new tray first');
   if(e.target.closest('[data-tray]'))return tap(TR,null);
-  const b=e.target.closest('[data-it]');if(!b)return;const k=b.dataset.it;if(!S.items[k])return;
+  if(!b)return;const k=b.dataset.it;if(!S.items[k])return;
   if(k==='rewind')return rewind();
   if(k==='hold'&&shopWarn())return;
   if(INSTANT.includes(k)){armed=null;armA=-1;sel=-1;return useItem(k)}

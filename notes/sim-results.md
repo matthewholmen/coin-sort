@@ -103,3 +103,6 @@ Careful bot, full runs from chapter 1, 24 seeds, first-try clear. Before: act 1 
 - Wider number ranges make a chapter harder more evenly than bigger goals, which mostly pile losses onto the boss level.
 - Items matter a lot: the old act 2 was 64% when each chapter started with no items, 93% with the 4–5 the bot had saved up.
 - No human results yet; treat all of this as a starting point.
+
+## Campaign, obstacles that stay and one of each special tray (Dec 22 2026)
+Careful bot, full runs, 24 seeds, first-try clear, act 1 / 2 / 3: 91 / 62 / 32% before, 83 / 48 / 21% after both changes (not measured apart). Biggest drops: Rot 63 → 29, Twins 63 → 38, Jester 33 → 13, Vise 71 → 54. Level 3 now loses attempts of its own (Rot 16 → 39, Tollkeeper 3 → 21). Cash in chapter 7: $218 → $150; chapter 14: $562 → $313. About ±10 points of noise per chapter at 24 runs.

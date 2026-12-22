@@ -44,6 +44,12 @@ Reader = someone who has never played a game like this, on a phone: plain words,
 - Locked trays in the campaign read BOSS REWARD (Adventure keeps BEAT A BOSS). The key legend drops "Space deals" and "P opens the shop" while the campaign's level 1 has no deals (`keysText()`, called from `applyCfg()` and `render()`).
 - Check: `node tools/words.js` lists every string literal and piece of HTML text still containing groove, curse, hazard, vow, enchant, compendium, pour, overtime, lodestone, siphon, undertaker, top run, deck or XP. What is left should only be code keys (ids, class names, `data-` names, `ICO` keys) and XP in the old modes.
 
+### Playtest fixes (Dec 22 2026, notes/playtest-dec22.md) — where this disagrees with any section, this wins
+- **A chapter's own obstacles stay for the whole of level 3** (`placeObs()` → `addHaz(…, stay)` sets `b:1`, no dots; `bossStart()` clears them). Borrowed obstacles still break after 3 merges. Never `disp` (endless free coins) and not ice.
+- **At most one of each special tray**, every mode: `enchLeft()` / `newEnch()` ('' = plain tray when none are left), `canEnch()` for the shop's upgrade. The campaign shop no longer sells `ench`: each chapter hands out its own kind.
+- **Animations never block play**: use `hold(f,ms)` for anything that waits with the board locked; `tap()`, `deal()` and the item bar call `hurry()`, which finishes it at once. A Deal that finishes a level this way isn't spent. Only the boss sweep, `checkOver` and `puzCheck` still use a plain `busy` timer.
+- **Dark mode**: `look` ('' = like the phone, 'dark', 'light'; storage `look`), Menu → Dark mode. The head script sets `html[data-look]` before the first paint; `setLook()` sets the board's colours (`PALE`, `PIT`, `EDGE`, `trayOf`). In CSS use the role variables at the top of `<style>`, never a literal colour: `--card`, `--line` (outlines and hard shadows, near black in both), `--on` (text on yellow or a tile), `--red`, `--rule`. Icons are ink with light fills, so in dark they sit on a paper tile (`.ico.tl`); line-only icons use `currentColor`. Solid black parts of obstacles take `EDGE` as their outline.
+
 ## Coin colours
 - Late game has values 1–20+ on the board at once, so `PAL` has 20 hand-picked colours. Look-alike families sit far apart (reds 1/8/10/15, blues 2/9/12/18, greens 4/6/11/14/19, yellows 3/13/17). Values 21+ reuse the colours with a gold inner frame on the face.
 - Peek: with nothing selected, tapping a buried coin lifts its run for 1.5 s to show its number (Matt's idea).
