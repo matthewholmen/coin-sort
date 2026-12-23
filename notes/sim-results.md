@@ -135,3 +135,71 @@ Act 1 only, 48 seeds each:
 
 - The shop is worth a lot, so locking parts of it gives real room for progress between runs.
 - Special trays barely matter to the bot in act 1. It looks only a move or two ahead, so a person who sets up an Echo or Forge may get more from them. Not measured in acts 2 and 3.
+
+## Slots, temporary special trays and random runs (Dec 22–23 2026, tools/sim/slots.js, a prototype: nothing is in the game)
+Prototype: special trays are bought, held and placed; they last 3 deals and switch off an obstacle under them. Items are sold singly. Setups are item / tray / charm slots. The bot shops, uses six items (not Swap, Rainbow or the Spare tray) and places trays by simple rules, so these are floors.
+
+**Today's fixed campaign**, chapters 1–10, 32 runs each, first-try clear in act 1 / act 2: today's rules 85 / 53%; 3/0/3 89 / 32; 3/2/3 88 / 33; 5/2/3 89 / 35; 3/4/3 88 / 33; 3/2/5 89 / 36; 5/2/5 89 / 39; 4/3/4 89 / 41; 5/4/5 88 / 46; 3/2/3 with trays lasting 8 deals 92 / 36. About ±8 points on act 2. Losing the permanent special trays is probably what makes act 2 harder; act 1 doesn't show it.
+
+**Random runs** (`--random`): 8 chapters, random boss and one random obstacle in each, everything on sale from the start, one life. Difficulty from bigger goals (4 numbers dealt throughout) and harder bosses held back to chapter 3 or 5 (`LATER`). 100 runs each, same bosses for each setup:
+
+| Items / trays / charms | Chapters cleared | Against 3/2/3 | Finishes all 8 |
+|---|---|---|---|
+| 3 / 2 / 3 | 4.51 | | 20% |
+| 3 / 0 / 3 | 3.67 | −0.84 ±0.51 | 11% |
+| 5 / 2 / 3 | 4.29 | −0.22 ±0.21 | 15% |
+| 3 / 4 / 3 | 4.50 | −0.01 ±0.40 | 17% |
+| 3 / 2 / 5 | 4.53 | +0.02 ±0.27 | 21% |
+| 5 / 4 / 5 | 4.84 | +0.33 ±0.44 | 31% |
+| Today's rules | 4.27 | −0.24 ±0.72 | 26% |
+
+- Slots aren't the limit. The bot buys about 0.4 items, 1 tray and 0.4 charms a chapter and still holds about $80.
+- Difficulty: with goals up to 3× bigger and 4 numbers dealt, 20% of runs finish; dealing a 5th number from chapter 5 on, with smaller goals, none do (60 runs each). A bigger goal mostly means more deals.
+- Lost at the boss (all setups): Weaver 43%, Conductor 34, Checkerboard 25, Beekeeper 23, Vise 21, Jester 20, Tollkeeper 16, Frost 9, Mason 8, Rot 5, Trickster 3, Miser 3, Twins 1, Turnstile 1, Fire 0. The hard ones only came late, so these aren't a level comparison.
+- With any boss at any time, 30% of runs died in chapter 1.
+
+**What one piece is worth** (`--gifts`): chapter 8 of a random run, no shop, 72 seeds, two of an item, tray or special coin, one of a charm. 44% clear with nothing. Points gained: Dynamite +29 ±11, Lean deals +18 ±12 (not sold in the campaign). Too close to call: Safe +13, Lucky +13, Twin +11, Fuse +10, Heavy pockets + Twin +10, Chain +8, $20 +8, +1 +7, Gold, Echo and Magnet +6, Smash, Forge, Wild and Extra deal +4, Sort and Spring +3, Insurance and Seed +1; all ±5 to 14. Nothing at all: Thaw (the bot only melts ice when the board is crowded), Scrap, Frostbite.
+
+## Do decisions matter? (Dec 23 2026, `tools/sim/gap.js`)
+One level, "make 4 coins of the next number", 3×3 with numbers 1–5 unless noted, nothing sold, obstacles never break. Two players: plans 2 moves ahead, plans 5 ahead. **Gain** = how much more often the second one clears, at the deal limit where the first clears about 60% (no limit if it never gets there). 95% margins are about ±10. Bots, not people; the new rules are sim-only patches, each checked on a hand-made board.
+
+**Sloppy vs careful is a bad test**: the sloppy bot (a quarter of moves random) did as well or better almost everywhere. Moves are free, and a random one shakes the short-sighted bot out of a rut.
+
+| Boss (120 runs) | 2 ahead | 5 ahead | Gain |
+|---|---|---|---|
+| Mason | 21 | 63 | +42 |
+| Conductor | 20 | 58 | +38 |
+| Weaver | 14 | 44 | +30 |
+| Vise | 48 | 77 | +29 |
+| Checkerboard | 43 | 71 | +28 |
+| Jester | 59 | 82 | +23 |
+| Beekeeper, Frost | 28, 60 | 50, 82 | +22 |
+| Trickster, Twins, Turnstile | 65, 69, 73 | 81, 82, 83 | +16, +13, +10 |
+| Tollkeeper, Fire, Rot, Miser | 52, 72, 69, 65 | 58, 77, 73, 66 | +7, +5, +4, +1 |
+| none | 76 | 75 | −1 |
+
+**Rules (100 runs).** Even trays: wrong coins can't merge +15, can't enter **+34**. Odd: +10 → +18. Low: about +10 either way. Checkerboard with no entry on 3×3: too harsh (13% / 34%). Whole-board rules: no crossing other piles +33 but harsh (12% / 45%), **3 coins a move +29 and fair (61% / 90%)**, next door only +20 and very harsh, rows and columns only or diagonals only: unwinnable on 3×3.
+
+**Free space vs coins** (numbers 1–7, 5-ahead player, 100 runs, clear by deal 8 / 12 / no limit): plain 20 / 62 / 86. One Safe 18 / 60 / 96. Two Safes 12 / 44 / 100. Vacancy 10 / 39 / 96. Endless Dispenser 61 / 63 / 63. Dispenser with 12 or 24 coins: about 20 / 20–27, as bad as losing the tray (7 / 20 / 31).
+
+**Board size, no obstacles** (25 runs each, rough): the most numbers a board survives is about 6 on 9 trays, 9 on 12, 10 on 15. Gain: 9 trays with 6 numbers +31, 7 numbers +54; 12 trays −8 to +16; 15 trays +8 to +24, margins ±20. Moves a deal: about 20 / 23 / 27.
+**Board size with restrictions** (60 runs, no-limit clear for the 2-ahead bot): Weaver 14% on 9 trays, 92% on 12 (6 numbers), 100% on 15 (7 numbers); Conductor 20 / 80 / 92; no-entry Checkerboard 13 / 67 / 68. Gain on 12 trays is still about +20 to +28; on 15 it runs from −7 (Mason) to +25.
+
+**Drafted pieces** (100 runs, 5-ahead player, change in clear rate). Tray pieces sat on the middle tray for the whole level, not 3 deals, so they look stronger than they would be. Items and coins: two of each.
+| Piece | Plain, 6 numbers, 8 deals (72%) | Weaver, no limit (41%) |
+|---|---|---|
+| Solitaire | −3 | **+56** |
+| Quick tray | **+22** | **+33** |
+| Evens | **+22** | +15 |
+| Lean deals (built) | **−37** | **+44** |
+| Dynamite (built) | +3 | **+39** |
+| Melt | +5 | **+28** |
+| Pluck | +3 | **+23** |
+| Vacancy | **−38** | +18 |
+| Deep tray | +3 | +18 |
+| Crowbar coin | – | +16 |
+| Spark coin | +11 | +15 |
+| Leader coin | +12 | +5 |
+| Riser, Sorter, Flip | 0 to +4 | −4 to +1 |
+
+Long life and Dare weren't tested.

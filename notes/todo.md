@@ -4,6 +4,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
+- **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.
 - **Progress starts as shop unlocks.** Beating a boss unlocks what answers it: Thaw is sold only after you've beaten the Frost.
 - **Cash and items carry over between chapters.**
 - **Special trays become temporary boosts**, like Mario Kart items, instead of permanent.
@@ -13,24 +14,37 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - **Losing a run and starting over is fine** if the start is fun. Worry: it may get boring once you've unlocked a lot.
 - **Polish** (sound, haptics, speed) is important but far off.
 
+## Direction to try (Matt, Dec 23)
+- **Movement restrictions as the core of the game.** Bosses that only look busy (Rot, Miser, Fire, Tollkeeper) don't change how you play. The sim agrees: planning ahead pays there least, and most on the Mason, Conductor and Weaver ([sim-results.md](sim-results.md), "Do decisions matter?"). A second look says shortage of room is the deeper cause ([research.md](research.md)).
+- **No-entry trays:** odd / even decides what can go in, not just what merges. Simmed: much better than today's rule.
+- **Room against coins:** Safe and Vacancy give room and cost coins; the Dispenser is the reverse. A tight deal limit is what makes it a choice.
+- **Levels about different things:** some short on room, some short on coins, so different pieces are good in each. Lean deals and Vacancy are the clearest case.
+- **To play:** "Twelve trays" in the level builder (`/dev/?build#try0`), 3 × 4 with all of this on one board.
+- **Bigger boards,** up to 15 trays. Simmed: they make restrictions fair instead of deadly; 12 looks best.
+- Part of the appeal is that it's a mindless time-waster. Don't lose that.
+
 ## 1. Set what a run is
 Everything else is tuned against this.
 - Is a loss "try this chapter again" (today) or a new run?
 - 50/50 of what: a chapter, an act or a whole run? Fourteen chapters at 50% each is a full clear about once in 16,000 runs.
 - What the sim says ([sim-results.md](sim-results.md)): the bot clears act 1 without losing a chapter 58% of the time, or 23% with nothing for sale. Acts 2 and 3 as one unbroken run are close to impossible today (4% and 0%).
 - *Claude:* make one act the length of a run. A new player at about 25% and a well-unlocked one at 50% or more is already within reach in act 1.
+- Matt (Dec 22): maybe bosses and obstacles are random, like Balatro, and rounds get harder mainly by the value needed. Simmed ([sim-results.md](sim-results.md)): works if the hard bosses come late. Bigger goals alone barely make it harder; one more number on the board does.
 - The dull start. *Claude:* once act 1 is beaten, let a run start at act 2 with a small kit, so the easy part isn't replayed.
 
 ## 2. Richer shop pieces
 The most design work, and what makes builds happen by themselves.
 - Items, charms, upgrades and special coins that work with each other. Start from [items.md](items.md), [archetypes.md](archetypes.md) and [mechanics.md](mechanics.md).
 - Each of the four types needs its own look in the shop. Today they differ only by a small word on the card.
-- *Claude:* design about 12 on paper first, and check that each works with at least two others.
+- Slots (simmed): 3 items, 2 trays, 3 charms is enough for now. More slots did little because there isn't much worth buying: the bot ends with about $80. Dynamite is the only item with a big effect.
+- Paper draft, Dec 23: 15 pieces, three each of items, special trays, charms, upgrades and coins, with pictures, in [../sketches/pieces.html](../sketches/pieces.html). Simmed (all but Long life and Dare): Quick tray, Evens, Solitaire, Melt and Pluck do the most; Flip, Sorter and Riser do nothing for the bots. Not built.
+- **Rarity, like Magic** (Matt, Dec 23): common, uncommon, rare, mythic. The best pieces turn up less often, and plain ones stay in the shop on purpose: passing one up, or taking it over something better, is what makes the choice real. None should be outright bad, and a weak piece that's fun earns its place. First sorting in [research.md](research.md).
 
 ## 3. Special trays as temporary boosts
 - Open: how you get one, whether you choose the tray, and how long it lasts (one merge, three merges, one level).
 - Merge or drop the ones that overlap. *Claude:* Echo and Spring (both send coins next door) and Gold and Bank (both pay cash).
-- Losing the permanent ones costs the bot nothing in act 1 (56% against 58%), so they need to be much stronger as boosts.
+- Agreed: bought in the shop, held in their own slots, placed on a tray, gone after 3 deals, an obstacle under them switched off.
+- Losing the permanent ones costs the bot nothing in act 1 but makes act 2 harder (53% → 33% first try). In random runs, two temporary trays are worth almost a chapter.
 
 ## 4. Unlocks
 - Saved apart from the run. Each boss unlocks something in the shop for good.

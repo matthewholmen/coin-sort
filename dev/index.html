@@ -880,7 +880,7 @@ function fixLevel(x){
     mercy:num(d.mercy,0,300,100),strand:num(d.strand,0,1,1),bund:num(d.bund,0,100,0),first:num(d.first,0,5,2)};
   L.deal.pmax=Math.max(L.deal.pmin,num(d.pmax,1,12,5));
   Object.assign(L,{lim:num(x.lim,0,50,0),stop:num(x.stop,0,1,0),moves:num(x.moves,0,200,0),xd:num(x.xd,0,1,0),cash:num(x.cash,0,999,0),brk:num(x.brk,1,9,3),time:num(x.time,0,900,0),tadd:num(x.tadd,0,30,0),pace:num(x.pace,0,60,0),seed:num(x.seed,0,999999,0)});
-  const mv=x.mv||{};L.mv={w:num(mv.w,0,3,0),j:num(mv.j,0,1,0),d:num(mv.d,0,7,0),n:num(mv.n,0,L.cap,0)};
+  const mv=x.mv||{};L.mv={w:num(mv.w,0,3,0),j:num(mv.j,0,1,0),d:num(mv.d,0,7,0),n:num(mv.n,0,L.cap,0),o:num(mv.o,0,1,0)};
   L.fx={};for(const k in LVFX){const f=x.fx?.[k];if(f&&num(f.n,0,LVFX[k][2],0))L.fx[k]={n:num(f.n,1,LVFX[k][2],1),e:num(f.e,1,10,1)}}
   L.items={};for(const k of ITEMKEYS){const q=num(x.items?.[k],0,9,0);if(q)L.items[k]=q}
   L.bag={};for(const k in COINK){const q=num(x.bag?.[k],0,20,0);if(q)L.bag[k]=q}
@@ -1033,7 +1033,8 @@ const ready=s=>{const t=top(s);return t>0&&sz(s)>=mz(t)&&s.every(v=>fits(V(v),t)
 const lowCap=()=>{const [lo,hi]=range(S.level);return Math.max(2,Math.floor((lo+hi)/2))};
 const noMerge=(i,v=top(S.slots[i]))=>{const t=hz(i);return v&&(t==='even'&&v%2||t==='odd'&&!(v%2)||t==='low'&&v>S.hz[i].v)?t:''};
 const primed=i=>ready(S.slots[i])&&!noMerge(i);
-const hzRule=h=>C.lvl&&h.t==='disp'&&h.m>=0?h.m?`Take coins out. ${h.m} more slide${h.m>1?'':'s'} in from the back.`:'No more coins slide in.':C.lvl&&h.t==='shrink'?`Holds ${h.n} fewer coin${h.n>1?'s':''}.`:h.t==='low'?`Only coins up to ${h.v} merge here. Higher ones can wait here.`:HAZ[h.t][1];
+const ONLYIN={even:()=>'Only even numbers can go in. Deals can still drop odd ones.',odd:()=>'Only odd numbers can go in. Deals can still drop even ones.',low:h=>`Only coins up to ${h.v} can go in. Deals can still drop higher ones.`};
+const hzRule=h=>C.lvl&&h.t==='disp'&&h.m>=0?h.m?`Take coins out. ${h.m} more slide${h.m>1?'':'s'} in from the back.`:'No more coins slide in.':C.lvl&&h.t==='shrink'?`Holds ${h.n} fewer coin${h.n>1?'s':''}.`:C.lvl?.mv.o&&ONLYIN[h.t]?ONLYIN[h.t](h):h.t==='low'?`Only coins up to ${h.v} merge here. Higher ones can wait here.`:HAZ[h.t][1];
 // Dispensers: top each one back up to STOCK coins from the back (the start of the pile), values picked like the dealer's.
 // h.q = the next coins, rolled ahead, so taking one, undoing and taking it again can't fish for a better one.
 // fed[i] = how many coins the last action slid in, for the UI to animate. A pile of more than STOCK runs down first.
@@ -1393,6 +1394,7 @@ function blocked(f,t){
   if(hz(t)==='disp')return 'disp';
   const ol=offLine(f,t)||(C.lvl?lvlRoad(f,t):'');if(ol)return ol;
   if(hz(f)==='sticky'&&S.hz[f].n)return 'sticky';
+  if(C.lvl?.mv.o&&t!==TR&&noMerge(t,top(slot(f))))return 'only'; // mv.o: Odd, Even and Low trays keep the wrong coins out (Dec 23 2026, Matt)
   const g=gates();
   if(g.length&&!g.includes(f)&&!g.includes(t))return 'gate';
   return '';
@@ -2751,7 +2753,7 @@ function tap(i,j){
   if(n)return move(sel,i,n);
   const why=sel!==TR&&blocked(sel,i);
   if(why==='gate')return gateFirst(i);
-  if(why)toast(why==='stairs'?`That row takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1]);
+  if(why)toast(why==='only'?hzRule(S.hz[i]):why==='stairs'?`That row takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1]);
   else if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
   else if(C.lvl&&grab()<3&&src.at(-1)<0)toast('Tied coins only move three at a time');
   else if(roomOf(i)>0&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
@@ -3123,7 +3125,7 @@ function reorder(g){
 function start(d){
   if(BUILD){ // the level builder: a file of its own, handed the parts of the game it draws and plays with
     document.getElementById('title')?.remove();document.querySelector('main').inert=false;
-    window.GAME={get S(){return S},set S(v){S=v},get C(){return C},set C(v){C=v},get SC(){return SC},get COLW(){return COLW},get ROWH(){return ROWH},get VBH(){return VBH},
+    window.GAME={ONLYIN,get S(){return S},set S(v){S=v},get C(){return C},set C(v){C=v},get SC(){return SC},get COLW(){return COLW},get ROWH(){return ROWH},get VBH(){return VBH},
       fixLevel,newLevel,lvlCfg,lvlStart,lvlGoal,lvlMoves,clock,LVWAY,STOCK,LVMAX,LVROWS,LVFX,LVGOAL,LVCHARMS,FXIC,ENCH,HAZ,HAZKEYS,BOSS,ITEMS,ITEMKEYS,SHOP,CHARMS,DECK,COINK,PAL,PALE,PIT,INK,HID,L,WD,TRAY,PFX,
       V,K,isW,hide,unhide,opp,capOf,applyCfg,laneSVG,ico,mi,coinIcon,vchip,curseTile,enchTile,ringsSVG,miniGroove,trayBody,trayOf,P,pts,rim,origin,at,mid,shade,toast,newGame,setLook,nameCase,hzNameOf,
       idle(){hurry();clearTimeout(held?.t);held=null;busy=false;sel=-1;armed=null;armA=-1;undo=null;rw=null;news=null;peek=null;clearTimeout(peekT);was=[];caps=[];gateWas=[];flips=[]}};

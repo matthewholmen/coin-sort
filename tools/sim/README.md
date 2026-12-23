@@ -52,3 +52,14 @@ All bots buy from the shop with the same priority list, so shop changes compare 
 - **choices-wide**: share of decisions where the best and worst option score far apart (a wrong move was possible).
 - **ends**: `over` (no room), `stuck` (Deal greyed out and nothing helps), `cap` (hit the deal limit).
 - **at death**: values on the board, stranded coins (below the dealt band), share dying in overtime.
+
+## slots.js
+Prototype of temporary special trays, slots per type and random one-life runs, as patches on the real rules. See its header; results are in `notes/sim-results.md`.
+- `node tools/sim/slots.js --configs "today;i3t2c3" --runs 24 --to 10`: the campaign, with retries.
+- `node tools/sim/slots.js --random --configs "i3t2c3;i5t4c5:o2" --runs 60`: random runs, one life (about a second a run).
+- `node tools/sim/slots.js --gifts "none;dyna;forge" --at 8 --runs 72`: what one piece is worth.
+
+## gap.js: do decisions matter?
+`node tools/sim/gap.js --set bosses|three|moving|space|pieces|piecesw [--nums 5] [--runs 60] [--budget 55]`, or `--configs "4x3n6:weaver+vacancy;plain"` (columns x rows, numbers 1–n, then rules joined with +). Plays one level with a player that plans 2 moves ahead and one that plans 5; the gap between them is how much thinking pays. `sloppy` is in there too, but it isn't a useful measure (see notes/sim-results.md). New rules are patches at the top of the file.
+- `"@Twelve trays"` plays a finished level from the `TRIES` block in `dev/builder.js`; `REAL=1` keeps its deal limit. Without it any Dispenser level looks fairer than it is, since coins can still be pulled after the last deal.
+- `collect.js` files an `--out` run into `notes/data/*.csv`. Do this for every run worth keeping, and add a line to `notes/data/README.md`.

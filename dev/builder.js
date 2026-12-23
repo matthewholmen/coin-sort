@@ -77,8 +77,9 @@ function issue(){
 // ---- controls. num / seg / tog write straight to a path in the level ("deal.hi", "trays.4.i"); one click handler does them all
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],L);
 function set(p,v){const k=p.split('.'), last=k.pop();let o=L;for(const q of k)o=o[q]??={};if(v===undefined)delete o[last];else o[last]=v}
+const bare=t=>String(t).replace(/<[^>]*>/g,''); // a label can start with an icon
 const num=(p,label,lo,hi,{by=1,say=v=>v,d=0,note=''}={})=>{const v=get(p)??d;
-  return `<div class="tr"><span>${label}${note?`<small>${note}</small>`:''}</span><div class="st"><button data-num="${p}" data-lo="${lo}" data-hi="${hi}" data-by="${-by}" data-d="${d}" aria-label="${label}: less"${v<=lo?' disabled':''}>−</button><b>${say(v)}</b><button data-num="${p}" data-lo="${lo}" data-hi="${hi}" data-by="${by}" data-d="${d}" aria-label="${label}: more"${v>=hi?' disabled':''}>+</button></div></div>`};
+  return `<div class="tr"><span>${label}${note?`<small>${note}</small>`:''}</span><div class="st"><button data-num="${p}" data-lo="${lo}" data-hi="${hi}" data-by="${-by}" data-d="${d}" aria-label="${bare(label)}: less"${v<=lo?' disabled':''}>−</button><b>${say(v)}</b><button data-num="${p}" data-lo="${lo}" data-hi="${hi}" data-by="${by}" data-d="${d}" aria-label="${bare(label)}: more"${v>=hi?' disabled':''}>+</button></div></div>`};
 const seg=(p,label,opts,d,note='')=>{const v=get(p)??d;
   return `<div class="tr sgr"><span>${label}${note?`<small>${note}</small>`:''}</span><div class="sg" role="group" aria-label="${label}">${opts.map(([x,t])=>`<button data-set="${p}" data-v='${JSON.stringify(x)}' class="${x===v?'on':''}" aria-pressed="${x===v}">${t}</button>`).join('')}</div></div>`};
 const onoff=(p,label,d=0,note='')=>seg(p,label,[[0,'Off'],[1,'On']],d,note);
@@ -117,6 +118,7 @@ const PANEL={
     +num('time','Time',0,900,{by:15,say:v=>v?G.clock(v):'No limit',note:'The clock starts with the first tap'})+(L.time?num('tadd','Each merge gives back',0,30,{say:v=>v?v+' s':'Nothing'}):'')
     +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two trays one way, one to the side':'')
     +(L.mv.w===3?'':seg('mv.j','Crossing other piles',[[0,'Yes'],[1,'No']],0,L.mv.j?'Coins need empty trays all the way':'')+num('mv.d','How far',0,7,{say:v=>!v?'Anywhere':v===1?'Next door':v+' trays'}))
+    +seg('mv.o','Odd, Even and Low trays',[[0,'Any coin can wait'],[1,'Keep others out']],0)
     +num('mv.n','Most coins in one move',0,L.cap,{say:v=>v||'No limit'})
     +head('Money')+num('cash','Cash at the start',0,999,{by:5,say:v=>'$'+v})
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
@@ -139,7 +141,7 @@ function trayPanel(){
   if(t.s===1)h+=num(p+'.o','Opens after',0,99,{say:v=>v?plural(v,'merge'):'Never',note:t.o?'':'Only a Key coin can open it'});
   h+=head('Special')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
     +head('Obstacle')+`<div class="ics">${[['','–','None'],...HAZKEYS.map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
-  if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
+  if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':L.mv.o&&G.ONLYIN[t.h.t]?G.ONLYIN[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
     +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
@@ -266,6 +268,16 @@ const TIMED=[
   {name:'Clean sweep',cols:3,rows:2,cap:8,pace:16,goal:{t:'empty',n:3},deal:{lo:1,hi:2,pmin:2,pmax:3,share:100,sw:20,first:2}},
   {name:'Borrowed time',cols:3,rows:3,cap:8,pace:10,time:45,tadd:6,goal:{t:'merge',n:10},deal:{lo:1,hi:3,pmin:2,pmax:4,share:60,sw:20,first:2}}];
 // END TIMED
+// TRIES ─ levels that test an idea (notes/research.md). tools/sim/gap.js plays them: --configs "@Twelve trays"
+const TRIES=[
+  // movement limits + room against coins (Dec 23 2026): two Column only, a Row only, an Even and an Odd that keep the wrong coins out, a Safe, a Dispenser.
+  // The Dispenser isn't endless on purpose: with endless coins the deal limit means nothing
+  {name:'Twelve trays',cols:3,rows:4,gap:8,lim:6,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
+    {h:{t:'lane'}},{},{h:{t:'disp',m:30}},
+    {},{h:{t:'even'}},{},
+    {h:{t:'wall'}},{},{h:{t:'odd'}},
+    {e:'safe'},{},{h:{t:'lane'}}]}];
+// END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
   Object.assign(l,{name:BOSS[k][0],lim:BOSS[k][2][0],goal:{t:'make',v:5,n:4}});l.deal.hi=4;
@@ -277,6 +289,7 @@ function drawList(){
   const box=$('lblist'), y=box.scrollTop;
   box.innerHTML=`<div class="acts"><button class="big deal" data-l="new">New level</button><button class="big ghost" data-l="share">Copy link</button></div>`
     +DB.l.map(({id,L:l})=>`<div class="lv${id===DB.cur?' on':''}"><button class="lvo" data-l="open" data-id="${id}">${thumb(l)}<span><b>${esc(l.name)}</b><small>${l.cols} × ${l.rows} · ${esc(goalOf(l))}</small></span></button><button class="lk sq" data-l="dup" data-id="${id}" aria-label="Copy ${esc(l.name)}">${mi('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.500a2.500 2.500 0 0 0-2.500-2.500h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/>')}</button><button class="lk${delId===id?' red':' sq'}" data-l="del" data-id="${id}" aria-label="Delete ${esc(l.name)}">${delId===id?'Delete?':mi('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}</button></div>`).join('')
+    +'<h3>Worth a try</h3><div class="bss">'+TRIES.map((l,n)=>`<button data-l="try" data-k="${n}">${ico('lane')}<span>${l.name}</span></button>`).join('')+'</div>'
     +'<h3>Beat the clock</h3><div class="bss">'+TIMED.map((l,n)=>`<button data-l="timed" data-k="${n}">${mi('<circle cx="12" cy="13.500" r="7.500" fill="#fad830"/><path d="M12 9.500v4l2.500 2M10 2.500h4M12 2.500V6"/>')}<span>${l.name}</span></button>`).join('')+'</div>'
     +'<h3>Start from a boss</h3><div class="bss">'+Object.keys(BOSS).map(k=>`<button data-l="boss" data-k="${k}">${ico(k)}<span>${BOSS[k][0].replace('The ','')}</span></button>`).join('')+'</div>'
     +'<h3>Open a link</h3><div class="pst"><input id="lbin" placeholder="Paste a level link" aria-label="Paste a level link" autocomplete="off"><button class="lk" data-l="paste">Open</button></div>'
@@ -292,13 +305,16 @@ function listClick(e){
   if(a!=='del')delId='';
   if(a==='new'){load(addLevel({...G.newLevel(),name:freeName('My level')}));closeList()}
   else if(a==='boss'){load(addLevel({...bossLevel(k),name:freeName(BOSS[k][0])}));closeList()}
-  else if(a==='timed'){const l=TIMED[k];load(addLevel({...clone(l),name:freeName(l.name)}));closeList()}
+  else if(a==='timed'||a==='try'){const l=(a==='try'?TRIES:TIMED)[k];load(addLevel({...clone(l),name:freeName(l.name)}));closeList()}
   else if(a==='open'){load(id);closeList()}
   else if(a==='dup'){const cp=clone(x.L);cp.name=freeName(cp.name);load(addLevel(cp));drawList()}
   else if(a==='del'){if(delId!==id){delId=id;return drawList()}delId='';DB.l=DB.l.filter(y=>y.id!==id);if(DB.cur===id||!DB.l.length)load();else saveDB();drawList()}
   else if(a==='share')share();
   else if(a==='paste'){const v=decode($('lbin').value);if(!v)return G.toast('That isn’t a level link');v.name=freeName(v.name);load(addLevel(v));closeList()}}
-function fromHash(){if(!location.hash.startsWith('#l='))return false;const v=decode(location.hash);history.replaceState(null,'',location.pathname+location.search);
+function fromHash(){
+  const t=location.hash.match(/^#try(\d+)$/), l=t&&TRIES[t[1]]; // ?build#try0 opens that level, a fresh copy unless you already have it
+  if(l){history.replaceState(null,'',location.pathname+location.search);const had=DB.l.find(x=>x.L.name===l.name);if(had)DB.cur=had.id;else addLevel(clone(l));return true}
+  if(!location.hash.startsWith('#l='))return false;const v=decode(location.hash);history.replaceState(null,'',location.pathname+location.search);
   if(!v){G.toast('That level link is broken');return false}
   const s=JSON.stringify(v), had=DB.l.find(x=>JSON.stringify(x.L)===s);if(had)DB.cur=had.id;else{v.name=freeName(v.name);addLevel(v)}return true}
 

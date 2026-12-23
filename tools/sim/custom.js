@@ -13,7 +13,7 @@ for (let seed = from; seed < from + runs; seed++) {
   const coin = () => yes(.9) ? 1 + n(hi) : any([9000, 7000, 100003, ...Object.values(G.COINK).filter(k => k !== 7 && k !== 9).map(k => k * 1000 + 1 + n(hi))]);
   const raw = { cols, rows, cap, deal: { on: yes(.85) ? 1 : 0, lo: 1, hi, first: n(4), bund: yes(.3) ? 40 : 0, pmin: 1 + n(3), pmax: 3 + n(5) },
     lim: yes(.5) ? n(9) : 0, stop: n(2), moves: yes(.2) ? 5 + n(40) : 0, xd: n(2), cash: n(30), brk: 1 + n(5), seed: yes(.5) ? 1 + n(999) : 0,
-    mv: { w: yes(.5) ? n(4) : 0, j: n(2), d: yes(.3) ? n(4) : 0, n: yes(.3) ? n(cap + 1) : 0 }, time: yes(.2) ? 15 + n(200) : 0, tadd: n(6), pace: n(20),
+    mv: { w: yes(.5) ? n(4) : 0, j: n(2), d: yes(.3) ? n(4) : 0, n: yes(.3) ? n(cap + 1) : 0, o: n(2) }, time: yes(.2) ? 15 + n(200) : 0, tadd: n(6), pace: n(20),
     goal: { t: any(Object.keys(G.LVGOAL)), v: 2 + n(hi), n: 1 + n(6) }, fx: {}, items: { hammer: n(3), dyna: n(2), swap: n(2), sort: n(2) }, bag: { bomb: n(2), key: n(2), twin: n(2) },
     charms: G.LVCHARMS.filter(() => yes(.2)), trays: [] };
   for (const k in G.LVFX) if (yes(.25)) raw.fx[k] = { n: 1 + n(G.LVFX[k][2]), e: 1 + n(4) };
@@ -30,6 +30,7 @@ for (let seed = from; seed < from + runs; seed++) {
     const it = Object.keys(G.S.items).filter(k => G.S.items[k] > 0 && k !== 'rewind');
     if (it.length && yes(.05)) G.doItem(any(it), any(o), any(o));
     else if (l.length && (yes(.75) || !G.canDealNow())) { const mo = any(l), L0 = G.C.lvl.mv; // the moving rules hold for every move the game allows
+      if (L0.o && G.noMerge(mo[1], G.top(G.S.slots[mo[0]]))) fail(seed, 'a coin went into a tray that keeps it out', L);
       if (L0.n && mo[2] > L0.n) fail(seed, 'too many coins in a move', L);
       const dc = Math.abs(mo[0] % cols - mo[1] % cols), dr = Math.abs(G.rowOf(mo[0]) - G.rowOf(mo[1]));
       if (L0.w === 1 && dc && dr || L0.w === 2 && dc !== dr || L0.w === 3 && dc * dr !== 2 || L0.w < 3 && L0.d && Math.max(dc, dr) > L0.d) fail(seed, `a move the rules forbid: ${mo}`, L);
