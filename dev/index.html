@@ -2766,8 +2766,8 @@ function tap(i,j){
   if(n)return move(sel,i,n);
   const why=sel!==TR&&blocked(sel,i);
   if(why==='gate')return gateFirst(i);
-  if(why)toast(why==='only'?hzRule(S.hz[i]):why==='stairs'?`That row takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1]);
-  else if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
+  if(why){nope(i);return toast(why==='only'?hzRule(S.hz[i]):why==='stairs'?`That row takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1])} // a closed tray shakes and your coins stay in hand; an open one that doesn't match is picked up instead
+  if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
   else if(C.lvl&&grab()<3&&src.at(-1)<0)toast('Tied coins only move three at a time');
   else if(roomOf(i)>0&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
   if(s.length&&!noSource(i)){sel=i;render()}else if(sel>=0){sel=-1;render()}
