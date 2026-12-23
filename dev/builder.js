@@ -33,8 +33,8 @@ const look0=look, css=document.documentElement.style;
 const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 function paint(){
   const {bg,tray}=L.look, dk=bg&&lum(bg)<.5;look=bg?dk?'dark':'light':look0;G.setLook(); // look: the page's own light/dark setting, changed here only in memory
-  for(const v of ['--paper','--card','--card2','--veil'])css.removeProperty(v);
-  if(bg){css.setProperty('--paper',bg);css.setProperty('--veil',bg+'d9');css.setProperty('--card',G.shade(bg,1,dk?.09:.65));css.setProperty('--card2',G.shade(bg,1,dk?.14:.85));
+  for(const v of ['--paper','--card','--card2','--veil','--shade'])css.removeProperty(v);
+  if(bg){css.setProperty('--paper',bg);css.setProperty('--veil',bg+'d9');css.setProperty('--shade',G.shade(bg,0,dk?.6:.18));css.setProperty('--card',G.shade(bg,1,dk?.09:.65));css.setProperty('--card2',G.shade(bg,1,dk?.14:.85));
     document.querySelector('meta[name=theme-color]').content=bg;G.PIT.splice(0,2,G.shade(bg,0,.12),G.shade(bg,0,.26))}
   if(tray)G.PALE.splice(0,3,tray,G.shade(tray,1,.55),G.shade(tray,0,.13))}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint();if(editing())draw()});

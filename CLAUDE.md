@@ -70,6 +70,13 @@ Matt's picks over six rounds of mock-ups (`notes/tray-legibility.md`, `sketches/
 - **Safe** shakes its head on every deal (`nah()`).
 - The app icon and link preview were redrawn with the taller tray (Dec 22 2026). `tools/icon.js` frames the drawing by hand (centre y 20, radius 90, favicon 76): check the tray's bottom corner isn't cut if `TRAY` changes.
 
+## Closed trays sink level, signs stay up (Dec 23 2026) — where this disagrees with any section, this wins
+Matt's pick over three rounds (`sketches/blocked.html`, `sink.html`, `sink-signs.html`; the last is "Level, signs and shadow").
+- **Never mark a closed tray by changing colour** (black and white, faded, shaded): it points at the answer too strongly. Trays whose number just doesn't match stay up on purpose, so you still have to look for the 2s.
+- A closed tray sinks all the way (`.sk` = 22 = `TRAY`), until its top is flat with the table. What says why it's closed stays up: Row only / Column only arrows on a square piece of the tray's side (`standing()`, same border all round), number signs and the Gate on their posts (`A.under` is drawn outside `pit()`). With more than `CAP-2` coins the front arrow is left out, it would cover the number.
+- **Shadows on the table**: `shadows()` fills the group `.sh`, under everything; one polygon per tray that slides in under it as it sinks (`CAST` = length, `--shade` = colour, the builder sets its own). The light comes from the right.
+- The dark table is lighter now (`--paper` #433c50, was #282431) so the shadows show; cards and tints went up with it. The head script's theme colour must match `--paper`.
+
 ## Level builder (Dec 22 2026) — `/dev/?build`, dev only
 Matt asked for a standalone builder: drag and drop obstacles, open or remove slots, bigger grids, and dealer effects like frost and fire.
 - **Files**: `dev/builder.js` is the editor (loaded only when `BUILD`); the rules and the player are in `dev/index.html`. `tools/ship.sh` doesn't copy it, and `sw.js` caches it only under `/dev/`. Open it from the dev menu or New game → Level builder. The artifact has no builder.
