@@ -19,7 +19,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - **No-entry trays:** odd / even decides what can go in, not just what merges. Simmed: much better than today's rule.
 - **Room against coins:** Safe and Vacancy give room and cost coins; the Dispenser is the reverse. A tight deal limit is what makes it a choice.
 - **Levels about different things:** some short on room, some short on coins, so different pieces are good in each. Lean deals and Vacancy are the clearest case.
-- **To play:** "Twelve trays" in the level builder (`/dev/?build#try0`), 3 × 4 with all of this on one board.
+- [ ] **Matt: play "Twelve trays"** (3 × 4, all of this on one board): https://matthewholmen.github.io/tenfold/dev/?build#try0. Then note:
+  - Won or not, and in how many tries (bots: 28% planning 2 ahead, 73% planning 5 ahead).
+  - When you lost: out of room, or out of deals?
+  - Trays that keep coins out: a puzzle, or a nuisance?
+  - *Known gap:* out of deals with nothing left to merge, the level may not end by itself. Tap Restart.
 - **Bigger boards,** up to 15 trays. Simmed: they make restrictions fair instead of deadly; 12 looks best.
 - Part of the appeal is that it's a mindless time-waster. Don't lose that.
 
