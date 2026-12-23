@@ -103,7 +103,7 @@ const PANEL={
       +(brush?.k==='sc'?`<p class="note">${SHOP[brush.v][2].replace(/ Dealt once a level\.$/,'')}</p>`:'')+(brush?.k==='sc'&&!['wild','mimic'].includes(brush.v)?`<p class="note">It takes the number of the coin it lands on.</p>`:'')},
   dealer:()=>{const d=L.deal;return onoff('deal.on','Deals',1)
     +(d.on?num('deal.lo','Lowest number',1,90)+num('deal.hi','Highest number',1,99)+num('deal.pmin','Smallest pile',1,12)+num('deal.pmax','Biggest pile',1,12)+num('deal.share','Trays dealt to',10,100,{by:10,say:v=>v+'%'})+num('deal.first','Deals before you start',0,5)
-      +num('pace','Deals by itself',0,60,{by:5,say:v=>v?`Every ${v} s`:'No',note:L.pace?'You can still deal early':''})
+      +num('pace','Deals by itself',0,60,{by:2,say:v=>v?`Every ${v} s`:'No',note:L.pace?'The board thumps 3, 2, 1 before each one. You can still deal early':''})
       +head('What the dealer does')+Object.keys(LVFX).map(fxRow).join('')
       +head('Fine tuning')+num('deal.sw','Mixed piles',0,100,{by:5,say:v=>v+'%',note:'Chance the number changes from one coin to the next'})+num('deal.skew','Big numbers',20,150,{by:5,say:v=>v+'%',note:'How often each number comes up next to the one below it'})
       +num('deal.mercy','Help when it’s crowded',0,300,{by:25,say:v=>v+'%',note:'Deals more of the numbers already on top'})+num('deal.bund','Tied coins',0,100,{by:10,say:v=>v+'%',note:'Piles that start with three coins tied together'})
@@ -257,6 +257,15 @@ function play(){document.activeElement?.blur();brush=null;pickd=ci=-1;document.b
 function edit(){G.idle();for(const k of ['over','news','book'])$(k).classList.remove('on');document.body.classList.add('lbe');document.querySelector('main').inert=true;$('lb').inert=false;paint();draw()}
 
 // ---- the list of levels
+// TIMED ─ levels to copy where the dealer deals by itself, easiest first. tools/sim/timed.js reads this block and plays them at a person's speed
+const TIMED=[
+  {name:'First bell',cols:3,rows:2,cap:8,pace:10,goal:{t:'make',v:3,n:4},deal:{lo:1,hi:2,pmin:2,pmax:3,share:50,sw:20,first:2}},
+  {name:'Hot potato',cols:3,rows:2,cap:8,pace:8,goal:{t:'make',v:4,n:4},deal:{lo:1,hi:3,pmin:2,pmax:4,share:50,sw:20,first:2},fx:{fire:{n:1,e:1}}},
+  {name:'Dodge',cols:3,rows:2,cap:8,pace:6,goal:{t:'merge',n:8},deal:{lo:1,hi:3,pmin:4,pmax:5,share:30,sw:30,first:2}},
+  {name:'Rising tide',cols:3,rows:3,cap:8,pace:12,goal:{t:'merge',n:14},deal:{lo:1,hi:3,pmin:2,pmax:3,share:60,sw:30,first:1},fx:{grow:{n:1,e:3}}},
+  {name:'Clean sweep',cols:3,rows:2,cap:8,pace:16,goal:{t:'empty',n:3},deal:{lo:1,hi:2,pmin:2,pmax:3,share:100,sw:20,first:2}},
+  {name:'Borrowed time',cols:3,rows:3,cap:8,pace:10,time:45,tadd:6,goal:{t:'merge',n:10},deal:{lo:1,hi:3,pmin:2,pmax:4,share:60,sw:20,first:2}}];
+// END TIMED
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
   Object.assign(l,{name:BOSS[k][0],lim:BOSS[k][2][0],goal:{t:'make',v:5,n:4}});l.deal.hi=4;
@@ -268,6 +277,7 @@ function drawList(){
   const box=$('lblist'), y=box.scrollTop;
   box.innerHTML=`<div class="acts"><button class="big deal" data-l="new">New level</button><button class="big ghost" data-l="share">Copy link</button></div>`
     +DB.l.map(({id,L:l})=>`<div class="lv${id===DB.cur?' on':''}"><button class="lvo" data-l="open" data-id="${id}">${thumb(l)}<span><b>${esc(l.name)}</b><small>${l.cols} × ${l.rows} · ${esc(goalOf(l))}</small></span></button><button class="lk sq" data-l="dup" data-id="${id}" aria-label="Copy ${esc(l.name)}">${mi('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.500a2.500 2.500 0 0 0-2.500-2.500h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/>')}</button><button class="lk${delId===id?' red':' sq'}" data-l="del" data-id="${id}" aria-label="Delete ${esc(l.name)}">${delId===id?'Delete?':mi('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}</button></div>`).join('')
+    +'<h3>Beat the clock</h3><div class="bss">'+TIMED.map((l,n)=>`<button data-l="timed" data-k="${n}">${mi('<circle cx="12" cy="13.500" r="7.500" fill="#fad830"/><path d="M12 9.500v4l2.500 2M10 2.500h4M12 2.500V6"/>')}<span>${l.name}</span></button>`).join('')+'</div>'
     +'<h3>Start from a boss</h3><div class="bss">'+Object.keys(BOSS).map(k=>`<button data-l="boss" data-k="${k}">${ico(k)}<span>${BOSS[k][0].replace('The ','')}</span></button>`).join('')+'</div>'
     +'<h3>Open a link</h3><div class="pst"><input id="lbin" placeholder="Paste a level link" aria-label="Paste a level link" autocomplete="off"><button class="lk" data-l="paste">Open</button></div>'
     +'<div class="acts"><a class="lk" href="./">Back to the game</a></div>';
@@ -282,6 +292,7 @@ function listClick(e){
   if(a!=='del')delId='';
   if(a==='new'){load(addLevel({...G.newLevel(),name:freeName('My level')}));closeList()}
   else if(a==='boss'){load(addLevel({...bossLevel(k),name:freeName(BOSS[k][0])}));closeList()}
+  else if(a==='timed'){const l=TIMED[k];load(addLevel({...clone(l),name:freeName(l.name)}));closeList()}
   else if(a==='open'){load(id);closeList()}
   else if(a==='dup'){const cp=clone(x.L);cp.name=freeName(cp.name);load(addLevel(cp));drawList()}
   else if(a==='del'){if(delId!==id){delId=id;return drawList()}delId='';DB.l=DB.l.filter(y=>y.id!==id);if(DB.cur===id||!DB.l.length)load();else saveDB();drawList()}

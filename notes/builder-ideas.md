@@ -7,6 +7,8 @@ Matt's ideas from Dec 22 2026, plus what they led to. Built ones are in the buil
 |---|---|
 | Timer | Rules → Time. Starts with the first tap; each merge can give seconds back. Undo doesn't return time |
 | Timer, second kind | Dealer → Deals by itself: a new deal every so many seconds, ready or not |
+| (added) Warning before a timed deal | Always on with Deals by itself: the board thumps on 3, 2, 1. It says when, never where (showing the coins early gave too much away) |
+| (added) Beat the clock | Six timed levels in the levels list |
 | No diagonals / no orthogonals | Rules → Directions: any, rows and columns, diagonals, L-shape (a chess knight) |
 | No jumps | Rules → Crossing other piles: coins need empty trays all the way |
 | (added) Reach | Rules → How far: next door only, up to 7 trays |

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Custom levels (the level builder): makes random levels with every setting in play, plays random legal moves on them, and checks
 // that nothing breaks and the board stays sane. Also feeds fixLevel() junk, since links bring levels in from outside.
-//   node tools/sim/custom.js [--runs 400]
+//   node tools/sim/custom.js [--runs 400] [--from 1]   (--from: the first seed, so a long check can run as several parts at once)
 const { loadRules, seeded } = require('./load.js');
 const runs = +(process.argv[process.argv.indexOf('--runs') + 1]) || 400;
+const from = process.argv.includes('--from') ? +process.argv[process.argv.indexOf('--from') + 1] : 1;
 const ends = {}; let moves = 0, deals = 0;
 const fail = (seed, why, L) => { console.error(`seed ${seed}: ${why}\n${JSON.stringify(L)}`); process.exit(1); };
-for (let seed = 1; seed <= runs; seed++) {
+for (let seed = from; seed < from + runs; seed++) {
   const r = seeded(seed * 7919), n = k => Math.floor(r() * k), yes = p => r() < p, any = a => a[n(a.length)];
   const G = loadRules({ seed }), cols = 1 + n(6), rows = 1 + n(8), cap = 4 + n(9), hi = 2 + n(6);
   const coin = () => yes(.9) ? 1 + n(hi) : any([9000, 7000, 100003, ...Object.values(G.COINK).filter(k => k !== 7 && k !== 9).map(k => k * 1000 + 1 + n(hi))]);

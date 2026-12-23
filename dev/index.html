@@ -77,6 +77,7 @@ header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;alig
 @keyframes pk{to{transform:translateY(-36px)}}
 .c.in{animation:in .4s cubic-bezier(.3,1.3,.5,1) var(--d) both}
 @keyframes in{from{transform:translateY(-70px);opacity:0}}
+.deal.pc{position:relative;overflow:hidden}.deal .bar{position:absolute;left:0;bottom:0;width:100%;height:6px;background:var(--on);transform-origin:0 50%;transition:transform .1s linear}.deal .bar.low{background:#c8321c}
 .c.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) var(--d) both}
 @keyframes pop{from{transform:scale(.3)}}
 svg .st{pointer-events:none}.st.up{animation:up .16s ease-out both}.st.new{animation:late .15s var(--d) both}
@@ -1747,8 +1748,15 @@ let nudge=false, sel=-1, undo=null, busy=false, peek=null, peekT, armed=null, go
 // Deal or item in the meantime calls hurry(), which finishes everything still waiting (chained merges too) at once.
 // Dropped if the game was replaced meanwhile (undo, restart).
 let held=null;
-function hold(f,ms){const S0=S, h={};busy=true;held=h;h.go=()=>{clearTimeout(h.t);if(held===h)held=null;if(S!==S0)return;busy=false;f()};h.t=setTimeout(h.go,ms)}
-function hurry(){for(let n=0;held&&n<20;n++)held.go()}
+function hold(f,ms){const S0=S, h={}, t0=performance.now();busy=true;held=h;h.go=early=>{clearTimeout(h.t);if(held===h)held=null;if(S!==S0)return;busy=false;f(early?Math.max(0,ms-performance.now()+t0):0)};h.t=setTimeout(()=>h.go(),ms)}
+function hurry(){for(let n=0;held&&n<20;n++)held.go(true)}
+// The game moves on at once, the picture doesn't have to (Dec 22 2026, Matt): when you play on during a merge, S has the result right away
+// while the trays it changed keep their old drawing until the merge has played out. lags = those trays: {S, st: {tray: its state after the
+// merge}, fin: draws the result}. Touching one of them shows its result now; a deal or anything else that changes one drops the rest of it
+let lags=[];
+const stOf=i=>JSON.stringify([S.slots[i],S.ice[i],S.hz[i],S.rb[i],S.ench[i],S.fr[i],isOpen(i)]);
+function lag(st,ms,f){const l={S,st};l.fin=()=>{clearTimeout(l.t);if(!lags.includes(l))return;lags=lags.filter(x=>x!==l);if(S===l.S)f()};l.t=setTimeout(l.fin,ms);lags.push(l)}
+const endLag=i=>{for(const l of lags.slice())if(i in l.st)l.fin()};
 // armA = Swap's first groove; rw = the state before the last deal (for the Rewind item);
 // shopOn = shop sheet showing; offer = the card picked in the shop (buying is pick, then Buy); shopT = when it opened
 let armA=-1, rw=null, shopOn=false, offer=-1, shopT=0;
@@ -2495,10 +2503,32 @@ function fit(){
   const w=c?2*COLW+8:C.lvl?COLS*COLW:VBW, h=c?2*ROWH+22:VBH;
   board.setAttribute('viewBox',`${c?-4:0} 0 ${w} ${h}`);board.style.width=`min(100cqw,100cqh*${w}/${h})`;
   if(had&&!still)board.animate([{opacity:0},{opacity:1}],{duration:300})}
+// Only the trays that look different are drawn again, so whatever is still moving elsewhere plays to its end. ONCE = classes that play once:
+// they don't count as a difference, but a tray that has just got one is drawn. Coins still in motion on a redrawn tray carry on (carry())
+const ONCE=/ (?:in|mg|pop|dn|shk|jolt|hot|new)(?=[ "])/g;
+let drawnS=null;
+function paintBoard(add,kind){
+  for(const l of lags.slice())if(l.S!==S||Object.keys(l.st).some(i=>add[i]||l.st[i]!==stOf(+i))){clearTimeout(l.t);lags=lags.filter(x=>x!==l)}
+  let ls=board.querySelector('.ls');const fresh=!ls||drawnS!==S||ls.children.length!==N;drawnS=S;
+  if(fresh){board.innerHTML='<g class="rg"></g><g class="ls">'+'<g></g>'.repeat(N)+'</g><g class="ov"></g>';ls=board.querySelector('.ls')}
+  board.querySelector('.rg').innerHTML=open().filter(i=>S.ench[i]==='echo').map(ringsSVG).join('');
+  for(let k=0;k<N;k++){const i=rowOf(k)*COLS+COLS-1-k%COLS, w=ls.children[k];
+    if(lags.some(l=>i in l.st))continue; // still showing its merge
+    const h=laneSVG(i,add,kind), cls=h.replace(/aria-label="[^"]*"/g,''), sig=h.replace(/(class="[^"]*")/g,c=>c.replace(ONCE,'')).replace(/--d:-?[\d.]+ms/g,'').replace(/(id="|url\(#)q\d+/g,'$1q');
+    if(w._sig===sig&&!add[i]&&!(cls.match(/class="[^"]*"/g)||[]).some(c=>c.search(ONCE)>=0))continue;
+    const mid0=w.querySelector('.merging'), old=[...w.querySelectorAll('.pl .c')], was0=w._s||[];if(!still)for(const o of old)o.__m=o.getAnimations().filter(x=>x.playState==='running'&&x.effect.getTiming().iterations===1).map(x=>({currentTime:x.currentTime,k:x.effect.getKeyframes(),t:x.effect.getTiming()}));w.innerHTML=h;w._sig=sig;w._s=S.slots[i].slice();
+    board.querySelectorAll('.fx>g').forEach(e=>{if(e._i===i)e.remove()});
+    if(!still&&old.length&&!mid0)carry(i,old,was0,w,add[i]||0)}
+  board.querySelector('.ov').innerHTML=overSVG(kind!=='in')}
+function carry(i,old,s0,w,a){
+  const s=S.slots[i], lifted=e=>e.classList.contains('up')||e.classList.contains('pk');
+  for(const o of old){const j=+o.dataset.j;if(j>=s.length-a||s[j]!==s0[j]||lifted(o))continue;
+    const run=o.__m||[], n=run.length&&w.querySelector(`.pl .c[data-j="${j}"]`);if(!n||lifted(n))continue;
+    for(const x of run){const t=x.t, b=n.animate(x.k,{duration:t.duration,delay:t.delay,easing:t.easing,fill:'backwards'});b.currentTime=x.currentTime}}}
 function render(add={},kind='in'){
   // back to front: rows top to bottom, and right to left within a row, since the groove on the left is the nearer one
   const gs=gates();flips=gateWas.filter(i=>!gs.includes(i)&&hz(i)==='gate');gateWas=gs;
-  fit();board.innerHTML=open().filter(i=>S.ench[i]==='echo').map(ringsSVG).join('')+S.slots.map((_,i)=>laneSVG(rowOf(i)*COLS+COLS-1-i%COLS,add,kind)).join('')+overSVG(kind!=='in');drawNews();
+  fit();paintBoard(add,kind);drawNews();
   for(const i of open())if(caps[i]>was[i].cap)soon(()=>shove(i));caps=was.map(w=>w?.cap);
   setTimeout(()=>board.querySelectorAll('.cut>.rise').forEach(e=>e.parentNode.removeAttribute('clip-path')),350); // risen: nothing to cut off any more
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
@@ -2524,7 +2554,8 @@ function render(add={},kind='in'){
   $('deal').classList.toggle('ot',!!ot);
   const bk=bossOf(S.level);
   $('deal').innerHTML=pz?'Restart<span class="dl">Same board</span>':'Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${cu?ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`:ot?(bk?`No reward · +${ot} a pile`:`Out of deals · +${ot} a pile`):bk?`Boss · ${pr-S.dealsLv} left`:`${pr-S.dealsLv} left`+(C.shop?` · $${pr-S.dealsLv}`:'')}</span>`:'');
-  if(cu&&C.lvl.pace&&room){const d=$('deal').querySelector('.dl');if(d)d.insertAdjacentHTML('beforeend',' · <span id="dlp"></span>');else $('deal').insertAdjacentHTML('beforeend','<span class="dl" id="dlp"></span>')}
+  if(cu&&C.lvl.pace&&room){const d=$('deal').querySelector('.dl');if(d)d.insertAdjacentHTML('beforeend',' · <span id="dlp"></span>');else $('deal').insertAdjacentHTML('beforeend','<span class="dl" id="dlp"></span>');$('deal').insertAdjacentHTML('beforeend','<i class="bar" id="dlb"></i>')}
+  $('deal').classList.toggle('pc',!!(cu&&C.lvl.pace));
   if(cu)drawClock();
   const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc?' no':'');
   if(xd){$('xdic').innerHTML=ico('parx');$('xdp').textContent='$'+xc;$('xdb').setAttribute('aria-label',`Buy one more deal for $${xc}`)}
@@ -2694,7 +2725,7 @@ function showPeek(i,j){
   peekT=setTimeout(()=>{peek=null;render()},1500);
 }
 function tap(i,j){
-  hurry();
+  hurry();endLag(i);
   if(busy||S.over||shopOn||newsOn())return;
   if(!S.tp){S.tp=1;if(nudge)nudge=false}
   if(S.pick.length){ // a new groove to place; Undo takes the choice back
@@ -2746,7 +2777,7 @@ function rewind(){
 }
 function move(f,t,n){
   const fe=el(f), from=fe?[...fe.querySelectorAll('.c')].slice(-n).map(e=>e.getBoundingClientRect()):null;
-  undo=JSON.stringify(S);
+  undo=JSON.stringify(S);mvEl=S.el||0;
   const wasStuck=hz(t)==='sticky'&&S.hz[t].n, m=doMove(f,t,n), bit=Object.keys(m.bite).map(Number), now=S.slots.slice();
   sel=-1;
   // a Decay groove that bit is first drawn as it was, with its last crack; it crumbles once the moved coins have landed
@@ -2764,8 +2795,7 @@ function move(f,t,n){
   if(dip)mo(dip,[[0,{y:-SINK}],[n*28+340,{}],[n*28+960,{y:0,e:'cubic-bezier(.3,.1,.3,1)'}]]); // they land on the honey, then sink
   te.querySelectorAll('.st').forEach(e=>{if(hz(t)==='decay'||wasStuck)return;e.classList.add('new');e.style.setProperty('--d',`${n*28+(dip?900:250)}ms`)}); // a strap goes on once the coins have landed
   const to=[...te.querySelectorAll('.c')].slice(-n);
-  to.forEach((e,k)=>{const a=from[n-1-k],b=e.getBoundingClientRect();if(!a)return;e.style.transition='none';e.style.transform=`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>to.forEach((e,k)=>{e.style.transition=`transform .34s cubic-bezier(.3,.75,.3,1) ${k*28}ms`;e.style.transform=''})));
+  if(!still)to.map(e=>e.getBoundingClientRect()).forEach((b,k)=>{const a=from[n-1-k];if(a)to[k].animate([{transform:`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`},{transform:'none'}],{duration:340,delay:k*28,easing:'cubic-bezier(.3,.75,.3,1)',fill:'backwards'})});
 }
 const clock=t=>{t=Math.max(0,Math.ceil(t));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
 // the first Deal after a level-up warns that it closes a shop you haven't looked at
@@ -2801,14 +2831,15 @@ function checkOver(){if(C.puz)return puzCheck();
 let newHi=false; // the finished game set a new best score
 function autoMerge(wait){
   if(!mergeable().length)return false;
-  hold(()=>merge(),wait);return true;
+  hold(left=>merge(0,left),wait);return true;
 }
-function merge(chain=0){
+function merge(chain=0,lead=0){ // lead: how much longer the coins on their way need, if you didn't wait for them
   const r=mergeable();
   if(busy||!r.length)return;
-  sel=-1;peek=null;armed=null;
-  const ms=Math.max(...r.map(ripple));
-  hold(()=>{
+  sel=-1;peek=null;armed=null;r.forEach(endLag);
+  const ms=Math.max(...r.map(i=>ripple(i,lead)));
+  hold(left=>{
+    const st0=S.slots.map((_,i)=>stOf(i));
     const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), la=lvAdd, sw=swept, S0=S;lvAdd=swept=null;
     if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
     pays.forEach(([i,g,cs])=>{const b=el(i).getBoundingClientRect();const t=C.camp||C.lvl?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
@@ -2819,11 +2850,13 @@ function merge(chain=0){
       const now={slots:S.slots,ice:S.ice,hz:S.hz,rb:S.rb,tray:S.tray};
       Object.assign(S,sw);render(add,'mg');Object.assign(S,now);save();flyIn(fly,add);
       busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;render(la||{},'in');save();if(msg.length)tell(msg);next()},still?60:1300);return}
-    render(add,'mg');save();
-    if(msg.length)tell(msg);
-    flyIn(fly,add);feedIn();
-    for(const i of freed)coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // a merge pops them out of the honey
-    for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}
+    const play=()=>{flyIn(fly,add);feedIn();
+      for(const i of freed)coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // a merge pops them out of the honey
+      for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
+    if(left>0&&!still&&!la&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out
+      const st={}, fd=fed;fed={};S.slots.forEach((_,i)=>{const x=stOf(i);if(x!==st0[i]||add[i])st[i]=x});
+      lag(st,left,()=>{Object.assign(fed,fd);render(add,'mg');play()});render();save();if(msg.length)tell(msg)}
+    else{render(add,'mg');save();if(msg.length)tell(msg);play()}
     next();
   },still?60:ms);
 }
@@ -2843,22 +2876,23 @@ function mo(e,frames,fill='backwards'){
 function fx(i,g,ms){
   let q=board.querySelector('.fx');if(!q){board.insertAdjacentHTML('beforeend','<g class="fx"></g>');q=board.lastElementChild}
   q.insertAdjacentHTML('beforeend',`<g transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})">${g}</g>`);
-  const e=q.lastElementChild;setTimeout(()=>e.remove(),ms);return e}
+  const e=q.lastElementChild;e._i=i;setTimeout(()=>e.remove(),ms);return e}
 const coinsOf=i=>[...(el(i)?.querySelectorAll('.c')||[])];
 const pushOf=i=>el(i)?.querySelector('.pl')?.getAttribute('transform')||'';
 const shard=(x,y,z,c)=>`<g class="fb"><path d="M${x.toFixed(1)} ${y.toFixed(1)}l${z} ${-z*.5}l${z*.7} ${z*.9}l${-z} ${z*.6}Z" fill="${c}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
 
 // a merge: the next value runs through the pile coin by coin, then it closes up into the coins it makes (in the middle on a
 // Spring, ready to jump). Returns how long it takes
-function ripple(i){
-  const e=el(i), cs=coinsOf(i), n=cs.length, p=planOf(i), v=p.v, m=p.made, b=p.sp>=0?Math.max(0,Math.floor((n-m)/2)):0, end=n*34+230;
-  e.classList.add('merging');if(still)return 0;
-  cs.forEach((c,j)=>{
+function ripple(i,lead=0){
+  const e=el(i), n=S.slots[i].length, p=planOf(i), v=p.v, m=p.made, b=p.sp>=0?Math.max(0,Math.floor((n-m)/2)):0, end=n*34+230;
+  if(still){e.classList.add('merging');return 0}
+  const go=()=>{e.classList.add('merging');[...e.querySelectorAll('.c')].forEach((c,j)=>{
     c.insertAdjacentHTML('afterend',coinSVG([0,0],v,j,'',0,1,0,!j||j===b));
     const t=j*34, d=(Math.min(b+m-1,Math.max(b,j))-j)*T, hop=[[t,{}],[t+110,{y:-14,e:OUT}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]];
     c.classList.remove('up','in','pop');mo(c,[...hop.slice(0,1),[t+100,{y:-13,o:1,e:OUT}],[t+101,{o:0}]],'both');
-    mo(c.nextElementSibling,[[0,{o:0}],[t+100,{o:0,y:-13}],[t+101,{o:1}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]],'both')});
-  return end+190}
+    mo(c.nextElementSibling,[[0,{o:0}],[t+100,{o:0,y:-13}],[t+101,{o:1}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]],'both')})};
+  if(lead)setTimeout(go,lead);else go();
+  return lead+end+190}
 
 // echoed and sprung coins, each drawn over the board until it lands on the groove it went to
 function flyIn(fly,add){
@@ -2974,13 +3008,24 @@ $('deal').onclick=()=>deal();
 function drawClock(){
   const c=$('clk'), d=$('dlp');
   if(c){const t=lvlTime(), x=clock(t);if(c.textContent!==x)c.textContent=x;c.classList.toggle('low',t<=10)}
-  if(d){const x=S.tp?`Deals in ${Math.max(0,Math.ceil(lvlNext()))}s`:`Every ${C.lvl.pace}s`;if(d.textContent!==x)d.textContent=x}}
+  if(d){const x=S.tp?`Deals in ${Math.max(0,Math.ceil(lvlNext()))}s`:`Every ${C.lvl.pace}s`;if(d.textContent!==x)d.textContent=x}
+  const b=$('dlb');if(b){const t=S.tp?Math.max(0,lvlNext()):C.lvl.pace;b.style.transform=`scaleX(${t/C.lvl.pace})`;b.classList.toggle('low',t<=WARN)}}
+// the last seconds before the dealer's own deal: the board thumps on 3, 2 and 1, a little harder each time (Dec 22 2026). It says when, never
+// where or what: showing the coins early gave too much away (Matt)
+const WARN=3;let beat=0;
+function thump(){
+  const n=Math.ceil(lvlNext());if(n===beat)return;beat=n;if(n<1||n>WARN||n>=C.lvl.pace||still)return;
+  const d=2+2*(WARN-n);board.animate([{transform:'none'},{transform:`translateY(${d}px)`,offset:.3,easing:OUT},{transform:'none'}],{duration:240})}
+let mvEl=-1e9; // S.el at your last move: one made before the deal is due always lands first
 if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(), dt=Math.min(1000,now-last);last=now;
   if(!C.lvl||!(C.lvl.time||C.lvl.pace)||!S||S.draw||S.over||S.res||!S.tp||document.hidden||newsOn()||document.body.classList.contains('lbe'))return;
   S.el=(S.el||0)+dt;drawClock();
   if(busy||held)return; // let the merge finish first
   if(C.lvl.time&&lvlTime()<=0)return checkOver();
-  if(C.lvl.pace&&lvlNext()<=0){if($('deal').disabled)S.pd=S.el;else deal(true)}},200)}
+  if(!C.lvl.pace)return;
+  if($('deal').disabled){if(lvlNext()<=0)S.pd=S.el;return}
+  thump();
+  if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+C.lvl.pace*1000&&S.el-mvEl<380))deal(true)},100)}
 $('undo').onclick=()=>{if(!DEV||!undo||busy)return;const el0=S.el;S=norm(JSON.parse(undo));if(C.lvl)S.el=el0;S.steady=0;undo=null;sel=-1;peek=null;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
   const b=e.target.closest('[data-it]');hurry(); // found first: finishing a merge redraws the buttons
