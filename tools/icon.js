@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Draws the home-screen icon and the link preview with the game's own tray and coins (the drawing code is cut out of
-// dev/index.html, so they follow the look), then renders them with headless Chrome. Writes dev/. Run: node tools/icon.js
+// dev/index.html, so they follow the look), then renders them with headless Chrome. The live icons go to the root (paper), the
+// dev ones to dev/ (dark, so the two home-screen apps are easy to tell apart). The link preview goes to dev/. Run: node tools/icon.js
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const DEV = path.join(__dirname, '..', 'dev'), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const lines = fs.readFileSync(path.join(DEV, 'index.html'), 'utf8').split('\n');
 const one = s => { const l = lines.filter(x => x.startsWith(s)); if (l.length !== 1) throw new Error(`${l.length} lines start with "${s}"`); return l[0]; };
 const fn = s => { const a = lines.findIndex(x => x.startsWith(s)); let b = a; for (;;) { const t = lines.slice(a, b + 1).join('\n'); try { new Function(t); return t; } catch (e) { if (++b > a + 40) throw new Error('cannot cut out ' + s); } } };
 const G = new Function([one('const WD='), "const INK='" + lines.join('\n').match(/INK='(#\w+)'/)[1] + "';", fn('const PAL=['), one('const pal='), one('const P=(o'), one('const pts='), one('const line='), one('const flat='), fn('function sw('), 'return {WD,HC,L,TRAY,INK,pal,P,sw};'].join('\n'))();
-const { WD, HC, L, TRAY, INK, pal, P, sw } = G, T = L / 10, O = [0, 0], PALE = ['#efe5c2', '#fffdf2', '#e3d6ac'], PAPER = '#fffbe8';
+const { WD, HC, L, TRAY, INK, pal, P, sw } = G, T = L / 10, O = [0, 0], PALE = ['#efe5c2', '#fffdf2', '#e3d6ac'], PAPER = '#fffbe8', NIGHT = '#2b2933'; // NIGHT = behind the dev icon
 
 const tray = () => sw(O, 'z', -TRAY, 0, [-4, L + 4, -4, WD + 4], 8, PALE[0], PALE[1], PALE[2], { w: 2.2 });
 // digits as thick round strokes, so the icon needs no font. (u across, v up, from the middle of the face)
@@ -18,19 +19,21 @@ const num = (x, s) => { const [cx, cy] = P(O, x, WD / 2, HC / 2), k = s.v > 9 ? 
 const pile = (runs, n) => { let j = 0, g = ''; for (const [c, k] of runs) for (let q = 0; q < k; q++, j++) { const [f, , sd] = pal(c); g += sw(O, 'x', j * T, (j + 1) * T, [0, WD, 0, HC], 9, f, sd, f, { w: 2.2, sep: q ? 1.2 : 2.2, capw: 2.2 }); }
   return g + num(j * T, { v: n, c: runs.at(-1)[0] }); };
 const full = tray() + pile([[2, 3], [3, 3], [1, 4]], 10);
-const icon = (R = 80) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${18.5 - R} ${10.5 - R} ${2 * R} ${2 * R}"><rect x="-200" y="-200" width="500" height="500" fill="${PAPER}"/>${full}</svg>`;
-fs.writeFileSync(path.join(DEV, 'icon.svg'), icon() + '\n');
+const icon = (R = 80, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${18.5 - R} ${10.5 - R} ${2 * R} ${2 * R}"><rect x="-200" y="-200" width="500" height="500" fill="${bg}"/>${full}</svg>`;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tenfold-icon-'));
-const shot = (name, w, h, body, css = '') => { const f = path.join(tmp, name + '.html');
+const shot = (name, w, h, body, css = '') => { const f = path.join(tmp, path.basename(name) + '.html');
   fs.writeFileSync(f, `<!DOCTYPE html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;overflow:hidden;background:${PAPER}}svg{display:block;overflow:visible}${css}</style>${body}`);
-  execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'profile')}`, '--virtual-time-budget=2000', `--window-size=${w},${h}`, `--screenshot=${path.join(DEV, name)}`, 'file://' + f], { stdio: 'ignore', timeout: 30000 }); console.log('wrote', name); };
+  execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'profile')}`, '--virtual-time-budget=2000', `--window-size=${w},${h}`, `--screenshot=${path.resolve(DEV, name)}`, 'file://' + f], { stdio: 'ignore', timeout: 30000 }); console.log('wrote', path.basename(name)); };
 // a small window can be clamped by Chrome, so everything is drawn at 1024 and scaled down with sips
-shot('icon-1024.tmp.png', 1024, 1024, icon().replace('<svg ', '<svg width="1024" height="1024" '));
-shot('icon-32.tmp.png', 1024, 1024, icon(66).replace('<svg ', '<svg width="1024" height="1024" '));
-for (const [n, px, src] of [['apple-touch-icon.png', 180, 'icon-1024.tmp.png'], ['icon-192.png', 192, 'icon-1024.tmp.png'], ['icon-512.png', 512, 'icon-1024.tmp.png'], ['favicon-32.png', 32, 'icon-32.tmp.png']])
-  execFileSync('sips', ['-z', px, px, path.join(DEV, src), '--out', path.join(DEV, n)], { stdio: 'ignore' });
-for (const f of ['icon-1024.tmp.png', 'icon-32.tmp.png']) fs.unlinkSync(path.join(DEV, f));
+for (const [dir, bg] of [[path.join(DEV, '..'), PAPER], [DEV, NIGHT]]) {
+  const big = path.join(tmp, 'big.png'), small = path.join(tmp, 'small.png');
+  fs.writeFileSync(path.join(dir, 'icon.svg'), icon(80, bg) + '\n');
+  shot(big, 1024, 1024, icon(80, bg).replace('<svg ', '<svg width="1024" height="1024" '));
+  shot(small, 1024, 1024, icon(66, bg).replace('<svg ', '<svg width="1024" height="1024" '));
+  for (const [n, px, src] of [['apple-touch-icon.png', 180, big], ['icon-192.png', 192, big], ['icon-512.png', 512, big], ['favicon-32.png', 32, small]])
+    execFileSync('sips', ['-z', px, px, src, '--out', path.join(dir, n)], { stdio: 'ignore' });
+}
 
 // link preview, 1200×630: two trays and the name
 const at = (x, y, g) => `<g transform="translate(${x} ${y})">${g}</g>`;

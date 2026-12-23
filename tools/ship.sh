@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 D=dev
-FILES="index.html sw.js dm-sans.woff2 icon.svg apple-touch-icon.png icon-192.png icon-512.png favicon-32.png preview.png"
+# not the icons: dev has its own (dark), and tools/icon.js writes the live ones to the root
+FILES="index.html sw.js dm-sans.woff2 preview.png"
 for f in $FILES manifest.webmanifest; do [ -f $D/$f ] || { echo "Missing $D/$f"; exit 1; }; done
 
 echo "1/3 the page's script parses"
