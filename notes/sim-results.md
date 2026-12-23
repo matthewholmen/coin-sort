@@ -115,3 +115,23 @@ Other modes: 28 seeded games (Adventure, Classic, Sandbox, Bag, three bosses) en
 ## Sticky holds until a merge, One-way retired (Dec 22 2026)
 Careful bot, each chapter on its own, 36 runs, first-try clear, before → after: chapter 2 (Beekeeper) 94 → 81%, chapter 8 (Tollkeeper) 25 → 22%, chapter 11 (Turnstile, now a Sticky row) 8 → 56%. Without "deals skip a tray while its coins are stuck", chapter 2 was 28%. The other chapters (15–16 runs each) stay within noise; the Weaver was forced past more (29 → 56%), not settled.
 Bosses mode, 24 fights an act, won before → after: Turnstile 23/5/0 → 24/22/8, Tollkeeper 21/16/1 → 20/13/2, Beekeeper 23/19/6 → 22/7/2. The Beekeeper is much harder in acts 2 and 3 now, and in act 1 only 12 of its 22 wins came within the deal limit (was 23 of 23). In the campaign it is only chapter 2's boss and an endless one.
+
+## Full re-sim of the shipped build, and what the shop and special trays are worth (Dec 22 2026)
+Careful bot, full runs from chapter 1, 48 seeds, up to 6 retries a chapter. First-try clear by chapter:
+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | act 1 / 2 / 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 100 | 85 | 94 | 96 | 73 | 90 | 63 | 27 | 35 | 40 | 67 | 25 | 31 | 21 | 90 / 51 / 36 |
+
+Cleared with no chapter lost: act 1 28 of 48 (58%), act 2 2 of 48 (4%), act 3 and the whole campaign 0 of 48. The first loss usually comes in chapters 5 to 8. The Tollkeeper (8) loses most on level 3, the Checkerboard, Weaver and Jester on the boss.
+
+Act 1 only, 48 seeds each:
+
+| | First-try clear | Whole act with no loss |
+|---|---|---|
+| Today | 90% | 28 of 48 (58%) |
+| Nothing for sale (only the free Smash) | 78% | 11 of 48 (23%) |
+| No special trays but Gold | 90% | 27 of 48 (56%) |
+
+- The shop is worth a lot, so locking parts of it gives real room for progress between runs.
+- Special trays barely matter to the bot in act 1. It looks only a move or two ahead, so a person who sets up an Echo or Forge may get more from them. Not measured in acts 2 and 3.

@@ -4,7 +4,8 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 
 | File | What's in it |
 |---|---|
-| [audit.md](audit.md) | **Start here.** Dec 22 test plan: layers, rubric, sessions. Scores go in [audit-sheet.md](audit-sheet.md) |
+| [todo.md](todo.md) | **Start here.** The one current to-do list, in order, with what Matt decided on Dec 22 |
+| [audit.md](audit.md) | Dec 22 test plan: layers, rubric, sessions. Scores go in [audit-sheet.md](audit-sheet.md) |
 | [archetypes.md](archetypes.md) | Dec 22 sketch of three builds (Domino, Foundry, Banker): tray levels, charms, after-boss pick. Not built; waits for the audit |
 | [campaign-plan.md](campaign-plan.md) | Dec 21 plan for the base game: live and dev versions, name, 3 acts of taught obstacles, first levels, wording, screens, build steps |
 | [run-map.md](run-map.md) | A track of level types (regular / shop / boss / stranger) instead of a shop after every level |
