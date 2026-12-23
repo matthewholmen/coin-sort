@@ -1,0 +1,167 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit board mock-up</title>
+<style>
+@font-face{font-family:'DM Sans';src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+:root{--board:#10493b;--hole:#0a3128;--trace:#c98f45;--lit:#ffe27a;--silk:#e8f2ea;--page:#071f19}
+body[data-c=blue]{--board:#173a6b;--hole:#0f284b;--page:#0a1b33;--silk:#e6eefb}
+body[data-c=paper]{--board:#efe8d2;--hole:#dcd2b4;--trace:#b0763a;--lit:#f0542d;--silk:#1b1a22;--page:#d9d0b6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);font-family:'DM Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+nav{display:flex;gap:8px;padding:8px}
+button{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff3;color:#fff}
+body[data-c=paper] button{background:#0002;color:#1b1a22}
+button.on{background:#ffd94a!important;color:#1b1a22!important}
+svg{display:block;width:min(100vw,430px,calc((100vh - 46px)*390/800));background:var(--board);border-radius:18px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+text{font-family:inherit}
+[data-t],[data-a]{cursor:pointer}
+.flow{stroke-dasharray:10 8;animation:flow .5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.pop{animation:pop .5s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.flow,.pop{animation:none}}
+</style>
+<body data-c="green">
+<nav><button data-c="green" class="on">Green board</button><button data-c="blue">Blue board</button><button data-c="paper">Blueprint</button></nav>
+<svg id="s" viewBox="0 0 390 800"></svg>
+<script>
+const INK='#10131a';
+const PAL={1:['#f0542d','#fff','#b8381a'],2:['#3579c8','#fff','#1f5492'],3:['#fad830','#33220a','#d3a40b'],4:['#1fa577','#fff','#127453'],5:['#f689a4','#4d1026','#cc5a78'],6:['#35c3b4','#06332e','#1d9387']};
+// name printed on the board (plain words), part name, what it does
+const PART={
+ oneway:['IN ONLY','Diode','Coins go in. They can’t come back out.'],
+ echo:['REPEATER','Repeater','Merge here and it sends a free coin down its purple wire.'],
+ gate:['SWITCH FIRST','Main switch','After a deal, your first move has to go into or out of here.'],
+ row:['ACROSS ONLY','Ribbon cable','Coins only travel sideways from here. No wires up or down.'],
+ solder:['SOLDERED','Solder','Coins you put here are stuck until you merge, or desolder.'],
+ mirror:['COPIES','Transformer','Move coins in and one extra appears at the other end of the coil.'],
+ twin:['COPY LANDS','Transformer','The other end of the coil. Copies appear here.'],
+ '':['','Socket','An ordinary socket. It holds 10 coins.']};
+const TYPE=['oneway','echo','gate','','row','','mirror','solder','twin'];
+const START=[[3,3,1,1,1],[5,5,5,5,5,5,5,5],[4,4,2,2],[2,2,2,5,5],[1,1,1,1,3,3],[4,4,4,2,2,2],[1,1,4,4],[3,3,3,2],[4,1]];
+const TOOLS={desolder:['Desolder','Tap a soldered socket to free its coins.'],snips:['Snips','Cut away the matching coins on top of one socket.'],jumper:['Jumper','A spare wire: one move ignores every rule.'],boost:['Booster','The top coins of one socket go up by one.']};
+let slots,made,sel,flipped,stuck,copied,msg,path,armed,jump,popped;
+function reset(){slots=START.map(s=>[...s]);made=1;sel=-1;flipped=false;stuck=true;copied=false;path=null;armed='';jump=false;popped=-1;
+ msg=['Try this','Flip the switch: tap the 2s bottom right of the middle row, then the switch socket above.']}
+const X=i=>70+(i%3)*125, Y=i=>206+Math.floor(i/3)*160;          // socket centre x, top y
+const MY=i=>Y(i)+56;
+const head=i=>slots[i].at(-1)||0;
+const run=i=>{let n=0;const s=slots[i];while(n<s.length&&s[s.length-1-n]===head(i))n++;return n};
+const row=i=>Math.floor(i/3);
+function why(f,t){ // why a move is refused ('' = fine)
+ if(!slots[f].length||f===t)return 'no';
+ if(slots[t].length>=10)return 'That socket is full.';
+ if(head(t)&&head(t)!==head(f))return 'Numbers have to match, or the socket has to be empty.';
+ if(jump)return '';
+ if(TYPE[f]==='oneway')return PART.oneway[2];
+ if(TYPE[f]==='solder'&&stuck)return 'Those coins are soldered in. Desolder them, or merge there.';
+ if((TYPE[f]==='row'||TYPE[t]==='row')&&row(f)!==row(t))return PART.row[2];
+ if(!flipped&&f!==2&&t!==2)return 'The power is off. Make your first move through the switch.';
+ return ''}
+function move(f,t){
+ const v=head(f), n=Math.min(run(f),10-slots[t].length);
+ slots[f].splice(-n);slots[t].push(...Array(n).fill(v));
+ path=[f,t];flipped=true;jump=false;popped=t;
+ let say=['Moved',`${n} × ${v} along the wire.`];
+ if(t===2&&slots[1].length===8&&head(3)===5)say=['Power on','Now tap the 5s on the left of the middle row, then the repeater at the top.'];
+ if(TYPE[t]==='solder'){stuck=true;say=['Soldered',PART.solder[2]]}
+ if(TYPE[t]==='mirror'&&!copied&&slots[8].length<10){copied=true;slots[8].push(v);say=['Transformer',`A spare ${v} came out the other end.`]}
+ if(slots[t].length===10&&run(t)===10){
+  slots[t]=[v+1,v+1];if(TYPE[t]==='solder')stuck=false;
+  let got=v+1===6?2:0;say=['Merged!',`Ten ${v}s became two ${v+1}s.`];
+  if(TYPE[t]==='echo'){const to=[0,2].find(j=>slots[j].length<10);if(to!=null){slots[to].push(v+1);if(v+1===6)got++;path=[t,to];say=['Merged and repeated!',`Two ${v+1}s here, and a free one down the purple wire.`]}}
+  made=Math.min(4,made+got);if(made===4)say=['Signal found!','“…we hear you, station six. Stay where you are…”']}
+ msg=say}
+function tap(i){
+ if(armed){const a=armed;armed='';
+  if(a==='desolder'&&TYPE[i]==='solder'){stuck=false;msg=['Desoldered','Those coins can move again.']}
+  else if(a==='snips'&&slots[i].length){slots[i].splice(-run(i));msg=['Snipped','Top coins cut away.']}
+  else if(a==='boost'&&slots[i].length){const n=run(i),v=head(i);if(v<6){slots[i].splice(-n);slots[i].push(...Array(n).fill(v+1))}msg=['Boosted','Top coins went up by one.']}
+  else msg=['Nothing happened','That tool can’t do anything there.'];
+  return draw()}
+ const p=PART[TYPE[i]];
+ if(sel<0){if(!slots[i].length||(!jump&&(TYPE[i]==='oneway'||TYPE[i]==='solder'&&stuck)))msg=[p[1],p[2]];
+  else{sel=i;msg=[p[1],p[2]+' Lit wires show where these can go.']}}
+ else if(sel===i){sel=-1;msg=[p[1],p[2]]}
+ else{const w=why(sel,i);if(!w){move(sel,i);sel=-1}else{msg=['Can’t go there',w];sel=-1}}
+ draw()}
+
+const R=(x,y,w,h,r,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+const T=(x,y,s,fill,txt,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${s}" font-weight="800" fill="${fill}" ${extra}>${txt}</text>`;
+const L=(d,c,w,extra='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+
+function wires(){ // the traces between neighbouring sockets: what's wired is what's allowed
+ let g='';
+ const link=(a,b)=>{const h=row(a)===row(b);if(!h&&(TYPE[a]==='row'||TYPE[b]==='row'))return;
+  const d=h?`M${X(a)} ${MY(a)}H${X(b)}`:`M${X(a)} ${MY(a)}V${MY(b)}`;
+  const on=flipped||a===2||b===2;
+  g+=[-7,7].map(k=>`<g transform="translate(${h?0:k} ${h?k:0})">${L(d,on?'var(--trace)':'#7b8a86',3.5)}</g>`).join('')};
+ for(let i=0;i<9;i++){if(i%3<2)link(i,i+1);if(i<6)link(i,i+3)}
+ return g}
+// along the gaps between sockets: out of one side, down the gutter, into the other
+const route=(a,b)=>{const ca=a%3,cb=b%3,d=ca<cb?1:ca>cb?-1:ca<2?1:-1, x=X(a)+d*47, g=X(a)+d*62.5, end=X(b)+(ca===cb?d:-d)*47;
+ return row(a)===row(b)?`M${x} ${MY(a)}H${end}`:`M${x} ${MY(a)}H${g}V${MY(b)}H${end}`};
+function fittings(){
+ let g='';const chip=(x,y,inner,w=24)=>R(x-w/2,y-12,w,24,5,INK,'stroke="#cfd6d8" stroke-width="1.5"')+inner;
+ // diode: every wire at the socket carries an arrow pointing in
+ const tri=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${L('M-5 -6L4 0L-5 6Z','#fff',1.5,'style="fill:#fff"')}${L('M6 -6V6','#fff',2.6)}</g>`;
+ g+=chip(132,MY(0),tri(132,MY(0),180))+chip(X(0),Y(0)+144,tri(X(0),Y(0)+144,-90));
+ // switch: a knife switch on each wire, open until used
+ const sw=(x,y)=>R(x-13,y-13,26,26,6,flipped?'#2e3b39':'#e4472b',`stroke="${INK}" stroke-width="2"`)+L(flipped?`M${x-7} ${y}H${x+7}`:`M${x-7} ${y+4}L${x+5} ${y-8}`,'#fff',3.4)+`<circle cx="${x-7}" cy="${y+(flipped?0:4)}" r="3" fill="#fff"/><circle cx="${x+7}" cy="${y+(flipped?0:4)}" r="3" fill="#fff"/>`;
+ g+=sw(258,MY(2))+sw(X(2),Y(2)+144);
+ // repeater: its own purple wire to the neighbours, and a mast
+ g+=L(`M${X(1)-18} ${Y(1)-6}V${Y(1)-13}H${X(0)+14}V${Y(0)+2}`,'#b98df5',4)+L(`M${X(1)+18} ${Y(1)-6}V${Y(1)-13}H${X(2)-14}V${Y(2)+2}`,'#b98df5',4);
+ const mx=X(1),my=Y(1)-18;g+=L(`M${mx} ${my+10}V${my-10}`,'#cfd6d8',3.5)+`<circle cx="${mx}" cy="${my-12}" r="4.5" fill="#b98df5" stroke="${INK}" stroke-width="1.5"/>`
+   +[8,14].map(r=>L(`M${mx-r} ${my-12-r*.6}q${-r*.45} ${r*.6} 0 ${r*1.2}M${mx+r} ${my-12-r*.6}q${r*.45} ${r*.6} 0 ${r*1.2}`,'#b98df5',2)).join('');
+ // transformer: a long wire under the bottom row, through a coil
+ const y=Y(6)+142;g+=L(`M${X(6)} ${Y(6)+100}V${y}H${X(8)}V${Y(8)+100}`,'#ff9d4d',4);
+ g+=R(164,y-11,62,22,5,INK,'stroke="#cfd6d8" stroke-width="1.5"')+[0,1,2,3,4].map(k=>L(`M${173+k*11} ${y-8}q9 8 0 16`,'#ff9d4d',3)).join('');
+ return g}
+function socket(i){
+ const x=X(i)-42,y=Y(i),s=slots[i],t=TYPE[i],p=PART[t], can=sel>=0&&sel!==i&&!why(sel,i), shut=sel>=0&&sel!==i&&!can;
+ let g=`<g data-t="${i}">`;
+ g+=R(x-5,y-4,94,118,9,'#232833',`stroke="${can?'var(--lit)':INK}" stroke-width="${can?4:2}"`);
+ // ten gold contacts = ten places, so room left can be counted
+ for(let k=0;k<10;k++)g+=R(x+2,y+3+k*7.4,6,4,1,'#e8b93a')+R(x+76,y+3+k*7.4,6,4,1,'#e8b93a');
+ s.forEach((v,j)=>{const [c,n,d]=PAL[v], last=j===s.length-1, up=sel===i&&j>=s.length-run(i)?9:0, yy=y+2+j*7.4-up;
+  if(!last)g+=R(x+11,yy,62,20,6,j&&0?d:c,`stroke="${INK}" stroke-width="1.6"`)+L(`M${x+17} ${yy+5}H${x+67}`,d,2);
+  else g+=`<g class="${popped===i?'pop':''}">`+R(x+11,yy,62,40,8,d,`stroke="${INK}" stroke-width="2"`)+R(x+11,yy,62,35,8,c,`stroke="${INK}" stroke-width="2"`)+T(X(i),yy+19,26,n,v)+'</g>'});
+ if(t==='solder'&&stuck&&s.length){const yy=y+2+(s.length-1)*7.4+30;g+=L(`M${x+4} ${yy+8}q10-18 18-4q8-16 18-2q9-14 17-1q11-15 23 7Z`,INK,2,'style="fill:#cdd5de"')+`<circle cx="${x+22}" cy="${yy+3}" r="2.500" fill="#fff"/>`}
+ if(shut)g+=R(x-5,y-4,94,118,9,'var(--board)','opacity=".62"');
+ g+='</g>';
+ if(p[0]){const w=p[0].length*7.2+14;g+=`<g data-t="${i}">`+R(X(i)-w/2,y+115,w,17,4,t==='gate'&&!flipped?'#e4472b':INK)+T(X(i),y+124,10,'#fff',p[0],'letter-spacing=".8"')+'</g>'}
+ return g}
+function draw(){
+ let g='';
+ for(let y=190;y<690;y+=34)for(let x=14;x<390;x+=34)g+=`<circle cx="${x}" cy="${y}" r="2.200" fill="var(--hole)"/>`;
+ // power from the board up to the radio
+ g+=L(`M24 150V${Y(3)+10}H${X(0)}`,'var(--trace)',5)+L(`M366 150V${Y(5)+10}H${X(2)}`,'var(--trace)',5);
+ // the radio: what you're building
+ g+=T(78,24,17,'var(--silk)','Station 6')+L('M330 44L360 8','var(--silk)',3)+`<circle cx="362" cy="7" r="5" fill="${made===4?'#7dff8a':'#f0542d'}"/>`;
+ if(made===4)g+=[11,19].map(r=>L(`M${362-r} ${7+r*.1}a${r} ${r} 0 0 0 ${r} ${r}`,'#7dff8a',2,'class="flow"')).join('');
+ g+=R(12,44,366,106,14,'#efe5c2',`stroke="${INK}" stroke-width="2.500"`)+T(195,62,12,INK,made===4?'SIGNAL FOUND':'BUILD FOUR 6s TO HEAR THEM','letter-spacing="1.500"');
+ for(let k=0;k<4;k++){const x=48+k*80;g+=R(x,76,56,58,8,'#232833')+[0,1,2,3].map(q=>R(x+9+q*11,132,6,10,1,'#e8b93a')).join('')
+   +(k<made?`<g class="${k===made-1&&popped>=0?'pop':''}">`+R(x+5,80,46,46,8,PAL[6][0],`stroke="${INK}" stroke-width="2"`)+T(x+28,104,26,PAL[6][1],6)+'</g>':T(x+28,104,24,'#ffffff40',6))}
+ g+=wires()+fittings();
+ if(path){const [a,b]=path;g+=L(route(a,b),'var(--lit)',6,'class="flow" opacity=".9"')}
+ for(let i=0;i<9;i++)g+=socket(i);
+ if(sel>=0)for(let t=0;t<9;t++)if(t!==sel&&!why(sel,t))g+=L(route(sel,t),'var(--lit)',5,'class="flow"');
+ // one card that says what's going on, then the tools
+ g+=R(10,682,370,54,12,'#fffdf2',`stroke="${INK}" stroke-width="2"`);
+ const words=msg[1].split(' ');let lines=[''];for(const w of words){if((lines.at(-1)+w).length>56)lines.push('');lines[lines.length-1]+=w+' '}
+ g+=`<text x="22" y="699" font-size="13" font-weight="800" fill="${INK}">${msg[0]}</text>`+lines.slice(0,2).map((l,k)=>`<text x="22" y="${715+k*14}" font-size="12" fill="${INK}">${l}</text>`).join('');
+ const icon={desolder:'M5 19l7-7M10 6l8 8 3-3-8-8zM4 21h5',snips:'M6 3l8 12M18 3l-8 12M7 15a3 3 0 1 0 .1 0M17 15a3 3 0 1 0 .1 0',jumper:'M4 16V9a4 4 0 0 1 8 0v6a4 4 0 0 0 8 0V8M2 19h4M18 5h4',boost:'M13 2L5 14h6l-1 8 9-12h-6z'};
+ Object.keys(TOOLS).forEach((k,n)=>{const x=10+n*75;g+=`<g data-a="${k}">`+R(x,744,68,48,10,armed===k||k==='jumper'&&jump?'#ffd94a':'#efe5c2',`stroke="${INK}" stroke-width="2"`)+`<g transform="translate(${x+23} 749)">${L(icon[k],INK,2)}</g>`+T(x+34,782,10.500,INK,TOOLS[k][0])+'</g>'});
+ g+=`<g data-a="reset">`+R(310,744,70,48,10,'#ffd94a',`stroke="${INK}" stroke-width="2"`)+T(345,768,13,INK,'Restart')+'</g>';
+ document.getElementById('s').innerHTML=g;popped=-1}
+document.getElementById('s').addEventListener('click',e=>{
+ const t=e.target.closest('[data-t]'),a=e.target.closest('[data-a]');
+ if(t)return tap(+t.dataset.t);
+ if(!a)return;const k=a.dataset.a;path=null;sel=-1;
+ if(k==='reset')reset();else{msg=[TOOLS[k][0],TOOLS[k][1]];if(k==='jumper')jump=true;else armed=k}
+ draw()});
+document.querySelector('nav').onclick=e=>{const c=e.target.dataset.c;if(!c)return;document.body.dataset.c=c;for(const b of e.currentTarget.children)b.classList.toggle('on',b===e.target)};
+reset();draw();
+</script>
+</body>

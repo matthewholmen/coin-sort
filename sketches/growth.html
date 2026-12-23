@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four growth sketches</title>
+<meta name="claude:search" content="Four small playable puzzle sketches about growing things: a balancing tree built from flat shapes, a town of stacked floors, an isometric forest clearing and a sliding alchemy board. Tap to move, merge and combine pieces. Bold flat colours, thin black outlines. Similar in spirit to coin sort, Triple Town and Little Alchemy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#111;font:17px/1.5 Outfit,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+section{padding:clamp(28px,4vw,56px) max(16px,4vw)}
+.in{max-width:1180px;margin:0 auto;display:grid;gap:20px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.in{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}.play{grid-row:1}.flip .play{order:2}.flip .in{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+h1,h2{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:19px;font-weight:600;max-width:1180px;margin:0 auto 14px}
+h2{font-size:clamp(34px,5vw,50px)}
+p{margin:12px 0 0;max-width:62ch}ul{margin:14px 0 0;padding-left:1.1em;max-width:62ch}li{margin:6px 0}
+.play{max-width:620px;width:100%;margin:0 auto}
+.play>svg{display:block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[data-i]{cursor:pointer;outline:none}[data-i]:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:8px}
+.say{min-height:3em;margin:10px 0;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 16px/1.1 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:24px;min-height:46px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button svg{width:34px;height:34px;margin:0 -4px}
+button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #2f7df6;outline-offset:3px}
+#tree{background:#000;color:#fff}#tree .go{background:#7ccb00;border-color:#7ccb00;color:#000}
+#town{background:#2bb052}.go,button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+#wood{background:#8fdca4}#mix{background:#f9b98f}
+#swing{transition:transform .5s cubic-bezier(.3,1.5,.5,1);transform-origin:260px 432px}
+.ghost *{fill:#209a45!important;stroke:#209a45!important}
+.next{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.next svg{width:46px;height:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;margin-top:16px}
+.book div{display:flex;align-items:center;gap:3px;font-weight:600}.book svg{width:36px;height:36px;flex:none}.book b{flex:none;width:36px;text-align:center;font-size:22px}
+#end{background:#fff}#end .in{display:block}
+table{border-collapse:collapse;width:100%;margin-top:20px}th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-top:2px solid #111}thead th{border:0;padding-block:0 8px}
+@media(max-width:700px){thead{display:none}tr{display:block;border-top:2px solid #111;padding:12px 0}th,td{display:block;border:0;padding:3px 0}td::before{content:attr(data-l)": ";font-weight:600}tbody th{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#swing{transition:none}}
+</style></head><body>
+<section id="tree"><h1>Coin sort, but things grow</h1><div class="in"><div class="play"></div><div><h2>One tree</h2>
+<p>The grooves become boughs on one tree. The gauge is the tree itself: put too much on one side and it leans.</p>
+<ul><li>Tap a bough to pick up its matching tips, then tap another bough.</li><li>Three alike fuse into the next size up: lime, blue, mint, then the big green round.</li><li>Three stems thicken the trunk. It can lean further, and a new bough opens.</li><li>Small dots are buds. They open where they are when you press Grow.</li><li>Lean too far and the heavy side drops leaves.</li></ul>
+<p><strong>Goal:</strong> two big green rounds at once. One is heavy enough to tip the tree, so it needs a partner or the middle bough.</p></div></div></section>
+<section id="town" class="flip"><div class="in"><div class="play"></div><div><h2>Small town</h2>
+<p>This is the closest to Coin Sort. Grooves are plots and coins are floors, but a finished stack stays and gets to work.</p>
+<ul><li>Move matching floors between plots. Four alike get a roof.</li><li>Every finished building sends one more floor of its own kind each morning, so the town you build is the dealer.</li><li>Two different finished buildings next door can join into a landmark (tap the +). It moves up to the skyline and frees both plots.</li></ul>
+<p><strong>Goal:</strong> fill the skyline. Six landmarks, one for each pair of buildings.</p></div></div></section>
+<section id="wood"><div class="in"><div class="play"></div><div><h2>The clearing</h2>
+<p>You're making room in a forest that wants it back. Each turn you either build or lay a path.</p>
+<ul><li>Buildings have to touch your path or your home.</li><li>Three alike that touch become one better building, where you placed the last one. Merging also clears the trees around it.</li><li>A path can cut through forest, but it uses up ground for good.</li><li>The sapling shows where the forest grows next. It takes that spot every second turn, unless you build there or merge.</li></ul>
+<p><strong>Goal:</strong> a tower. Flowers become a hut, then a house, then the tower.</p></div></div></section>
+<section id="mix" class="flip"><div class="in"><div class="play"></div><div><h2>Pocket alchemy</h2>
+<p>Alchemy as a puzzle: no timers and nothing to tidy, only a few pieces and one thing to make.</p>
+<ul><li>Tap a piece, then where it should go. It slides until something stops it.</li><li>If the two make something, they combine. If not, it stops beside it, which is often useful.</li><li>The book shows which pairs work. What they make stays hidden until you try it.</li><li>Not every pair helps. A rainbow is lovely and a dead end.</li></ul>
+<div class="book" id="book"></div></div></div></section>
+<section id="end"><div class="in"><h2>Side by side</h2>
+<table><thead><tr><th>Sketch</th><th>What you juggle</th><th>Closest relatives</th><th>What could go wrong</th></tr></thead><tbody>
+<tr><th>One tree</th><td data-l="You juggle">Left against right, stems against leaves</td><td data-l="Relatives">Coin Sort, balance toys</td><td data-l="Risk">Seven boughs is about the limit on a phone, so it may stay small</td></tr>
+<tr><th>Small town</th><td data-l="You juggle">When to finish, and next to what</td><td data-l="Relatives">Coin Sort, Little Alchemy</td><td data-l="Risk">Moves are free, so tidying can still beat planning</td></tr>
+<tr><th>The clearing</th><td data-l="You juggle">Paths against buildings, ground against forest</td><td data-l="Relatives">Triple Town, very closely</td><td data-l="Risk">The forest and the paths have to be enough to set it apart</td></tr>
+<tr><th>Pocket alchemy</th><td data-l="You juggle">Which pair first, and what blocks what</td><td data-l="Relatives">Alchemy, sliding-block puzzles</td><td data-l="Risk">Every board has to be made and checked; it can't run forever</td></tr>
+</tbody></table></div></section>
+<script>
+{
+const R=n=>Math.floor(Math.random()*n),last=a=>a[a.length-1],runOf=a=>{let n=0;while(n<a.length&&a[a.length-1-n]===last(a))n++;return n};
+const pour=(a,b,cap)=>{let n=!a.length||b===a||(b.length&&last(b)!==last(a))?0:Math.min(runOf(a),cap-b.length);for(let k=n;k-->0;)b.push(a.pop());return n};
+
+// One tree: 7 boughs fanned round the trunk, 4 things on each. 0 = stem, 1-4 = leaf sizes.
+const WT=[1,1,2,4,8,16],bud=()=>{const x=Math.random();return x<.2?0:x<.65?1:2};
+const buds=s=>{const o=s.b.map((b,i)=>b&&b.length<4?i:-1).filter(i=>i>=0),r=Array(7).fill(null);for(let k=3;k-->0&&o.length;)r[o.splice(R(o.length),1)[0]]=bud();return r};
+const Tree={
+  init:()=>({b:[null,[1,2],[2,3,1],[0,2],[1,1,0],[3,1],null],bud:[null,null,1,null,0,2,null],rings:0,fell:[],big:0}),
+  tol:s=>4+2*s.rings,
+  lean:s=>s.b.reduce((t,b,i)=>t+(b?b.reduce((x,v)=>x+WT[v],0)*Math.sign(i-3):0),0),
+  fuse(s){let n=0;s.b.forEach(b=>{while(b&&b.length>2&&runOf(b)>2&&last(b)<4){const v=last(b);b.length-=3;n++;
+    if(v)b.push(v+1),s.big=Math.max(s.big,v+1);else{s.rings++;const o=s.b.indexOf(null);if(o>=0)s.b[o]=[]}}});return n},
+  move(s,f,t){const n=pour(s.b[f],s.b[t],4);if(n)this.fuse(s);return n},
+  bigs:s=>s.b.reduce((t,b)=>t+(b?b.filter(v=>v===4).length:0),0),
+  grow(s){const fell=[];if(s.b.every(b=>!b||b.length>3))s.b.forEach(b=>b&&fell.push(b.pop()));
+    else s.b.forEach((b,i)=>{if(b&&b.length<4&&s.bud[i]!=null)b.push(s.bud[i])});
+    this.fuse(s);let l;while(Math.abs(l=this.lean(s))>this.tol(s)){const side=s.b.filter((b,i)=>b&&b.length&&Math.sign(i-3)===Math.sign(l)).sort((a,b)=>b.length-a.length);fell.push(side[0].pop())}
+    s.fell.push(...fell);s.bud=buds(s);return fell}};
+
+// Town: 8 plots (4 x 2), 4 floors each. A plot is {f:[floors]} or {done:kind}.
+const FL=4;
+const pairKey=(a,b)=>Math.min(a,b)+''+Math.max(a,b);
+const Town={
+  init:()=>({p:[{f:[0,0,1]},{f:[2,1]},{done:0},{f:[3,1,1]},{f:[3,3]},{f:[2,2,0]},{f:[]},{f:[1,2]}],next:[3,0,2],land:{},day:1}),
+  finish(s){let n=0;s.p.forEach((p,i)=>{if(p.f&&p.f.length===FL&&runOf(p.f)===FL){s.p[i]={done:p.f[0]};n++}});return n},
+  move(s,f,t){const a=s.p[f].f,b=s.p[t].f;if(!a||!b)return 0;const n=pour(a,b,FL);if(n)this.finish(s);return n},
+  pairs(s){const o=[];for(let i=0;i<8;i++)for(const j of[i%4<3?i+1:-1,i<4?i+4:-1])if(j>0){const a=s.p[i].done,b=s.p[j].done;if(a!=null&&b!=null&&a!==b)o.push([i,j,pairKey(a,b)])}return o},
+  stuck(s){return !this.pairs(s).length&&s.p.every(p=>!p.f||p.f.length===FL)},
+  join(s,i,j){const k=pairKey(s.p[i].done,s.p[j].done);s.land[k]=(s.land[k]||0)+1;s.p[i]={f:[]};s.p[j]={f:[]};return k},
+  coming:s=>[...s.next,...s.p.filter(p=>p.done!=null).map(p=>p.done)],
+  morning(s){let left=0;for(const v of this.coming(s)){const o=s.p.filter(p=>p.f&&p.f.length<FL);if(!o.length){left++;continue}o[R(o.length)].f.push(v)}
+    this.finish(s);s.next=Array.from({length:3},()=>R(4));s.day++;return left}};
+
+// Clearing: 9 x 9. 'T' forest, 'H' home, 'p' path, 1-4 buildings, 0 open.
+const N=9,near=(i,d)=>{const r=Math.floor(i/N),c=i%N,o=[];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++)if((y||x)&&(d||!y||!x)&&r+y>=0&&r+y<N&&c+x>=0&&c+x<N)o.push((r+y)*N+c+x);return o};
+const piece=()=>Math.random()<.75?1:2;
+const Wood={
+  init(){const g=[];for(let i=0;i<81;i++){const r=Math.floor(i/9),c=i%9;g.push(r>1&&r<7&&c>1&&c<7?0:'T')}
+    g[40]='H';g[41]=g[42]=g[49]=g[58]='p';g[31]=1;g[32]=1;g[50]=2;const s={g,q:[1,2,1],mark:[],turn:0,big:2};s.mark=this.marks(s);return s},
+  marks(s){const o=s.g.map((v,i)=>i).filter(i=>s.g[i]===0&&near(i).some(j=>s.g[j]==='T'));return o.length?[o[R(o.length)]]:[]},
+  ok(s,i,p){return (s.g[i]===0||(p==='p'&&s.g[i]==='T'))&&near(i).some(j=>s.g[j]==='H'||s.g[j]==='p')},
+  put(s,i,path){let v=path?'p':s.q.shift(),m=0;if(!path)s.q.push(piece());s.g[i]=v;
+    while(v!=='p'&&v<4){const seen=[i];for(const a of seen)for(const b of near(a))if(s.g[b]===v&&!seen.includes(b))seen.push(b);if(seen.length<3)break;
+      seen.forEach(a=>s.g[a]=0);s.g[i]=++v;m++;s.big=Math.max(s.big,v);near(i,1).forEach(a=>{if(s.g[a]==='T')s.g[a]=0})}
+    s.turn++;if(!m&&s.turn%2===0)s.mark.forEach(a=>{if(s.g[a]===0)s.g[a]='T'});if(!s.mark.length||s.g[s.mark[0]]!==0)s.mark=this.marks(s);return m},
+  stuck(s){return !s.g.some((v,i)=>this.ok(s,i,'p'))}};
+
+// Recipes: 4 x 4, things slide until something stops them; a pair in the book combines.
+const BOOK={'seed+water':'sprout','sprout+water':'tree','sprout+sun':'flower','sun+water':'rainbow','stone+tree':'house','house+water':'mill','flower+house':'cottage','flower+tree':'beehive'};
+const mix=(a,b)=>BOOK[[a,b].sort().join('+')];
+const Slide={
+  to(g,i,d){const [y,x]=[[-1,0],[0,1],[1,0],[0,-1]][d];let r=Math.floor(i/4),c=i%4,j=i;for(;;){r+=y;c+=x;if(r<0||c<0||r>3||c>3)break;const k=r*4+c;if(g[k]){if(mix(g[i],g[k]))j=k;break}j=k}return j===i?-1:j},
+  go(g,i,d){const j=this.to(g,i,d);if(j<0)return null;const n=g.slice();n[j]=n[j]?mix(n[i],n[j]):n[i];n[i]=0;return n}};
+const $=q=>document.querySelector(q),K='#151515',st=`stroke="${K}" stroke-width="1.5" stroke-linejoin="round"`;
+const rc=(x,y,w,h,f,r=0,e=st)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const ci=(x,y,r,f,e=st)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const pa=(d,f='none',e=st)=>`<path d="${d}" fill="${f}" ${e}/>`;
+const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const hit=(i,label,s)=>`<g data-i="${i}" tabindex="0" role="button" aria-label="${label}">${s}</g>`;
+const saved=window.claude?.hot?.data||{},all={};
+// one small harness for all four: state, undo, redraw, taps
+function game(id,init,draw,tap,btns,intro){
+  const box=$('#'+id+' .play');box.innerHTML='<svg role="group"></svg><p class="say" aria-live="polite"></p><div class="next" hidden></div><div class="bar"></div>';
+  const G={s:saved[id]?.s||init(),past:saved[id]?.past||[],sel:-1,svg:box.querySelector('svg'),next:box.querySelector('.next'),
+    say(t){box.querySelector('.say').textContent=t},
+    mark(){G.past.push(JSON.stringify(G.s));if(G.past.length>60)G.past.shift()},
+    undo(){if(G.past.length){G.s=JSON.parse(G.past.pop());G.sel=-1;G.draw();G.say('Took that back.')}},
+    reset(){G.s=init();G.past=[];G.sel=-1;G.draw();G.say(intro)},
+    draw(){const f=document.activeElement?.closest?.('#'+id+' [data-i]')?.dataset.i;draw(G);
+      box.querySelector('.bar').innerHTML=btns(G).map(b=>`<button id="${id}-${b[0]}" class="${b[3]||''}" ${b[4]!=null?`aria-pressed="${b[4]}"`:''}>${b[1]}</button>`).join('')+`<button id="${id}-undo" ${G.past.length?'':'disabled'}>Undo</button><button id="${id}-new">Start over</button>`;
+      btns(G).forEach(b=>$(`#${id}-${b[0]}`).onclick=()=>keep(b[0],b[2]));$(`#${id}-undo`).onclick=()=>keep('undo',G.undo);$(`#${id}-new`).onclick=()=>keep('new',G.reset);
+      if(f!=null)G.svg.querySelector(`[data-i="${f}"]`)?.focus({preventScroll:true})}};
+  const keep=(k,f)=>{f();$(`#${id}-${k}`)?.focus({preventScroll:true})};
+  const on=e=>{const g=e.target.closest('[data-i]');if(g)tap(G,g.dataset.i)};
+  G.svg.addEventListener('click',on);G.svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();on(e)}});
+  all[id]=G;G.draw();G.say(intro);return G}
+
+// ── One tree
+const LC=['#fcc39c','#7ccb00','#12cfe0','#47f59a','#0b7a5c'],LR=[10,15,21,28,38],LN=['stem','small lime leaf','blue leaf','mint leaf','big green round'],SKIN='#fcc39c';
+const leaf=(v,e='stroke="#000" stroke-width="2"')=>v===0?rc(-14,-10,28,20,LC[0],3,e):v===2?rc(-29,-21,58,42,LC[2],21,e):v===3?rc(-27,-27,54,54,LC[3],0,e):ci(0,0,LR[v],LC[v],e);
+function drawTree(G){const s=G.s,o=[],l=Tree.lean(s),deg=Math.max(-10,Math.min(10,l/Tree.tol(s)*8));
+  s.b.forEach((b,i)=>{const a=(i-3)*26,rad=70;let g='';
+    if(!b){g=`<path d="M0 0V-34" stroke="${SKIN}" stroke-width="10" stroke-linecap="round"/>`;o.push(`<g transform="translate(260 326) rotate(${a})">${g}</g>`);return}
+    g+=`<path d="M0 0V-${rad}" stroke="${SKIN}" stroke-width="13" stroke-linecap="round"/><path d="M-14 -20L-34 -290H34L14 -20Z" fill="transparent"/>`;
+    let d=rad-6;const n=runOf(b);
+    b.forEach((v,j)=>{const r=LR[v],up=G.sel===i&&j>=b.length-n?14:0;d+=r;g+=`<g transform="translate(0 ${-d-up}) rotate(${v===3?45*(j%2):0})">${leaf(v)}</g>`;d+=r});
+    if(s.bud[i]!=null&&b.length<4){d+=11+(G.sel===i?14:0);g+=`<path d="M0 ${-d+11}V${-d}" stroke="${SKIN}" stroke-width="3"/>`+ci(0,-d,6,LC[s.bud[i]],'stroke="#fff" stroke-width="1.5"')}
+    o.push(`<g transform="translate(260 326) rotate(${a})">${hit(i,`Bough ${i+1}: ${b.length?b.map(v=>LN[v]).join(', '):'empty'}${s.bud[i]!=null?'; bud: '+LN[s.bud[i]]:''}`,g)}</g>`)});
+  const w=34+s.rings*7,trunk=`<path d="M${260-w} 432Q${260-w+8} 380 ${260-w+4} 350Q${260-w-6} 318 260 312Q${260+w+6} 318 ${260+w-4} 350Q${260+w-8} 380 ${260+w} 432Z" fill="${SKIN}"/>`;
+  if(!$('#swing')){G.svg.setAttribute('viewBox','-30 0 580 456');G.svg.setAttribute('aria-label','Tree');G.svg.innerHTML='<g id="swing"></g><g id="floor"></g>'}
+  $('#swing').innerHTML=trunk+o.join('');$('#swing').style.transform=`rotate(${deg}deg)`;
+  $('#floor').innerHTML='<rect x="-30" y="431" width="580" height="25" fill="#7ccb00"/>'+s.fell.slice(-16).map((v,k)=>at(24+(k*197)%472,Math.min(431,438-LR[v]*.2),leaf(v),.42)).join('')}
+game('tree',()=>{const s=Tree.init();return s},drawTree,(G,i)=>{i=+i;const s=G.s;
+  if(G.sel<0){if(s.b[i].length)G.sel=i}else if(G.sel===i)G.sel=-1;
+  else{const r=s.rings,big=Tree.bigs(s),before=JSON.stringify(s);if(Tree.move(s,G.sel,i)){G.past.push(before);G.sel=-1;
+      G.say(Tree.bigs(s)>=2?'Two big rounds. That tree is done!':Tree.bigs(s)>big?'A big round. Now it needs a counterweight.':s.rings>r?'The trunk got thicker, and there’s room for more.':leanSay(s))}
+    else G.sel=s.b[i].length?i:-1}
+  G.draw()},G=>[['grow','Grow',()=>{G.mark();G.sel=-1;const f=Tree.grow(G.s);G.draw();G.say(Tree.bigs(G.s)>=2?'Two big rounds. That tree is done!':f.length?`It leaned too far and dropped ${f.length===1?'a leaf':f.length+' leaves'}.`:leanSay(G.s))},'go']],'Tidy the boughs, watch the lean, then press Grow.');
+function leanSay(s){const l=Tree.lean(s),t=Tree.tol(s),d=l<0?'left':'right';return Math.abs(l)>t?`Too heavy on the ${d}. Fix it before you press Grow.`:Math.abs(l)>t*.5?`Leaning ${d}.`:'Nicely balanced.'}
+
+// ── Small town
+const FN=['home','shop','garden','workshop'],FC=['#ffe14d','#f2b0b6','#00ad14','#74a3c2'];
+const LM={'01':'Market hall','02':'Orchard','03':'Station','12':'Flower stall','13':'Bakery','23':'Greenhouse'};
+const floor=(v,w=92,h=24)=>{let g=rc(0,0,w,h,FC[v],v===2?11:0);
+  if(v===0)for(const x of[.14,.42,.7])g+=rc(w*x,6,w*.16,h-12,'#fff');
+  if(v===1){for(let k=0;k<6;k++)g+=rc(w*k/6,0,w/6,9,k%2?'#fff':'#ff4d42');g+=rc(w*.1,13,w*.8,7,'#fff7df')}
+  if(v===2)for(const x of[.2,.4,.6,.8])g+=ci(w*x,h/2+(x*10%4?3:-3),3.2,x*10%4?'#ffb36b':'#f2b0b6');
+  if(v===3)for(const x of[.1,.33,.56,.79])g+=pa(`M${w*x} ${h-4}V11a5 5 0 0 1 10 0V${h-4}Z`,'#fdf6dc');return g};
+const roof=v=>v===0?pa('M-5 0L46 -26L97 0Z','#ff9b4a')+rc(70,-26,10,13,'#ff4d42'):v===1?rc(-4,-8,100,8,'#fff7df')+ci(46,-16,9,'#ff4d42'):v===2?rc(42,-9,8,9,'#c2646a')+ci(46,-17,11,'#00ad14')+ci(24,-7,7,'#ffb36b')+ci(68,-7,7,'#ffb36b'):pa('M0 0V-16L23 0V-16L46 0V-16L69 0Z','#fdf6dc')+rc(74,-28,12,28,'#ff9b4a');
+const mark=k=>({
+ '01':rc(4,40,62,34,'#fff7df')+[4,19.5,35,50.5].map((x,n)=>pa(`M${x} 40h15.5v8a7.75 7.75 0 0 1-15.5 0Z`,n%2?'#fff':'#ff4d42')).join('')+pa('M0 40L35 16L70 40Z','#ffe14d')+rc(27,56,16,18,'#74a3c2'),
+ '02':[[14,38,13],[56,38,13],[35,24,17]].map(a=>rc(a[0]-3,a[1],6,74-a[1],'#c2646a')+ci(...a,'#00ad14')+ci(a[0]-5,a[1]-3,3,'#ff4d42')+ci(a[0]+5,a[1]+4,3,'#ff4d42')).join(''),
+ '03':rc(2,46,66,28,'#e7c088')+rc(25,14,20,60,'#ffe14d')+pa('M22 14L35 -2L48 14Z','#74a3c2')+ci(35,26,7,'#fff')+pa('M35 22V26H39')+pa('M28 74V60a7 7 0 0 1 14 0V74Z','#8a8b45')+rc(7,54,10,10,'#74a3c2')+rc(53,54,10,10,'#74a3c2'),
+ '12':rc(8,44,54,30,'#f2b0b6')+pa('M4 44a31 25 0 0 1 62 0Z','#fff')+pa('M24 44a11 25 0 0 1 22 0Z','#ff4d42')+[18,35,52].map((x,n)=>pa(`M${x} 74V60`)+ci(x,58,6,['#ffe14d','#ff9b4a','#ffe14d'][n])+ci(x,58,2,'#fff')).join(''),
+ '13':rc(6,38,58,36,'#ff9b4a')+pa('M2 38L35 20L68 38Z','#f2b0b6')+rc(48,4,11,26,'#ff4d42')+pa('M20 74V60a12 12 0 0 1 24 0V74Z','#fff7df')+pa('M22 52q13 -10 26 0q-13 6 -26 0Z','#e7c088'),
+ '23':pa('M4 74V46a31 30 0 0 1 62 0V74Z','#d5efe9')+pa('M35 16V74M4 46H66M19 21V74M51 21V74')+ci(27,64,7,'#00ad14')+ci(44,62,9,'#00ad14')+rc(30,8,10,8,'#74a3c2')}[k]);
+const keys=Object.keys(LM);
+function drawTown(G){const s=G.s;G.svg.setAttribute('viewBox','0 0 480 466');G.svg.setAttribute('aria-label','Town');
+  const road=y=>`<rect x="-4" y="${y}" width="488" height="24" fill="#97964c" ${st}/>`+[30,110,190,270,350,430].map(x=>rc(x,y+11,26,2.5,'#fff7df',0,'')).join('');
+  let o='<rect width="480" height="96" fill="#27a34a"/>'+keys.map((k,n)=>`<g class="${s.land[k]?'':'ghost'}" transform="translate(${8+n*79} 17)">${mark(k)}<title>${LM[k]}</title></g>`).join('')+`<path d="M0 91H480" ${st}/>`+road(260)+road(438);
+  const bus=((s.day*97)%360)+30;const coach=at(bus,253,rc(0,0,58,22,'#ff4d42',4)+[6,19,32].map(x=>rc(x,4,10,7,'#d5efe9')).join('')+rc(46,4,9,11,'#d5efe9')+ci(14,22,4.5,'#444')+ci(44,22,4.5,'#444'));
+  s.p.forEach((p,i)=>{const x=14+i%4*120,y=i<4?258:436;let g=rc(x-4,y-4,100,6,'#1c8c3c',0,'')+`<rect x="${x-8}" y="${y-130}" width="108" height="134" fill="transparent"/>`;
+    if(p.f){const n=runOf(p.f);p.f.forEach((v,j)=>g+=at(x,y-2-24*(j+1)-(G.sel===i&&j>=p.f.length-n?9:0),floor(v)));
+      o+=hit(i,`Plot ${i+1}: ${p.f.length?p.f.map(v=>FN[v]).join(', '):'empty'}`,g)}
+    else{for(let j=0;j<4;j++)g+=at(x,y-2-24*(j+1),floor(p.done));o+=`<g role="img" aria-label="Plot ${i+1}: finished ${FN[p.done]}">${g+at(x,y-98,roof(p.done))}</g>`}});
+  o+=coach;for(const[i,j,k]of Town.pairs(s)){const x=14+i%4*120+(j-i===1?106:46),y=j-i===1?(i<4?208:386):272;o+=hit('j'+i+'-'+j,'Join into '+LM[k],ci(x,y,22,'transparent','')+ci(x,y,15,'#fff')+pa(`M${x-7} ${y}H${x+7}M${x} ${y-7}V${y+7}`,'none',`stroke="${K}" stroke-width="3.5" stroke-linecap="round"`))}
+  G.svg.innerHTML=o;G.next.hidden=false;G.next.innerHTML='<span>Tomorrow:</span>'+Town.coming(s).map(v=>`<svg viewBox="-1 -1 94 26" role="img" aria-label="${FN[v]}">${floor(v)}</svg>`).join('')}
+const townSay=s=>Object.keys(s.land).length>5?`The skyline is full, on day ${s.day}!`:Town.stuck(s)?'Every plot is full and nothing can join. Undo, or start over.':'';
+game('town',Town.init.bind(Town),drawTown,(G,i)=>{const s=G.s;
+  if(i[0]==='j'){const[a,b]=i.slice(1).split('-').map(Number);G.mark();G.sel=-1;const k=Town.join(s,a,b);G.draw();G.say(townSay(s)||`${LM[k]} joins the skyline${s.land[k]>1?' again':''}. Two plots free.`);return}
+  i=+i;const was=s.p.filter(p=>p.done!=null).length,before=JSON.stringify(s);
+  if(G.sel<0){if(s.p[i].f.length)G.sel=i}else if(G.sel===i)G.sel=-1;
+  else if(Town.move(s,G.sel,i)){G.past.push(before);G.sel=-1;if(s.p.filter(p=>p.done!=null).length>was)G.say(`Finished. This ${FN[s.p[i].done]} now sends a floor every morning.`)}
+  else G.sel=s.p[i].f.length?i:-1;G.draw()},
+  G=>[['day','Next morning',()=>{G.mark();G.sel=-1;const l=Town.morning(G.s);G.draw();G.say(townSay(G.s)||(l?`Day ${G.s.day}. No room for ${l} of them, so ${l>1?'they':'it'} drove on.`:`Day ${G.s.day}.`))},'go']],'One home is finished. What should go up next to it?');
+
+// ── The clearing
+const TC=['#17a28c','#1d7d72','#b6cc2e','#63b583','#0f8f7b'],BN=['','flowers','hut','house','tower'];
+const hash=(r,c)=>{const n=Math.sin(r*127.1+c*311.7)*43758.5;return n-Math.floor(n)};
+const wt='stroke="#14231f" stroke-width="1.2" stroke-linejoin="round"';
+const oneTree=(x,y,h)=>{const k=Math.floor(h*5),f=TC[Math.floor(h*50)%5],t=h*10%1>.5?'#f58a42':'#e35d40',T=rc(-2.5,-12,5,14,t,1,wt);
+  return at(x.toFixed(1),y.toFixed(1),T+(k===0?rc(-9,-40,18,33,f,9,wt):k===1?`<ellipse cy="-20" rx="15" ry="9" fill="${f}" ${wt}/>`:k===2?pa('M-10 -8V-24a10 12 0 0 1 20 0V-8q-3 4 -5 0q-2 4 -5 0q-3 4 -5 0q-2 4 -5 0Z',f,wt):k===3?`<ellipse cy="-25" rx="8" ry="18" fill="${f}" ${wt}/>`:`<g transform="translate(0 -20) rotate(-16)">${rc(-18,-7,36,14,f,7,wt)}</g>`))};
+const trees=(r,c,x,y)=>oneTree(x-8+hash(r,c)*8,y-5,hash(c,r+3))+oneTree(x+7-hash(c,r)*8,y+7,hash(r+7,c));
+const cube=(w,h,wall,side,rf,rs)=>{const d=w*.57;return pa(`M${-w} ${-d-h+d}V0L0 ${d}V${d-h}Z`,wall,wt)+pa(`M${w} ${-h}V0L0 ${d}V${d-h}Z`,side,wt)+(rf?pa(`M${-w} ${-h}L${-w/2} ${-h-w*.75+d/2}L0 ${d-h}Z`,wall,wt)+pa(`M0 ${d-h}L${-w/2} ${-h-w*.75+d/2}L${w/2} ${-h-w*.75-d/2}L${w} ${-h}Z`,rf,wt):pa(`M0 ${d-h}L${w} ${-h}L0 ${-d-h}L${-w} ${-h}Z`,rs,wt))};
+const build=v=>v===1?[[-10,0],[0,5],[9,-1],[0,-6]].map((a,n)=>pa(`M${a[0]} ${a[1]+3}v-9`,'none','stroke="#1d7d72" stroke-width="2"')+ci(a[0],a[1]-8,4.6,['#ff5a48','#ffd84a','#fff','#ff9ec0'][n],wt)).join(''):
+  v===2?cube(12,9,'#ffe9c4','#f0c58d','#f58a42'):v===3?cube(17,17,'#fff','#cfe9ec','#3f7fd1')+pa('M-11 1V-7L-6 -4V4Z','#ff5a48',wt):
+  v===4?cube(16,42,'#fff','#cfe9ec','#ffd84a')+[-30,-16].map(y=>pa(`M-10 ${y}v-8l5 3v8Z`,'#3f7fd1',wt)).join(''):cube(17,17,'#fff','#cfe9ec','#f0483a')+pa('M-11 1V-7L-6 -4V4Z','#f0483a',wt);
+const icon=v=>v==='p'?`<svg viewBox="-20 -20 40 40" aria-hidden="true">${pa('M0 -10L18 0L0 10L-18 0Z','#f6d9a0',wt)}</svg>`:`<svg viewBox="-24 ${v===4?-62:-36} 48 ${v===4?76:50}" aria-hidden="true">${build(v)}</svg>`;
+let lay=false;
+function drawWood(G){const s=G.s,W=30,H=17;G.svg.setAttribute('viewBox','0 0 480 336');G.svg.setAttribute('aria-label','Clearing');
+  const tile=(x,y,f,e='')=>`<path d="M${x} ${y-H}L${x+W} ${y}L${x} ${y+H}L${x-W} ${y}Z" fill="${f}" ${e}/>`;let ground='<rect width="480" height="336" fill="#167d6d"/>',o='',top='';
+  for(let d=-8;d<26;d++)for(let r=-9;r<18;r++){const c=d-r,x=240+(c-r)*W,y=36+d*H;if(x<-40||x>520||y<-10||y>380)continue;
+    const inn=r>=0&&c>=0&&r<9&&c<9,i=r*9+c,v=inn?s.g[i]:'T';
+    if(v==='T'){const open=[[1,0],[0,1],[1,1]].some(([a,b])=>r-a>=0&&c-b>=0&&r-a<9&&c-b<9&&s.g[(r-a)*9+c-b]!=='T');o+=open?at(x,y+4,trees(r,c,0,0),.62):trees(r,c,x,y)}else{ground+=tile(x,y,v==='p'?'#f6d9a0':'#8fdca4',v==='p'?'stroke="#e3bd78" stroke-width="1"':'stroke="#7ccd93" stroke-width="1"');
+      if(v&&v!=='p')o+=at(x,y+1,build(v));if(v===0&&s.mark.includes(i))o+=at(x,y+3,pa('M0 0V-9','none','stroke="#e35d40" stroke-width="3"')+`<ellipse cy="-13" rx="5" ry="7" fill="#17a28c" ${wt}/>`)}
+    if(inn&&Wood.ok(s,i,lay?'p':1))top+=hit(i,`${lay?'Lay path':'Build '+BN[s.q[0]]} at row ${r+1}, column ${c+1}`,tile(x,y,'transparent')+ci(x,y,5,'#fff',wt))}
+  G.svg.innerHTML=ground+o+top}
+game('wood',()=>Wood.init(),drawWood,(G,i)=>{const s=G.s,v=s.q[0];G.mark();const m=Wood.put(s,+i,lay);
+  if(!lay&&!s.g.some((_,j)=>Wood.ok(s,j)))lay=true;G.draw();
+  G.say(s.g.includes(4)&&m?'A tower! The clearing is yours.':Wood.stuck(s)?'Boxed in. Undo, or start over.':m?`Three alike: that’s a ${BN[+s.g[i]]}, and the trees around it are gone.`:!s.g.some((_,j)=>Wood.ok(s,j))?'No room to build along the path. Lay some more.':s.turn%2?'The forest grows onto the sapling next turn.':'The forest took a turn too.')},
+  G=>[['b',`Build ${icon(G.s.q[0])}`,()=>{lay=false;G.draw()},'',!lay],['p',`Lay path ${icon('p')}`,()=>{lay=true;G.draw()},'',lay]],'White dots show where you can go. Two flower beds are waiting for a third.');
+
+// ── Pocket alchemy
+const IC={seed:pa('M0 -20Q20 0 0 20Q-20 0 0 -20Z','#c98a4b')+pa('M0 -12Q6 0 0 12'),water:pa('M0 -26Q22 2 14 14A18 18 0 0 1 -14 14Q-22 2 0 -26Z','#4aa3e0')+pa('M-8 10a10 10 0 0 0 6 6','none','stroke="#fff" stroke-width="3" stroke-linecap="round"'),
+ sun:[...Array(8)].map((_,k)=>`<path d="M0 -20V-28" transform="rotate(${k*45})" ${st} stroke-linecap="round" style="stroke-width:4"/>`).join('')+ci(0,0,16,'#ffd23e'),stone:pa('M-24 16L-18 -8L-2 -18L18 -10L25 16Z','#b9b4ad')+pa('M-2 -18L2 0L25 16M2 0L-24 16'),
+ sprout:pa('M0 24V-4','none',`stroke="${K}" stroke-width="4"`)+pa('M0 0Q-24 2 -22 -18Q0 -18 0 0Z','#6cc024')+pa('M0 -6Q2 -26 22 -24Q22 -6 0 -6Z','#6cc024'),
+ tree:rc(-5,4,10,22,'#c2646a')+ci(0,-8,20,'#00ad14'),flower:pa('M0 26V0','none',`stroke="${K}" stroke-width="4"`)+[0,72,144,216,288].map(a=>`<g transform="translate(0 -8) rotate(${a})">${ci(0,-11,8,'#f0486c')}</g>`).join('')+ci(0,-8,7,'#ffd23e'),
+ rainbow:[[28,'#f0486c'],[21,'#ffd23e'],[14,'#4aa3e0'],[7,'#f9b98f']].map(a=>pa(`M${-a[0]} 14A${a[0]} ${a[0]} 0 0 1 ${a[0]} 14Z`,a[1])).join(''),
+ house:rc(-20,-4,40,28,'#fff')+pa('M-27 -4L0 -26L27 -4Z','#f0483a')+rc(-5,8,11,16,'#74a3c2'),
+ mill:pa('M-15 26L-9 -14H9L15 26Z','#fff')+pa('M-12 -14L0 -25L12 -14Z','#f0483a')+[0,90,180,270].map(a=>`<g transform="translate(0 -10) rotate(${a+20})">${rc(-1,-26,8,22,'#ffe14d')}</g>`).join('')+ci(0,-10,3,K),
+ cottage:rc(-18,-2,36,24,'#ffe9c4')+pa('M-25 -2L0 -24L25 -2Z','#ff9b4a')+rc(-4,8,9,14,'#74a3c2')+[-20,-12,14,22].map((x,n)=>pa(`M${x} 25V18`)+ci(x,16,4.5,n%2?'#f0486c':'#ffd23e')).join(''),
+ beehive:[[0,-16,12],[0,-4,18],[0,8,22],[0,19,19]].map(a=>rc(-a[2],a[1]-6,a[2]*2,13,'#ffc93c',6.5)).join('')+ci(0,13,5,K)};
+const LV=[['flower','0,0,0,0,seed,0,0,0,0,sun,0,0,0,stone,water,0',5],['house','0,water,0,sun,0,0,seed,0,water,0,0,0,0,0,0,stone',6],['beehive','0,0,0,seed,water,0,0,0,0,0,sun,seed,water,water,0,0',8],['cottage','0,water,0,seed,0,sun,0,seed,0,0,water,0,water,stone,0,0',8]];
+let lv=saved.lv||0,known=saved.known||{sprout:1};
+const pic=k=>`<svg viewBox="-32 -32 64 64" role="img" aria-label="${k}">${IC[k]}</svg>`,an=k=>(/^[aeiou]/.test(k)?'an ':'a ')+k;
+const levelSay=()=>`Make ${an(LV[lv][0])}. It can be done in ${LV[lv][2]} moves.`;
+function drawMix(G){const s=G.s;G.svg.setAttribute('viewBox','0 0 420 420');G.svg.setAttribute('aria-label','Alchemy board');let o='';const X=i=>58+i%4*101.5,Y=i=>58+(i>>2)*101.5;
+  for(let i=0;i<16;i++)o+=rc(X(i)-48,Y(i)-48,96,96,((i>>2)+i)%2?'#fde3cd':'#fff1e2',14,'');
+  s.g.forEach((k,i)=>{if(k)o+=hit(i,k,`<rect x="${X(i)-48}" y="${Y(i)-48}" width="96" height="96" rx="14" fill="${G.sel===i?'#ffe14d':'transparent'}"/>`+at(X(i),Y(i),IC[k],1.25))});
+  if(G.sel>=0)for(let d=0;d<4;d++){const j=Slide.to(s.g,G.sel,d);if(j<0)continue;const m=!!s.g[j];
+    o+=hit('d'+d,(m?'Combine with '+s.g[j]:'Slide ')+' '+['up','right','down','left'][d],`<rect x="${X(j)-46}" y="${Y(j)-46}" width="92" height="92" rx="13" fill="${m?'transparent':'#ffffff90'}" stroke="${m?'#e0342b':K}" stroke-width="${m?5:2}"/>`+(m?'':`<g transform="translate(${X(j)} ${Y(j)}) rotate(${d*90})">${pa('M0 16V-14M-11 -4L0 -15L11 -4','none',`stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`)}</g>`))}
+  G.svg.innerHTML=o;$('#book').innerHTML=Object.entries(BOOK).map(([p,r])=>{const[a,b]=p.split('+');return`<div>${pic(a)}+${pic(b)}=${known[r]?pic(r):'<b>?</b>'}</div>`}).join('')}
+const level=n=>{lv=n;Mix.reset();Mix.say(levelSay())};
+const Mix=game('mix',()=>({g:LV[lv][1].split(',').map(v=>v==='0'?0:v),n:0}),drawMix,(G,i)=>{
+  if(i[0]!=='d')G.sel=G.sel===+i?-1:+i;
+  else{const j=Slide.to(G.s.g,G.sel,+i[1]),m=!!G.s.g[j];G.mark();G.s.g=Slide.go(G.s.g,G.sel,+i[1]);G.s.n++;const k=G.s.g[j],goal=LV[lv][0];G.sel=-1;
+    if(m)known[k]=1;G.say(k===goal?`${an(k)[0].toUpperCase()+an(k).slice(1)}, in ${G.s.n} moves. ${G.s.n<=LV[lv][2]?'Nobody does it in fewer.':`It can be done in ${LV[lv][2]}.`}`:m?`That makes ${an(k)}.`:levelSay())}
+  G.draw()},()=>LV.map((l,n)=>['lv'+n,l[0][0].toUpperCase()+l[0].slice(1),()=>level(n),'',n===lv]),levelSay());
+window.claude?.hot?.snapshot?.(()=>({lv,known,...Object.fromEntries(Object.entries(all).map(([k,G])=>[k,{s:G.s,past:G.past.slice(-20)}]))}));
+}
+</script></body></html>

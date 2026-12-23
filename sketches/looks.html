@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin sort: six looks</title>
+<meta name="claude:search" content="Six alternate looks for a coin sort and merge puzzle, all showing the same playable nine-stack board: rings, dials, jars of grains, shapes, tally tiles and an isometric city. Tap a stack to pick up its top run and tap another to move it.">
+<style>
+:root{--paper:#f6f1e6;--ink:#2b2622;--soft:#6d645a;--line:#d9cfbd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:17px;margin:0 auto 0 0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--ink);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,[data-i]:focus-visible{outline:3px solid #2f55d4;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px 32px;max-width:1160px;margin:0 auto;padding:22px 16px 48px}
+h2{font-size:17px;margin:0}
+section p{margin:2px 0 8px;color:var(--soft);min-height:3em}
+svg{display:block;width:100%;max-width:380px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[data-i]{cursor:pointer;outline:none}
+text{font:700 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+</style></head><body>
+<header><h1>Six looks, one board</h1>
+<button id="num" aria-pressed="false">Numbers</button><button id="ramp" aria-pressed="true">Light to dark</button><button id="deal">Deal</button><button id="reset">Reset</button></header>
+<main id="m"></main>
+<script>
+const GAME=['#e4472f','#2f55d4','#f2b422','#6fa266','#f39ac0','#139a94','#8a4bb0','#f07b22','#8ccbef','#8f2b35'];
+const RAMP=['#fbe3a1','#f7bd5b','#f08c3e','#dd5a43','#b63a5e','#833077','#4f2d7c','#2a2766','#171a45','#0b0d26'];
+const INK='#2b2622',CAP=10;
+const START=[[1,1,2,2,2],[3,3,3,3,3,3,3,3],[4,1,1,1],[2,2,5,5,5,3,3],[],[6,6,4,4,4,4,2],[1,5,5],[3,1,1,1,1,1,1,4,4],[2,2,2,2,6]];
+let S,sel=-1,nums=false,ramp=true;
+const col=v=>(ramp?RAMP:GAME)[(v-1)%10];
+const on=h=>{const n=parseInt(h.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150?INK:'#fff'};
+const tip=s=>s[s.length-1];
+const run=s=>{let n=0;while(n<s.length&&s[s.length-1-n]===tip(s))n++;return n};
+const runs=s=>{const r=[];s.forEach((v,j)=>{const l=r[r.length-1];l&&l.v===v?l.n++:r.push({v,n:1,at:j})});return r};
+const lifted=(i,j)=>sel===i&&j>=S[i].length-run(S[i]);
+const label=(v,x,y)=>nums?`<text x="${x}" y="${y}" fill="${on(col(v))}">${v}</text>`:'';
+const poly=(n,r,x,y,inner)=>{let p=[],m=inner?2*n:n;for(let k=0;k<m;k++){const a=-Math.PI/2+k*2*Math.PI/m+(n===4&&!inner?Math.PI/4:0),q=inner&&k%2?r*inner:r;p.push((x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1))}return p.join(' ')};
+
+function rings(i,s){
+  let o=`<circle cx="50" cy="50" r="45" fill="#ece4d3"/>`;
+  s.forEach((v,j)=>{const up=lifted(i,j);o+=`<circle cx="50" cy="${up?43:50}" r="${45-j*4.1}" fill="${col(v)}" stroke="${up?INK:'#f6f1e6'}" stroke-width="${up?1.4:.9}"/>`});
+  if(s.length)o+=label(tip(s),50,sel===i?43:50);
+  return o}
+function dial(i,s){
+  let o=`<circle cx="50" cy="50" r="42" fill="#ece4d3"/>`;
+  const pt=(a,r)=>[50+r*Math.sin(a),50-r*Math.cos(a)],u=Math.PI/5;
+  s.forEach((v,j)=>{const a=j*u,b=a+u,[x,y]=pt(a,42),[p,q]=pt(b,42);
+    const t=s.length-run(s),mid=(t+s.length)/2*u,d=lifted(i,j)?(run(s)===CAP?[0,0]:[7*Math.sin(mid),-7*Math.cos(mid)]):[0,0];
+    o+=`<path transform="translate(${d})" d="M50 50L${x} ${y}A42 42 0 0 1 ${p} ${q}Z" fill="${col(v)}" stroke="#f6f1e6" stroke-width="1.2" stroke-linejoin="round"/>`});
+  if(nums)runs(s).forEach(r=>{const [x,y]=pt((r.at+r.n/2)*u,28);o+=label(r.v,x,y)});
+  return o}
+function grains(i,s){
+  const H=8.2,B=93;let o=`<path d="M17 8V${B-6}q0 6 6 6H77q6 0 6-6V8" fill="#ece4d3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  s.forEach((v,j)=>{const r=Math.min(4,1+.5*v),dy=lifted(i,j)?-7:0,y0=B-1-(j+1)*H+dy,rows=Math.max(1,Math.floor(H/(2*r))),n=Math.floor(62/(2*r+.3));
+    o+=`<rect x="19" y="${y0}" width="62" height="${H}" fill="${col(v)}" opacity=".35"/>`;
+    for(let a=0;a<rows;a++)for(let k=0;k<n;k++){const w=62/n,x=19+w*(k+.5)+((a+j)%2?.12:-.12)*w,y=y0+H/rows*(a+.5);
+      o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col(v)}" stroke="${INK}" stroke-opacity=".3" stroke-width=".4"/>`}});
+  if(nums)runs(s).forEach(r=>{const y=B-1-(r.at+r.n/2)*H+(lifted(i,r.at)?-7:0);o+=`<text x="91" y="${y}" fill="${INK}">${r.v}</text>`});
+  return o}
+function shapes(i,s){
+  let o=`<rect x="24" y="8" width="52" height="86" rx="10" fill="#ece4d3"/>`;
+  s.forEach((v,j)=>{const x=50,y=26+j*4.9-(lifted(i,j)?6:0),a=`fill="${col(v)}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"`;
+    o+=v===1?`<circle cx="${x}" cy="${y}" r="17" ${a}/>`:v===2?`<path d="M${x-22} ${y}Q${x} ${y-27} ${x+22} ${y}Q${x} ${y+27} ${x-22} ${y}Z" ${a}/>`:`<polygon points="${v>6?poly(v,22,x,y,.72):poly(v,v===3?23:v===4?22:20,x,y)}" ${a}/>`});
+  if(s.length)o+=label(tip(s),50,26+(s.length-1)*4.9-(sel===i?6:0)+(tip(s)===3?3:0));
+  return o}
+function tally(i,s){
+  let o=`<rect x="14" y="5" width="72" height="92" rx="6" fill="#ddd2bd"/>`;
+  s.forEach((v,j)=>{const up=lifted(i,j),y=87-j*8.8-(up?4:0),bars=Math.floor(v/5),dots=v%5,w=bars*17+dots*7;let x=50-w/2;
+    o+=`<rect x="${up?14:17}" y="${y}" width="${up?72:66}" height="8" rx="2" fill="#fffdf6" stroke="${INK}" stroke-width="${up?1.3:.6}"/>`;
+    for(let k=0;k<dots;k++,x+=7)o+=`<circle cx="${x+3.5}" cy="${y+4}" r="2.5" fill="${ramp?INK:col(v)}"/>`;
+    for(let k=0;k<bars;k++,x+=17)o+=`<rect x="${x+1}" y="${y+2}" width="15" height="4" rx="1" fill="${ramp?INK:col(v)}"/>`;
+    if(nums)o+=`<text x="${up?79:77}" y="${y+4.4}" style="font-size:7px" fill="${INK}">${v}</text>`});
+  return o}
+const shade=(h,a)=>'#'+[1,3,5].map(k=>Math.round(parseInt(h.slice(k,k+2),16)*a).toString(16).padStart(2,'0')).join('');
+function city(){
+  let o='';const T=6;
+  for(let d=0;d<5;d++)for(let r=0;r<3;r++){const c=d-r;if(c<0||c>2)continue;
+    const i=r*3+c,s=S[i],x=150+(c-r)*48,y=118+(c+r)*34;
+    const top4=(y,w,h)=>`${x},${y-h} ${x+w},${y} ${x},${y+h} ${x-w},${y}`;
+    o+=`<g ${attr(i)}><polygon points="${top4(y,45,31)}" fill="#ece4d3" stroke="#cfc3ad"/>`;
+    s.forEach((v,j)=>{const b=y-j*T-(lifted(i,j)?9:0),t=b-T,w=32,h=22,f=col(v);
+      o+=`<path d="M${x-w} ${t}V${b}L${x} ${b+h}V${t+h}Z" fill="${shade(f,.86)}"/><path d="M${x+w} ${t}V${b}L${x} ${b+h}V${t+h}Z" fill="${shade(f,.68)}"/><polygon points="${top4(t,w,h)}" fill="${f}"/><path d="M${x-w} ${t}L${x} ${t+h}L${x+w} ${t}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>`});
+    if(s.length)o+=label(tip(s),x,y-s.length*T-(sel===i?9:0));
+    o+='</g>'}
+  return `<svg viewBox="0 0 300 300" role="group" aria-label="City board">${o}</svg>`}
+const attr=i=>`data-i="${i}" tabindex="0" role="button" aria-label="Stack ${i+1}: ${S[i].length?runs(S[i]).map(r=>r.n+' of value '+r.v).join(', '):'empty'}${sel===i?', picked up':''}"`;
+const grid=(f,n)=>`<svg viewBox="0 0 300 300" role="group" aria-label="${n} board">${S.map((s,i)=>`<g ${attr(i)} transform="translate(${i%3*100} ${Math.floor(i/3)*100})"><rect width="100" height="100" fill="transparent"/>${f(i,s)}</g>`).join('')}</svg>`;
+const LOOKS=[['Rings','Looking straight down a stack. The bottom coin is widest; the middle is the one you move.',()=>grid(rings,'Rings')],
+['Dials','Ten slices to a dial. One solid colour all the way round is a merge.',()=>grid(dial,'Dials')],
+['Jars','Grain size is the value: sand is low, rocks are high. Made for Shake.',()=>grid(grains,'Jars')],
+['Shapes','Value is the number of sides. A dot, an eye, a triangle, a square, and so on.',()=>grid(shapes,'Shapes')],
+['Tally tiles','Dots are one, a bar is five, like Mayan numerals. Every tile shows.',()=>grid(tally,'Tally tiles')],
+['City','One bigger isometric field. Tall towers partly hide what’s behind them.',city]];
+const M=document.getElementById('m');
+M.innerHTML=LOOKS.map(l=>`<section><h2>${l[0]}</h2><p>${l[1]}</p><div></div></section>`).join('');
+const slots=[...M.querySelectorAll('section>div')];
+function draw(){const a=document.activeElement,k=a&&a.dataset&&a.dataset.i,b=k!=null&&slots.findIndex(d=>d.contains(a));
+  slots.forEach((d,j)=>d.innerHTML=LOOKS[j][2]());if(k!=null&&b>=0)slots[b].querySelector(`[data-i="${k}"]`).focus({preventScroll:true})}
+function settle(){S.forEach((s,i)=>{while(s.length===CAP&&run(s)===CAP){const v=s[0];S[i]=s=[v+1,v+1]}})}
+function tap(i){const s=S[i];
+  if(sel<0){if(s.length)sel=i}
+  else if(sel===i)sel=-1;
+  else{const f=S[sel];if(!s.length||tip(s)===tip(f)){let n=Math.min(run(f),CAP-s.length);while(n-->0)s.push(f.pop());sel=-1;settle()}else sel=s.length?i:-1}
+  draw()}
+M.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(g)tap(+g.dataset.i)});
+M.addEventListener('keydown',e=>{const g=e.target.closest('[data-i]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(+g.dataset.i)}});
+const reset=()=>{S=START.map(s=>s.slice());sel=-1;draw()};
+const tog=(id,f)=>document.getElementById(id).onclick=e=>{const v=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',v);f(v);draw()};
+tog('num',v=>nums=v);tog('ramp',v=>ramp=v);
+document.getElementById('reset').onclick=reset;
+document.getElementById('deal').onclick=()=>{sel=-1;S.forEach(s=>{if(Math.random()<.75){const v=1+Math.floor(Math.random()*6);let n=1+Math.floor(Math.random()*3);while(n-->0&&s.length<CAP)s.push(v)}});settle();draw()};
+reset();
+</script></body></html>

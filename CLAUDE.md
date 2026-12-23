@@ -67,7 +67,7 @@ Matt's picks over six rounds of mock-ups (`notes/tray-legibility.md`, `sketches/
 - **One-way is gone** (it was the same thing). Old saves and level links turn it into Sticky (`norm()`, `fixLevel()`). The Turnstile is now a Sticky row that moves down; chapter 11 teaches no new obstacle, its level 3 borrows three.
 - **Echo and Spring show no arrow** outside Puzzle mode; the Spring is meant to be a bit of a trap. A bag Echo number and the Echo charm on Gold still show theirs.
 - **Safe** shakes its head on every deal (`nah()`).
-- `tools/icon.js` hasn't been rerun: the app icon still shows the old thin tray.
+- The app icon and link preview were redrawn with the taller tray (Dec 22 2026). `tools/icon.js` frames the drawing by hand (centre y 20, radius 90, favicon 76): check the tray's bottom corner isn't cut if `TRAY` changes.
 
 ## Level builder (Dec 22 2026) — `/dev/?build`, dev only
 Matt asked for a standalone builder: drag and drop obstacles, open or remove slots, bigger grids, and dealer effects like frost and fire.

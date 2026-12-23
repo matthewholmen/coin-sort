@@ -19,7 +19,7 @@ const num = (x, s) => { const [cx, cy] = P(O, x, WD / 2, HC / 2), k = s.v > 9 ? 
 const pile = (runs, n) => { let j = 0, g = ''; for (const [c, k] of runs) for (let q = 0; q < k; q++, j++) { const [f, , sd] = pal(c); g += sw(O, 'x', j * T, (j + 1) * T, [0, WD, 0, HC], 9, f, sd, f, { w: 2.2, sep: q ? 1.2 : 2.2, capw: 2.2 }); }
   return g + num(j * T, { v: n, c: runs.at(-1)[0] }); };
 const full = tray() + pile([[2, 3], [3, 3], [1, 4]], 10);
-const icon = (R = 80, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${18.5 - R} ${10.5 - R} ${2 * R} ${2 * R}"><rect x="-200" y="-200" width="500" height="500" fill="${bg}"/>${full}</svg>`;
+const icon = (R = 90, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${18.5 - R} ${20 - R} ${2 * R} ${2 * R}"><rect x="-200" y="-200" width="500" height="500" fill="${bg}"/>${full}</svg>`;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tenfold-icon-'));
 const shot = (name, w, h, body, css = '') => { const f = path.join(tmp, path.basename(name) + '.html');
@@ -28,9 +28,9 @@ const shot = (name, w, h, body, css = '') => { const f = path.join(tmp, path.bas
 // a small window can be clamped by Chrome, so everything is drawn at 1024 and scaled down with sips
 for (const [dir, bg] of [[path.join(DEV, '..'), PAPER], [DEV, NIGHT]]) {
   const big = path.join(tmp, 'big.png'), small = path.join(tmp, 'small.png');
-  fs.writeFileSync(path.join(dir, 'icon.svg'), icon(80, bg) + '\n');
-  shot(big, 1024, 1024, icon(80, bg).replace('<svg ', '<svg width="1024" height="1024" '));
-  shot(small, 1024, 1024, icon(66, bg).replace('<svg ', '<svg width="1024" height="1024" '));
+  fs.writeFileSync(path.join(dir, 'icon.svg'), icon(90, bg) + '\n');
+  shot(big, 1024, 1024, icon(90, bg).replace('<svg ', '<svg width="1024" height="1024" '));
+  shot(small, 1024, 1024, icon(76, bg).replace('<svg ', '<svg width="1024" height="1024" '));
   for (const [n, px, src] of [['apple-touch-icon.png', 180, big], ['icon-192.png', 192, big], ['icon-512.png', 512, big], ['favicon-32.png', 32, small]])
     execFileSync('sips', ['-z', px, px, src, '--out', path.join(dir, n)], { stdio: 'ignore' });
 }

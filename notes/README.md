@@ -4,6 +4,9 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 
 | File | What's in it |
 |---|---|
+| [audit.md](audit.md) | **Start here.** Dec 22 test plan: layers, rubric, sessions. Scores go in [audit-sheet.md](audit-sheet.md) |
+| [archetypes.md](archetypes.md) | Dec 22 sketch of three builds (Domino, Foundry, Banker): tray levels, charms, after-boss pick. Not built; waits for the audit |
+| [campaign-plan.md](campaign-plan.md) | Dec 21 plan for the base game: live and dev versions, name, 3 acts of taught obstacles, first levels, wording, screens, build steps |
 | [run-map.md](run-map.md) | A track of level types (regular / shop / boss / stranger) instead of a shop after every level |
 | [dealers.md](dealers.md) | Dealers with personalities as the variable character; bosses are dealers turned up |
 | [items.md](items.md) | Shop rebalance (New groove, +1) and a big list of new items, charms and deck coins |
@@ -13,8 +16,13 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | [sim-plan.md](sim-plan.md) | A playtest loop: headless sim + bots to compare ideas before building them in the game |
 | [bag-builder.md](bag-builder.md) | Dec 19 sketch: the bag is the dealer; thin, level up and enchant values; tide picks; perks and flaws; hazards break on a merge |
 | [playtest-dec19.md](playtest-dec19.md) | Dec 19 Adventure playtest: bugs (Copper exploit, bouncing panel, Frost never freezes), legibility, boss look, Chip's Challenge / Baba Is You direction |
+| [bosses-playtest-dec20.md](bosses-playtest-dec20.md) | Dec 20 Bosses mode playtest: a take on each boss, move limits, economy grooves vs an ever-present shop, value variety |
 | [playtest-dec22.md](playtest-dec22.md) | Dec 22 Campaign playtest: what was fixed (obstacles that stay, one of each special tray, merges you can tap through, dark mode), what needs a decision (money and shop, tray cues), boss ideas |
 | [builder-ideas.md](builder-ideas.md) | Dec 22 rule ideas for the level builder: timer, movement rules, vending machine settings (built), wired trays (not built) |
+| [mechanics.md](mechanics.md) | Dec 20 ideas: Average, Shake, row shuffle, random merges, plucking, mixing, small stacks; do coins need numbers? Plus a separate thought experiment (six looks, other games), not for merging into the game |
+| [tray-legibility.md](tray-legibility.md) | Dec 22 study: every tray and overlap, one sign per tray, one rule per tray, slanted and straight-on views. Mock-ups in sketches/legibility.html |
+| [growth.md](growth.md) | Dec 21 sketches: the game as something that grows. One tree, Small town, The clearing, Pocket alchemy (all playable in sketches/growth.html). Matt's favourite: Small town; parked, maybe its own game |
+| [circuit-theme.md](circuit-theme.md) | Dec 22 theme idea: a radio built on a circuit board, obstacles as parts, wires showing paths (mock-ups in sketches/radio.html and circuit.html). Matt: worth pursuing later |
 
 Older roguelike notes: [../ROGUELIKE.md](../ROGUELIKE.md).
 
