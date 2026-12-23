@@ -38,7 +38,7 @@ let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(B
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
 /* Colours by role (dark mode, Dec 22 2026). card = sheets and buttons, line = outlines and hard shadows (always near black, like the coins'),
    on = text on yellow or on a tile, tile = the small paper square behind an icon: icons are drawn in ink with light fills, so they keep paper under them */
-:root{color-scheme:light;--paper:#fffbe8;--ink:#15131c;--sun:#fad830;--mute:#15131ca8;--line:#15131c;--on:#15131c;--card:#fffaf2;--card2:#fff;--tile:#fffaf2;--glow:#fff6dc;--done:#f8e3a6;--dim:#efe3d2;--rose:#f6dcdc;--red:#8f2b35;--rule:#1d1b2618;--faint:#15131c30;--veil:#fffbe8d9;--shade:#d9c98f}
+:root{--sink:7px;color-scheme:light;--paper:#fffbe8;--ink:#15131c;--sun:#fad830;--mute:#15131ca8;--line:#15131c;--on:#15131c;--card:#fffaf2;--card2:#fff;--tile:#fffaf2;--glow:#fff6dc;--done:#f8e3a6;--dim:#efe3d2;--rose:#f6dcdc;--red:#8f2b35;--rule:#1d1b2618;--faint:#15131c30;--veil:#fffbe8d9;--shade:#d9c98f}
 :root[data-look=dark]{color-scheme:dark;--paper:#433c50;--ink:#f3ecda;--sun:#f0cb35;--mute:#f3ecdaad;--line:#0f0d14;--card:#544c63;--card2:#5e566e;--tile:#ddd3b9;--glow:#6b5b2b;--done:#6b5b2b;--dim:#655d75;--rose:#653a48;--red:#ff9da0;--rule:#ffffff1c;--faint:#f3ecda3d;--veil:#433c50e0;--shade:#1a1623}
 [data-look=dark] .ico.tl{background:var(--tile);border-radius:22%;box-shadow:0 0 0 2px var(--tile)}
 [data-look=dark] .nd .ico.tl{background:none;box-shadow:none}
@@ -87,11 +87,11 @@ svg .st{pointer-events:none}.st.up{animation:up .16s ease-out both}.st.new{anima
 .flk{transform-box:fill-box;transform-origin:50% 100%;animation:flk .7s calc(var(--k)*-.23s) ease-in-out infinite alternate}
 @keyframes flk{from{transform:scale(1.06,.9)}to{transform:scale(.94,1.12)}}
 .merging .st{opacity:0;transition:opacity .15s}
-.sk{transform:translateY(22px)}
-.sh polygon{fill:var(--shade);transition:transform .3s ease-in-out}.plt{animation:plt .3s ease-out}@keyframes plt{from{transform:translateY(2.5px)}}
-.tbl{fill:var(--paper)}.sk.dn{animation:dn .28s cubic-bezier(.5,0,.8,.6)}.rise{animation:rise .34s cubic-bezier(.3,1.5,.5,1)}
+.sk{transform:translateY(var(--sink))}
+.sh polygon{fill:var(--shade);transition:transform .2s ease-out}.plt{animation:plt .2s ease-out}@keyframes plt{from{transform:translateY(2.5px)}}
+.tbl{fill:var(--paper)}.sk.dn{animation:dn .2s ease-out}.rise{animation:rise .2s ease-out}
 @keyframes dn{from{transform:none}}
-@keyframes rise{from{transform:translateY(22px)}}
+@keyframes rise{from{transform:translateY(var(--sink))}}
 .bob{animation:bob 5s 1.2s infinite}.hop .bob{animation:hop .5s}
 @keyframes bob{0%,16%,to{transform:none}4%,12%{transform:translateY(-6px)}8%{transform:none}}
 @keyframes hop{30%{transform:translateY(-15px)}58%{transform:none}76%{transform:translateY(-6px)}}
@@ -2448,21 +2448,21 @@ function laneSVG(i,add,kind){
     let back='', front='';const out=x=>{g=g.replace(x,()=>'');return x};
     if(A?.under)back=out(A.under);
     if(A&&(h.t==='wall'||h.t==='lane')){front=out(A.back);if(down)front=standing(s.length>CAP-2?front.replace(/<\/g><g .*/,'</g>'):front)} // a nearly full pile: no sign in front, it would cover the number
-    g=back+pit(g,down?(w0.down?'sk':'sk dn'):'rise')+front}
+    g=back+pit(g,down?(w0.down?'sk':'sk dn'):'rise',art&&k==='gold'?4.5:0)+front}
   if(bdg)g+=badge(k); // outside the hole a closed pile sinks into, so it stays whole
   return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${fr?', on fire':''}${ice?', frozen, '+ice+' more merges to thaw':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?bossOf(S.level)?' until the boss is beaten':' for the whole level':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
 }
 // a Row / Column button on the piece of tray that stays standing: the same border all round, its foot on the table (so the button sits 2.5 higher)
 const standing=g=>g.replace(/<rect x="-10" y="-9\.500".*?\/><path.*?\/>/g,b=>`<g transform="translate(0 -2.5)"><g class="plt"><rect x="-14" y="-13.5" width="28" height="27" rx="7" fill="${PALE[1]}" stroke="${INK}" stroke-width="1.8"/>${b}</g></g>`);
 // each tray's shadow on the table (light from the right): it slides in under the tray as that sinks. Under everything, in a group of its own
-const CAST=15;
+const CAST=15, SUNK=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sink')); // SUNK = how far a closed tray sinks (--sink in the CSS)
 function shadows(){
   const e=board.querySelector('.sh'), on=S.slots.map((_,i)=>i).filter(i=>isOpen(i)||S.pick.length&&!gone(i)), key=[on,SC,COLW,ROWH].join();
   if(e._k!==key){e._k=key;e.innerHTML=on.map(i=>`<g transform="translate(${origin(i).map(n=>n.toFixed(1)).join(' ')}) scale(${SC.toFixed(4)})"><polygon points="${pts([0,0],rim().map(([x,y])=>[x,y,-TRAY]))}"/></g>`).join('')}
-  on.forEach((i,n)=>{const [x,y]=P([0,0],-CAST*.25,CAST,0), k=isOpen(i)&&was[i]?.down?0:1;e.children[n].firstChild.style.transform=`translate(${(x*k).toFixed(1)}px,${(y*k).toFixed(1)}px)`})}
+  on.forEach((i,n)=>{const [x,y]=P([0,0],-CAST*.25,CAST,0), k=isOpen(i)&&was[i]?.down?1-SUNK/TRAY:1;e.children[n].firstChild.style.transform=`translate(${(x*k).toFixed(1)}px,${(y*k).toFixed(1)}px)`})}
 // the hole a closed pile sinks into: its two far walls, then the pile cut off at the hole's near edge
-function pit(g,cls){
-  const e=rim().map(([x,y])=>[x,y,-TRAY]), fr=[...e.slice(24),...e.slice(0,11)], p=fr.map(q=>P([0,0],...q)), [r,l]=[p[0],p.at(-1)], z=-TRAY, d=z-30, out=cls==='rise'?' fade':'';
+function pit(g,cls,w=0){ // w = how much wider the hole is than the tray's top (a gold bar's foot flares out)
+  const e=rim(-w,8+w).map(([x,y])=>[x,y,-TRAY]), fr=[...e.slice(24),...e.slice(0,11)], p=fr.map(q=>P([0,0],...q)), [r,l]=[p[0],p.at(-1)], z=-TRAY, d=z-30, out=cls==='rise'?' fade':'';
   const cut=[...p,[l[0]-20,l[1]],[l[0]-20,-400],[r[0]+20,-400],[r[0]+20,r[1]]].map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' '), id='q'+ ++uid;
   return `<g class="${out}">${clip(pts([0,0],e),flat([0,0],[[-4,-4,z],[-4,WD+4,z],[-4,WD+4,d],[-4,-4,d]],PIT[0])+flat([0,0],[[-4,-4,z],[L+4,-4,z],[L+4,-4,d],[-4,-4,d]],PIT[1]))}${flat([0,0],e,'none',`stroke="${INK}" stroke-width="1.8"`)}</g>`
     +`<clipPath id="${id}"><polygon points="${cut}"/></clipPath><g class="cut" clip-path="url(#${id})"><g class="${cls}">${g}</g></g><g class="${out}">${line([0,0],fr,1.8)}</g>`}
