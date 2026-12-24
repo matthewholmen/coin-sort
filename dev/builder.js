@@ -118,7 +118,7 @@ const PANEL={
     +num('time','Time',0,900,{by:15,say:v=>v?G.clock(v):'No limit',note:'The clock starts with the first tap'})+(L.time?num('tadd','Each merge gives back',0,30,{say:v=>v?v+' s':'Nothing'}):'')
     +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two trays one way, one to the side':'')
     +(L.mv.w===3?'':seg('mv.j','Crossing other piles',[[0,'Yes'],[1,'No']],0,L.mv.j?'Coins need empty trays all the way':'')+num('mv.d','How far',0,7,{say:v=>!v?'Anywhere':v===1?'Next door':v+' trays'}))
-    +seg('mv.o','Odd, Even and Low trays',[[0,'Any coin can wait'],[1,'Keep others out']],0)
+    +seg('mv.o','Odd, Even and Low trays',[[1,'Keep others out'],[0,'Any coin can wait']],0)
     +num('mv.n','Most coins in one move',0,L.cap,{say:v=>v||'No limit'})
     +head('Money')+num('cash','Cash at the start',0,999,{by:5,say:v=>'$'+v})
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
@@ -141,7 +141,7 @@ function trayPanel(){
   if(t.s===1)h+=num(p+'.o','Opens after',0,99,{say:v=>v?plural(v,'merge'):'Never',note:t.o?'':'Only a Key coin can open it'});
   h+=head('Special')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
     +head('Obstacle')+`<div class="ics">${[['','–','None'],...HAZKEYS.map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
-  if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':L.mv.o&&G.ONLYIN[t.h.t]?G.ONLYIN[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
+  if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
     +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');

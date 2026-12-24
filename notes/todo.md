@@ -10,6 +10,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 - [ ] **Four new trays**, in the level builder: `/dev/?build#try1`. Then note which ones change what you do, and whether you can tell what they do from the picture alone.
 
+- [ ] **Temple**, dev only: Menu → Modes → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
+
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
 - **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.
@@ -24,7 +26,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Direction to try (Matt, Dec 23)
 - **Movement restrictions as the core of the game.** Bosses that only look busy (Rot, Miser, Fire, Tollkeeper) don't change how you play. The sim agrees: planning ahead pays there least, and most on the Mason, Conductor and Weaver ([sim-results.md](sim-results.md), "Do decisions matter?"). A second look says shortage of room is the deeper cause ([research.md](research.md)).
-- **No-entry trays:** odd / even decides what can go in, not just what merges. Simmed: much better than today's rule.
+- **No-entry trays:** odd / even decides what can go in, not just what merges. Simmed: much better than today's rule. *Built Dec 24, in every mode, on dev; the Checkerboard's middle column went free to keep it winnable.*
 - **Room against coins:** Safe and Vacancy give room and cost coins; the Dispenser is the reverse. A tight deal limit is what makes it a choice.
 - **Levels about different things:** some short on room, some short on coins, so different pieces are good in each. Lean deals and Vacancy are the clearest case.
 - [ ] **Matt: play "Twelve trays"** (3 × 4, all of this on one board): https://matthewholmen.github.io/tenfold/dev/?build#try0. Then note:
@@ -34,6 +36,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - *Known gap:* out of deals with nothing left to merge, the level may not end by itself. Tap Restart.
 - **Bigger boards,** up to 15 trays. Simmed: they make restrictions fair instead of deadly; 12 looks best.
 - Part of the appeal is that it's a mindless time-waster. Don't lose that.
+
+- **Temple** (Matt, Dec 24): designed puzzle rooms with a key, linked trays and traps, some randomness on top. A new mode first. [temple.md](temple.md)
 
 ## 1. Set what a run is
 Everything else is tuned against this.
