@@ -5,7 +5,7 @@
 const { loadRules, seeded } = require('./load.js');
 const runs = +(process.argv[process.argv.indexOf('--runs') + 1]) || 400;
 const from = process.argv.includes('--from') ? +process.argv[process.argv.indexOf('--from') + 1] : 1;
-const ends = {}; let moves = 0, deals = 0;
+const ends = {}; let moves = 0, deals = 0; const basic = { fill: 0, keep: 0, under: 0, queue: 0 }; // deals (moves for Bottom first) checked on each basic tray
 const fail = (seed, why, L) => { console.error(`seed ${seed}: ${why}\n${JSON.stringify(L)}`); process.exit(1); };
 for (let seed = from; seed < from + runs; seed++) {
   const r = seeded(seed * 7919), n = k => Math.floor(r() * k), yes = p => r() < p, any = a => a[n(a.length)];
@@ -19,6 +19,9 @@ for (let seed = from; seed < from + runs; seed++) {
   for (const k in G.LVFX) if (yes(.25)) raw.fx[k] = { n: 1 + n(G.LVFX[k][2]), e: 1 + n(4) };
   for (let i = 0; i < cols * rows; i++) raw.trays.push({ s: yes(.12) ? 1 : yes(.1) ? 2 : 0, o: n(5), e: yes(.25) ? any(Object.keys(G.ENCH)) : '', i: yes(.12) ? 1 + n(4) : 0, f: n(2),
     h: yes(.3) ? { t: any(Object.keys(G.HAZ)), k: n(5), v: n(8), n: n(9), m: yes(.5) ? n(30) : 0 } : null, c: Array.from({ length: n(cap + 1) }, (_, q, v) => coin()) });
+  if (seed % 4 === 0) { // a calm board with only the basic trays, so their rules can be checked exactly
+    Object.assign(raw, { fx: {}, bag: {}, items: {}, charms: [] });
+    for (const t of raw.trays) { t.h = null; t.i = t.f = 0; t.e = yes(.6) ? any(Object.keys(basic)) : ''; t.c = t.c.filter(c => c > 0 && c < 100).slice(0, n(cap)); } }
   const L = G.fixLevel(raw), str = JSON.stringify(L);
   if (JSON.stringify(G.fixLevel(JSON.parse(str))) !== str) fail(seed, 'fixLevel changes its own output', L);
   G.C = G.lvlCfg(L); G.shapeCfg(); G.newState();
@@ -30,12 +33,21 @@ for (let seed = from; seed < from + runs; seed++) {
     const it = Object.keys(G.S.items).filter(k => G.S.items[k] > 0 && k !== 'rewind');
     if (it.length && yes(.05)) G.doItem(any(it), any(o), any(o));
     else if (l.length && (yes(.75) || !G.canDealNow())) { const mo = any(l), L0 = G.C.lvl.mv; // the moving rules hold for every move the game allows
-      if (L0.o && G.noMerge(mo[1], G.top(G.S.slots[mo[0]]))) fail(seed, 'a coin went into a tray that keeps it out', L);
+      if (L0.o && G.noMerge(mo[1], G.top(G.S.ench[mo[0]] === 'queue' ? G.S.slots[mo[0]].slice().reverse() : G.S.slots[mo[0]]))) fail(seed, 'a coin went into a tray that keeps it out', L);
       if (L0.n && mo[2] > L0.n) fail(seed, 'too many coins in a move', L);
       const dc = Math.abs(mo[0] % cols - mo[1] % cols), dr = Math.abs(G.rowOf(mo[0]) - G.rowOf(mo[1]));
       if (L0.w === 1 && dc && dr || L0.w === 2 && dc !== dr || L0.w === 3 && dc * dr !== 2 || L0.w < 3 && L0.d && Math.max(dc, dr) > L0.d) fail(seed, `a move the rules forbid: ${mo}`, L);
-      G.S.el += 1000; G.doMove(...mo); moves++; }
-    else if (G.canDealNow()) { G.doDeal(); deals++; }
+      G.S.el += 1000;
+      const f = mo[0], q0 = G.S.slots[f].slice(), bf = G.S.ench[f] === 'queue' && !['disp', 'decay', 'mirror'].includes(G.S.hz[f]?.t) && !G.S.hz.some(h => h?.t === 'mirror');
+      G.doMove(...mo); moves++; if (bf) basic.queue++;
+      if (bf && G.S.slots[f].map(x => G.V(x)).join() !== q0.slice(mo[2]).map(x => G.V(x)).join()) fail(seed, 'Bottom first gave out the wrong coins', L); }
+    else if (G.canDealNow()) {
+      const calm = !Object.keys(L.fx).length && !Object.values(G.S.bag).some(Boolean) && !L.trays.some(t => t.h || t.i || t.f) && !G.S.slots.flat().some(x => G.K(x)); // nothing else touches the piles
+      const b4 = G.S.slots.map(s => s.slice()); G.doDeal(); deals++;
+      if (calm) for (const i of G.open()) { const e = G.S.ench[i], a = b4[i], z = G.S.slots[i]; if (e in basic) basic[e]++;
+        if (e === 'fill' && G.roomOf(i)) fail(seed, 'Fill up was left with room', L);
+        if (e === 'keep' && a.length && z.length !== a.length) fail(seed, 'Stays covered was dealt to', L);
+        if (e === 'under' && z.slice(z.length - a.length).map(G.V).join() !== a.map(G.V).join()) fail(seed, 'Underneath was dealt to on top', L); } }
     settle(); if (G.S.pick.length && G.locked().length) G.openGroove(G.locked()[0]);
     for (let i = 0; i < G.N; i++) {
       if (!G.isOpen(i) && G.S.slots[i].length) fail(seed, `coins on closed tray ${i}`, L);
@@ -48,4 +60,5 @@ for (let seed = from; seed < from + runs; seed++) {
 }
 const G = loadRules();
 for (const j of [null, 5, 'x', [], { trays: 7 }, { name: {}, cols: 'a', trays: [{ c: 'abc', h: 1, e: 'constructor' }] }, { fx: { frost: 1, x: { n: 1 } }, look: { bg: 'red;}' }, goal: { t: 'toString' }, trays: [{ s: 2 }], cols: 1, rows: 1 }]) G.fixLevel(j);
+console.log('basic trays checked:', basic);
 console.log(`${runs} random levels ok · ${moves} moves, ${deals} deals · ended: ${Object.entries(ends).map(([k, v]) => `${k} ${v}`).join(', ')}`);

@@ -104,6 +104,7 @@ Matt asked for a standalone builder: drag and drop obstacles, open or remove slo
 - **Dispenser settings**: `h.n` on show, `h.m` coins in it, `h.v` a fixed number; on the board `S.hz[i]` has `st`, `m` (left, -1 = endless), `u`.
 - Ideas, with the wired trays sketch (series / parallel): `notes/builder-ideas.md`.
 - **Size**: up to 6 × 8. The board scales to fit, and trays never get bigger than in a 3-column game. The tighter rows (`gap`) apply to builder levels only.
+- **Basic trays** (Dec 24 2026, Matt; `BASIC` = `fill`, `keep`, `under`, `queue` in `ENCH`): Fill up (every deal tops it up), Stays covered (dealt to only while empty), Underneath (deals slide in under the pile), Bottom first (coins go in on top, come out from the bottom). One plain rule each, neither bonus nor obstacle. Builder only: `oldEnch()` keeps them out of every other mode's pool and Guide. Use `leave(i)` for a pile in the order it comes out (next coin last), never `top(slot(f))`, when you ask what a move from tray f carries. `tucked` = coins a deal slid under, for the UI. Try them: `?build#try1` ("Four new trays"). Ideas for 11 more: `notes/builder-ideas.md`.
 - **Checks**: `node tools/sim/custom.js --runs 400` plays random levels (no crash, coin counts legal, `fixLevel` stable). `issue()` in the builder warns about levels that can't be won; it doesn't solve them.
 
 ## Coin colours

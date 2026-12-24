@@ -8,6 +8,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are 3 deals long enough for a special tray?
   - The Weaver ends about half the bot's fights. Fun, or a wall?
 
+- [ ] **Four new trays**, in the level builder: `/dev/?build#try1`. Then note which ones change what you do, and whether you can tell what they do from the picture alone.
+
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
 - **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.

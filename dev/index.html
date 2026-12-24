@@ -558,8 +558,15 @@ const ENCH={gold:['GOLD ×2','#fad830','Merges here give double XP.'],magnet:['M
   spring:['SPRING','#7fd3c2','A merge here throws the new coins onto a tray next door.'],
   forge:['FORGE · 3 COINS','#f7ab6d','A merge here makes 3 coins instead of 2.'],
   safe:['SAFE · NO DEALS','#adc3e4','Deals never drop coins here. Use it to park coins.'],
-  echo:['ECHO','#c9acf3','A merge here drops a free coin of the new number next door.']};
-const enchPool=()=>C.run?[]:C.camp?Object.keys(CENCH).filter(k=>CENCH[k]<=chIdx(S.level)+1):Object.keys(ENCH).filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop (Campaign: the kinds taught so far, never Bank)
+  echo:['ECHO','#c9acf3','A merge here drops a free coin of the new number next door.'],
+  // basic trays (Dec 24 2026, Matt): one plain rule about what's dealt here or what comes out, neither a bonus nor an obstacle. Level builder only
+  // (names use a no-break space, so hzNameOf() keeps both words)
+  fill:['FILL\u00a0UP','#b5dc9e','Every deal fills this tray to the top.'],
+  keep:['STAYS\u00a0COVERED','#f2b8c6','Deals skip it while it has coins. Empty, it gets dealt to.'],
+  under:['UNDERNEATH','#9fd0ee','Deals slide in under the pile, so the top coins stay on top.'],
+  queue:['BOTTOM\u00a0FIRST','#f5c98a','Coins go in on top, but come out from the bottom.']};
+const BASIC=['fill','keep','under','queue'], oldEnch=()=>Object.keys(ENCH).filter(k=>!BASIC.includes(k));
+const enchPool=()=>C.run?[]:C.camp?Object.keys(CENCH).filter(k=>CENCH[k]<=chIdx(S.level)+1):oldEnch().filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop (Campaign: the kinds taught so far, never Bank)
 // at most one of each kind on the board, trays won but not placed yet included (Dec 22 2026, Matt); '' = none left, so a plain tray
 const enchLeft=()=>enchPool().filter(k=>!S.ench.includes(k)&&!S.pick.includes(k));
 const newEnch=()=>{const l=enchLeft();return l.length?pick(l):''};
@@ -1053,12 +1060,14 @@ const runLen=s=>{let k=0;const t=top(s);while(k<s.length&&fits(V(s[s.length-1-k]
 // a lead coin counts as 2 toward a merge
 const sz=s=>{let n=s.length;for(const x of s)if(K(x)===6)n++;return n};
 const slot=i=>i===TR?S.tray:S.slots[i];
+// the pile in the order it leaves tray i, the next coin last: a Bottom first tray hands out its bottom coins
+const fifo=i=>i!==TR&&S.ench[i]==='queue', leave=i=>fifo(i)?S.slots[i].slice().reverse():slot(i);
 const hz=i=>S.hz[i]?.t;
 const capOf=(i,st=S)=>i===TR?TRAYCAP:st.hz[i]?.t==='disp'?0:st.hz[i]?.t==='narrow'?Math.min(CAP,NARROW):CAP-(st.hz[i]?.t==='shrink'?st.hz[i].n:0);
 const roomOf=(i,st=S)=>Math.max(0,capOf(i,st)-sz(i===TR?st.tray:st.slots[i]));
 // can a deal drop coins here? (room, no ice, not a Safe groove)
 // a deal passes over stuck coins (Sticky), or it would bury them and the pile could never merge again
-const dealable=(i,st=S)=>roomOf(i,st)>0&&!(st.ice[i]>0)&&st.ench[i]!=='safe'&&!(st.hz[i]?.t==='sticky'&&st.hz[i].n&&st.slots[i].length);
+const dealable=(i,st=S)=>roomOf(i,st)>0&&!(st.ice[i]>0)&&st.ench[i]!=='safe'&&!(st.ench[i]==='keep'&&st.slots[i].length)&&!(st.hz[i]?.t==='sticky'&&st.hz[i].n&&st.slots[i].length);
 // how many coins of the top run can move into `room` spaces without splitting a bundle; lead coins never move,
 // so nothing under one can either
 const lift=(s,room=CAP)=>{if(!s.length)return 0;const t=top(s);let n=0,p=s.length-1;while(p>=0&&fits(V(s[p]),t)&&K(s[p])!==6){const k=s[p]<0?3:1;if(n+k>room)break;n+=k;p-=k}return n};
@@ -1148,10 +1157,14 @@ function bagValue(st,hi){
 }
 // how many grooves a deal drops piles on
 const pilesOf=st=>Math.max(1,Math.ceil(st.open*C.share/100));
+// tucked[i] = coins a deal slid in under the pile on tray i since the last render, for the UI
+let tucked={};
 function addCoins(st){
   const room=openOf(st).filter(i=>dealable(i,st));
   for(let i=room.length-1;i>0;i--){const j=rnd(i+1);[room[i],room[j]]=[room[j],room[i]]}
-  const k=Math.min(room.length,pilesOf(st));
+  const full=room.filter(i=>st.ench[i]==='fill'); // Fill up trays get theirs at every deal, on top of the usual piles
+  if(full.length)room.unshift(...full,...room.splice(0).filter(i=>!full.includes(i)));
+  const k=Math.min(room.length,pilesOf(st)+full.length);
   const add={}, ot=overtime(st), q=st.fq?.length?st.fq.shift():null; // Forecast: the piles' values were set in advance
   let sp=st.pile?.length?st.pile.pop():null; // one coin from your deck per deal, on top of a pile
   const hi=range(st.level)[1], bk=bossOf(st.level,st), dk=lvlFx('dark',st.dealsLv+1);
@@ -1163,12 +1176,14 @@ function addCoins(st){
     const mag=mg&&t&&t<=hi&&roomOf(i,st)>1?t:0;
     const bp=bk==='miser'?1+rnd(2):C.pmin+rnd(C.pmax-C.pmin+1)+lvlRamp('grow'), b0=s.length;
     let c=Math.min(roomOf(i,st)-(mag?1:0),Math.max(1,bp+ot+vow('pile')-(hasC('lean',st)?1:0))), v=mag||(q?q[n%q.length]:dealValue(st));
+    if(st.ench[i]==='fill')c=roomOf(i,st);
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
     if(c>=3&&rng()<C.bund/100){s.push(-v,-v,-v);c-=3}
     while(c-->0){if(!mag&&!q&&rng()<C.sw/100)v=dealValue(st);s.push(v)}
     if(extra){s.push(sp==='wild'?9000:sp==='mimic'?7000:COINK[sp]*1000+v);sp=null}
     if(bk==='trick'||st.fd&&rng()<.5||dk&&rng()<dk/100)for(let p=b0;p<s.length;p++)s[p]=hide(s[p]);
+    if(st.ench[i]==='under'&&b0){tucked[i]=(tucked[i]||0)+s.length-b0;s.unshift(...s.splice(b0))}
   });
   if(sp)st.pile.push(sp);
   reveal(st);
@@ -1438,7 +1453,7 @@ function blocked(f,t){
   if(hz(t)==='disp')return 'disp';
   const ol=offLine(f,t)||(C.lvl?lvlRoad(f,t):'');if(ol)return ol;
   if(hz(f)==='sticky'&&S.hz[f].n)return 'sticky';
-  if(C.lvl?.mv.o&&t!==TR&&noMerge(t,top(slot(f))))return 'only'; // mv.o: Odd, Even and Low trays keep the wrong coins out (Dec 23 2026, Matt)
+  if(C.lvl?.mv.o&&t!==TR&&noMerge(t,top(leave(f))))return 'only'; // mv.o: Odd, Even and Low trays keep the wrong coins out (Dec 23 2026, Matt)
   const g=gates();
   if(g.length&&!g.includes(f)&&!g.includes(t))return 'gate';
   return '';
@@ -1447,7 +1462,7 @@ function blocked(f,t){
 // Wild coins on top of a run can go on their own where the run can't.
 function pourCount(f,t){
   if(f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t)||blocked(f,t))return 0;
-  const src=slot(f),s=slot(t),rm=roomOf(t), mx=grab();let n=lift(src,Math.min(rm,mx)), mv=top(src.slice(-n));
+  const src=leave(f),s=slot(t),rm=roomOf(t), mx=grab();let n=lift(src,Math.min(rm,mx)), mv=top(src.slice(-n));
   if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&w<mx&&isW(src[src.length-1-w]))w++;if(w&&w<=rm){n=w;mv=0}}
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
@@ -1461,8 +1476,8 @@ function doMove(f,t,n){
   let cap=null;
   if(S.pz){S.pz.mv++;S.pz.run=0; // puzzle: count the move, start a new chain
     const j=jumped(f,t);if(j>=0){const m=runLen(S.slots[j]);S.slots[j].splice(-m);cap=[j,m]}}
-  const hot=f!==TR&&S.fr[f]&&S.fr[f]===top(src), whole=n>=runLen(src); // burning coins take the fire with them
-  for(let k=0;k<n;k++)dst.push(src.pop());
+  const ff=fifo(f), fb=ff&&fireAt(f), hot=ff?fb&&fb[0]<n:f!==TR&&S.fr[f]&&S.fr[f]===top(src), whole=ff?fb&&n>=fb[1]:n>=runLen(src); // burning coins take the fire with them
+  for(let k=0;k<n;k++)dst.push(ff?src.shift():src.pop());
   if(hot){if(t!==TR)S.fr[t]=S.fr[f];if(whole)S.fr[f]=0}
   // a mimic becomes the value it landed on; copper pays when moved, once per copper coin per deal (S.cu counts
   // this deal's payouts), so shuffling it between two empty grooves isn't a money printer
@@ -1631,7 +1646,9 @@ function isOver(){
   if(canDealNow()||free.some(primed))return false;
   // nothing is dealt to a Safe groove, so it only helps while a pour into it frees a groove a deal can reach
   // (Safe to Safe frees nothing: two Safe grooves could otherwise trade coins forever)
-  if(free.some(t=>roomOf(t)>0&&free.some(f=>(S.ench[f]!=='safe'||hz(f)==='disp'||C.lvl&&!lvlDeals())&&pourCount(f,t))))return false;
+  // a Stays covered tray only gets dealt to once it's empty, so a move out of one helps if it empties it or uncovers another number
+  const helps=(f,n)=>hz(f)==='disp'||C.lvl&&!lvlDeals()||S.ench[f]!=='safe'&&(S.ench[f]!=='keep'||n===S.slots[f].length||runLen(S.slots[f])<S.slots[f].length);
+  if(free.some(t=>roomOf(t)>0&&free.some(f=>(n=>n&&helps(f,n))(pourCount(f,t)))))return false;
   if(C.lvl&&C.lvl.stop&&canXd()&&S.cash>=xdCost()&&free.some(i=>dealable(i)))return false; // one more deal can be bought
   if(hasC('tray')&&free.some(i=>pourCount(i,TR)))return false;
   if(C.items&&(it.hammer>0||it.up>0||it.dyna>0||it.torch>0&&open().some(frozen)
@@ -2138,6 +2155,10 @@ const ICO={
   spring:'<path d="M5 21h14"/><path d="M8 18.5l8-1.8-8-1.8 8-1.8-8-1.8 8-1.8" fill="none"/><path d="M12 8.5V2.5M9.3 5.2 12 2.5l2.7 2.7"/>',
   forge:'<path d="M3 6.5h13.5c0 2.5 2 3.5 4.5 3.5v1.5h-6.5L13 14.5h2.5V18h-8v-3.5H10L8.5 11.5H6c-2 0-3-2.2-3-5z" fill="#9ea2a9"/><path d="M5 21h14"/>',
   safe:'<rect x="3.5" y="3.5" width="17" height="15" rx="2" fill="#c9d3e0"/><circle cx="12" cy="11" r="3.6" fill="#fffaf2"/><path d="M12 7.4V9M6.5 18.5v2.5M17.5 18.5v2.5"/>',
+  fill:'<path d="M3.500 11h17l-2.500 9.500H6z" fill="#b5dc9e"/><path d="M8.500 3.500 12 7l3.500-3.500M9 15.500l3 2.500 3-2.500"/>',
+  keep:'<path d="M8 11V7.500a4 4 0 0 1 8 0V11"/><rect x="4.500" y="11" width="15" height="9.500" rx="2" fill="#f2b8c6"/><path d="M12 14.500v2.500"/>',
+  under:'<rect x="9" y="4" width="11.500" height="7" rx="2" fill="#fffaf2"/><rect x="9" y="13" width="11.500" height="7" rx="2" fill="#9fd0ee"/><path d="M2.500 16.500H6M4.500 14l2 2.500-2 2.500"/>',
+  queue:'<rect x="9" y="4" width="11.500" height="7" rx="2" fill="#fffaf2"/><rect x="9" y="13" width="11.500" height="7" rx="2" fill="#f5c98a"/><path d="M6.500 16.500H2.500M4.500 14l-2 2.500 2 2.500"/>',
   narrow:'<rect x="2.5" y="7.5" width="19" height="9" rx="1.5" fill="#fffaf2"/><rect x="14" y="7.5" width="7.5" height="9" rx="1.5" fill="'+INK+'"/><path d="M14 5v14"/>',
   lane:'<rect x="8" y="2.5" width="8" height="19" rx="2.5" fill="'+INK+'"/><path d="M9.8 9 12 6.8 14.2 9M9.8 15 12 17.2 14.2 15" stroke="#fffaf2"/>',
   mirror:'<path d="M12 2.5v19" stroke-dasharray="2.2 2.2"/><path d="M9.5 5.5 3 18.5h6.5z" fill="#a3c6f0"/><path d="M14.5 5.5 21 18.5h-6.5z" fill="#fffaf2"/>',
@@ -2213,7 +2234,7 @@ function bookData(){
       row(miniGroove('#dbe9f2',ICO.frost),'Ice',`A frozen tray can’t be used or dealt to. Like any obstacle, it breaks after ${breakN()} merges anywhere.`,'Sandbox, the Frost'),
       row(miniGroove('#fffaf2',ICO.rainbow),'Rainbow tray',`Takes any coin for ${RBN} moves.`,'Rainbow item')]],
     grooves:['Helpful trays. You start with Gold plus one more. New trays arrive as special trays, and the shop sells Upgrade a tray.',
-      Object.entries(ENCH).map(([k,[l,c,h]])=>row(enchTile(k),nameCase(l),h,k==='bank'?'Needs the shop':''))],
+      Object.entries(ENCH).filter(([k])=>C.lvl||!BASIC.includes(k)).map(([k,[l,c,h]])=>row(enchTile(k),nameCase(l),h,k==='bank'?'Needs the shop':''))],
     hazards:[`Obstacles the board throws at you. Every one breaks after ${breakN()} merges, anywhere on the board. Each has its own shape; the dots on its tray count down.`,
       Object.entries(HAZ).map(([k,[l,h]])=>row(curseTile(k),nameCase(l),h,`Any ${breakN()} merges break it`,1))],
     items:['One-use tools. Bought in the shop, used from the bar under the board.',
@@ -2348,6 +2369,8 @@ function slab(o,q,out,c){
   return g+`<polygon points="${edge}" fill="none" ${jn(INK,1.8)}/><polygon points="${S0(T0)}" fill="${c[0]}" ${jn(INK,1.8)}/>`}
 const topOf=k=>k==='magnet'?loop(-17,L+4,-4,WD+4,26.6,5):loop(-4,L+4,-4,WD+4,8);
 const wheel=`<circle r="7.500" fill="#fffaf2" stroke="${INK}" stroke-width="1.8"/><path d="M0-7.500V7.500M-7.500 0H7.500" stroke="${INK}" stroke-width="1.8"/>`;
+// a long arrow on the tray's side: which way coins go through it (1 = in from the back, -1 = out at the back)
+const way=(o,q,d)=>onSide(o,q.mid?(d>0?13:75):44,q.mid?`<path d="M${-9*d} 0H${8*d}M${2*d}-5.500L${8*d} 0L${2*d} 5.500" fill="none" ${jn(INK,2.6)}/>`:`<path d="M${-30*d} 0H${29*d}M${22*d}-6L${29*d} 0L${22*d} 6" fill="none" ${jn(INK,2.8)}/>`);
 const BODY={
   gold:(o,q)=>slab(o,topOf(),4.5,['#fde68a','#fad830','#e0a90f'])+(q.mid?[14,74]:[20,44,68]).map(x=>face(o,'left',x,WD+6.2,-TRAY/2,`<text y="1" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="15" fill="#8a6400">$</text>`)).join(''),
   safe:(o,q)=>box(o,['#ccd6e2','#e3eaf1','#a3b2c6'])+(q.front?'':onFront(o,WD/2+4,wheel)),
@@ -2362,7 +2385,13 @@ const BODY={
     const arc=[];for(let a=90;a<=270;a+=15){const k=a*Math.PI/180;arc.push([x0+(y1-y0)/2*Math.cos(k),(y0+y1)/2+(y1-y0)/2*Math.sin(k),0])}
     g+=clip(pts(o,[[x+.2,y1,0],...arc,[x+.2,y0,0],[x+.2,y0,h-1.8],[x+.2,y1,h-1.8]]),`<polygon class="tbl" points="${pts(o,[[-9,-9,h],[x+9,-9,h],[x+9,Y+9,h],[-9,Y+9,h]])}"/>`+flat(o,[[x0-9,y0,0],[t,y0,0],[t,y0,h],[x0-9,y0,h]],red[2])+flat(o,[[t,y0,0],[x+1,y0,0],[x+1,y0,h],[t,y0,h]],tip[2])
       +flat(o,[...arc.slice(0,-1),[x0,y0,0],[x0,y0,h],[x0-9,y0+9,h]],red[2])+line(o,[[t,y0,0],[t,y0,h]],1.8)+line(o,[[x0,y0,h],[x+1,y0,h]],1.8));
-    return g+line(o,[[x,y1,h],[x,y1,0],...arc,[x,y0,0],[x,y0,h]],1.8)}
+    return g+line(o,[[x,y1,h],[x,y1,0],...arc,[x,y0,0],[x,y0,h]],1.8)},
+  // the basic trays: a hopper (wide at the top), a tray with a padlock that's shut while it has coins, a ramp up into the back, a way out at the back
+  fill:(o,q)=>slab(o,topOf(),-7,['#d3ecc3','#b5dc9e','#8dbb74'])+(q.mid?[16,72]:[22,44,66]).map(x=>face(o,'left',x,WD+1.5,-TRAY/2,`<path d="M-4.500-6L0-1.500L4.500-6M-4.500-.5L0 4L4.500-.5" fill="none" ${jn(INK,2.2)}/>`)).join(''),
+  keep:(o,q)=>box(o,['#f9dbe2','#f2b8c6','#d58ea1'])+onSide(o,q.mid?74:44,`<path d="M-4.500 0V-3.500a4.500 4.500 0 0 1 9 0${q.open?'V-4.500':'V0'}"${q.open?' transform="translate(0 -1.500) rotate(-24 -4.500 0)"':''} fill="none" ${jn(INK,2.4)}/><rect x="-7.500" y="-1" width="15" height="9.500" rx="2" fill="${INK}"/><circle cy="3.700" r="1.700" fill="#fffaf2"/>`),
+  under:(o,q)=>{const c=['#c4e4f7','#9fd0ee','#6fa9cd'], ramp=[[-4,0],[-12,18],[-15,18],[-15,13],[-4,-TRAY]];
+    return flat(o,ramp.map(([x,z])=>[x,WD-3,z]),c[2],jn(INK,1.6))+flat(o,[[-4,2,0],[-12,2,18],[-12,WD-3,18],[-4,WD-3,0]],c[0],jn(INK,1.6))+flat(o,[[-12,2,18],[-15,2,18],[-15,WD-3,18],[-12,WD-3,18]],c[1],jn(INK,1.6))+box(o,c)+way(o,q,1)},
+  queue:(o,q)=>box(o,['#fbe3bf','#f5c98a','#d59d55'])+way(o,q,-1)
 };
 // Row only / Column only: one button on each side you can see, the same double arrow turned a quarter. Yellow while its coins are held
 function buttons(o,row,lit,k,front){
@@ -2446,7 +2475,7 @@ let was=[], gateWas=[], flips=[]; // was[i] = how groove i looked at the last re
 // how curse h on groove i looks right now
 const curseSt=(i,h)=>({on:h.t==='gate'?gates().includes(i):h.t==='mirror'?!mirrorDone(i):!!h.n,flip:flips.includes(i),cap:capOf(i),n:S.slots[i].length,v:h.v,d:h.t==='decay'?h.d:0,grow:h.d>(was[i]?.d||0),
   hot:h.n&&!was[i]?.hot, shk:sel<0&&was[i]&&!was[i].no&&fullNo(i),
-  no:!!(sel>=0&&sel!==i?noMerge(i,top(slot(sel))):ready(S.slots[i])&&noMerge(i))}); // no: the held coins, or this full pile, won't merge here
+  no:!!(sel>=0&&sel!==i?noMerge(i,top(leave(sel))):ready(S.slots[i])&&noMerge(i))}); // no: the held coins, or this full pile, won't merge here
 const fullNo=i=>!!(ready(S.slots[i])&&noMerge(i)); // a full pile its curse won't let merge
 const trayBody=(o,A,t,k,q={})=>A?.body?A.body(t):BODY[k]?BODY[k](o,q):box(o,t);
 // a curse's shape on an empty groove, for the Compendium and the level-up card
@@ -2469,7 +2498,7 @@ function laneSVG(i,add,kind){
       return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked tray ${i+1}${e?' as '+nameCase(e[0])+' tray':''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE,S.pick[0])+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE',`font-size="13" letter-spacing=".8" color="${INK}"${BODY[S.pick[0]]?` stroke="${CREAM}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`:''}`)+(e&&!BODY[S.pick[0]]?badge(S.pick[0]):''))}
     return '<g class="lane lock" aria-label="Locked tray">'+wrap(`<polygon points="${pts(o,rim())}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/>`+txt(C.lvl?C.lvl.trays[i].o?`OPENS IN ${Math.max(1,C.lvl.trays[i].o-S.merges)}`:'LOCKED':adv()?(C.camp?'BOSS REWARD':'BEAT A BOSS'):(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0)),'font-size="10.500" letter-spacing=".8" opacity=".55"'));
   }
-  const s=S.slots[i], up=i===sel||i===armA?lift(s,i===sel?grab():CAP):0, a=add[i]||0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
+  const s=S.slots[i], ff=fifo(i)&&i===sel, up=i===sel||i===armA?lift(ff?leave(i):s,i===sel?grab():CAP):0, a=add[i]||0, tk=kind==='in'?Math.min(a,tucked[i]||0):0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
   let pk=null;
   if(peek&&peek.i===i){const pv=V(s[peek.j]);let b=peek.j,e=peek.j;while(b>0&&V(s[b-1])===pv)b--;while(e<s.length-1&&V(s[e+1])===pv)e++;pk=[b,e]}
   const hull=[[-4,-4,0],[0,0,HC],[L,0,HC],[L,0,0],[L+4,-4,0],[L+4,WD+4,0],[L+4,WD+4,-TRAY],[-4,WD+4,-TRAY],[-4,WD+4,0],[0,WD,HC],[0,0,HC]];
@@ -2477,8 +2506,8 @@ function laneSVG(i,add,kind){
   // because of a curse; while a Gate waits, every pile that can't make a move with it (shut())
   const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&(S.pz?.r?!pourCount(sel,i):!!blocked(sel,i)), soft=S.pick.length||shut(i), down=!!(dim||soft), w0=was[i]||{down};
   const k=en?S.ench[i]:'', tl=S.tt?.[i]||0, dots=!!h&&!h.b||tl>0, stuck=h?.t==='sticky'&&h.n&&s.length>0, art=!!BODY[k]&&h?.t!=='decay', bdg=!!en&&!art; // art: the tray is its own sign
-  const A=h&&curseArt(o,h.t,{...curseSt(i,h),up,late:a,bare:!!pk,e:k,dots,sel:i===sel}), tray=gs.includes(i)?RED:exit?trayOf('#9ed285'):en?trayOf(en[1]):PALE;
-  let g=(A?.under||'')+trayBody(o,A,tray,k,{mid:h?.t==='wall'||h?.t==='lane',front:dots||mirrored(i)})
+  const A=h&&curseArt(o,h.t,{...curseSt(i,h),up:ff?0:up,late:a,bare:!!pk,e:k,dots,sel:i===sel}), tray=gs.includes(i)?RED:exit?trayOf('#9ed285'):en?trayOf(en[1]):PALE;
+  let g=(A?.under||'')+trayBody(o,A,tray,k,{open:!s.length,mid:h?.t==='wall'||h?.t==='lane',front:dots||mirrored(i)})
     +(rb||w0.rb?clip(pts(o,rim()),RAIN.map((c,n)=>n<2*Math.max(rb,w0.rb||0)?`<g class="${n>=2*rb?'rout':w0.rb?'':'rin'}" style="--d:${n*60}ms">${poly(o,[[-6,-4+n*bw,0],[L+6,-4+n*bw,0],[L+6,-4+(n+1)*bw,0],[-6,-4+(n+1)*bw,0]],c)}</g>`:'').join(''))+flat(o,rim(),'none',`stroke="${INK}" stroke-width="1.8"`):'')
     +(mirrored(i)?flat(o,rim(3,6),'none',`stroke="#5fb4d6" stroke-width="4.500" stroke-linejoin="round"`):'')
     +(A?.back||'')
@@ -2490,10 +2519,11 @@ function laneSVG(i,add,kind){
   s.forEach((v,j)=>{
     blk=v<0&&j&&s[j-1]===v?blk+1:v<0?1:0;
     const isPk=pk&&j>=pk[0]&&j<=pk[1];
-    const cls=(j>=s.length-up?' up':isPk?' pk':'')+(j>=s.length-a?' '+kind:'');
-    g+=coinSVG(o,isPk?unhide(v):v,j,cls,Math.max(0,j-(s.length-a))*45,j===s.length-1||(isPk&&j===pk[1]),blk&&blk%3===0,!j||V(s[j-1])!==V(v)||j===s.length-up);
+    // coins held from a Bottom first tray rise as high as a peek, or the pile in front would hide their number
+    const cls=(ff&&j<up?' pk':!ff&&j>=s.length-up?' up':isPk?' pk':'')+(j>=s.length-a+tk||j<tk?' '+kind:'');
+    g+=coinSVG(o,isPk?unhide(v):v,j,cls,j<tk?170+j*45:Math.max(0,j-(s.length-a))*45,j===s.length-1||(isPk&&j===pk[1])||ff&&j===up-1,blk&&blk%3===0,!j||V(s[j-1])!==V(v)||j===(ff?up:s.length-up));
   });
-  const fr=!pk&&fireAt(i);if(fr)g+=flames(o,fr[0],fr[1],up>0,a);
+  const fr=!pk&&fireAt(i);if(fr)g+=flames(o,fr[0],fr[1],ff?up>fr[0]:up>0,a);
   g+=(stuck?(A.coat||'')+'</g></g>':'')+'</g>'+(A?.front||'');
   if(ice){ // a translucent block of ice over the whole groove, with the merges still needed on top
     g+=iceSVG(ice,Math.max(0,breakN()-ice),ice<(w0.ice||0));
@@ -2517,7 +2547,7 @@ function laneSVG(i,add,kind){
     if(A&&(h.t==='wall'||h.t==='lane')){front=out(A.back);if(down)front=standing(s.length>CAP-2?front.replace(/<\/g><g .*/,'</g>'):front)} // a nearly full pile: no sign in front, it would cover the number
     g=back+pit(g,down?(w0.down?'sk':'sk dn'):'rise',art&&k==='gold'?4.5:0)+front}
   if(bdg)g+=badge(k); // outside the hole a closed pile sinks into, so it stays whole
-  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${tl>0?` (${tl} deal${tl>1?'s':''} left)`:''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s)):'empty'}${fr?', on fire':''}${ice?', frozen, '+ice+' more merges to thaw':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?bossOf(S.level)?' until the boss is beaten':' for the whole level':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
+  return `<g class="lane${primed(i)&&!ice?' rdy':''}${ice?' ice':''}${down?' down':''}${nudge&&i===S.order[0]?' nudge':''}" data-i="${i}" role="button" tabindex="0" aria-label="Pile ${i+1}${en?' ('+en[0]+')':''}${tl>0?` (${tl} deal${tl>1?'s':''} left)`:''}${rb?' (wild for '+rb+' moves)':''}: ${exit?' exit, ':hk?' holds the key, ':''}${s.length?s.length+' coins, top '+(isKey(s.at(-1))?'the key':top(s))+(fifo(i)?', next out '+top(leave(i)):''):'empty'}${fr?', on fire':''}${ice?', frozen, '+ice+' more merges to thaw':''}${h?', '+HAZ[h.t][0].toLowerCase()+(h.b?bossOf(S.level)?' until the boss is beaten':' for the whole level':', breaks after '+h.lv+' more merge'+(h.lv>1?'s':'')):''}${i===sel?', selected':''}">`+wrap(g);
 }
 // a Row / Column button on the piece of tray that stays standing: the same border all round, its foot on the table (so the button sits 2.5 higher)
 const standing=g=>g.replace(/<rect x="-10" y="-9\.500".*?\/><path.*?\/>/g,b=>`<g transform="translate(0 -2.5)"><g class="plt"><rect x="-14" y="-13.5" width="28" height="27" rx="7" fill="${PALE[1]}" stroke="${INK}" stroke-width="1.8"/>${b}</g></g>`);
@@ -2601,7 +2631,10 @@ function paintBoard(add,kind){
     const mid0=w.querySelector('.merging'), old=[...w.querySelectorAll('.pl .c')], was0=w._s||[];if(!still)for(const o of old)o.__m=o.getAnimations().filter(x=>x.playState==='running'&&x.effect.getTiming().iterations===1).map(x=>({currentTime:x.currentTime,k:x.effect.getKeyframes(),t:x.effect.getTiming()}));w.innerHTML=h;w._sig=sig;w._s=S.slots[i].slice();
     board.querySelectorAll('.fx>g').forEach(e=>{if(e._i===i)e.remove()});
     if(!still&&old.length&&!mid0)carry(i,old,was0,w,add[i]||0)}
+  if(kind==='in')for(const i in tucked)if(add[i])makeRoom(+i,tucked[i]);tucked={};
   shadows();board.querySelector('.ov').innerHTML=overSVG(kind!=='in')}
+// Underneath: the pile slides forward, and the dealt coins drop in behind it
+function makeRoom(i,n){coinsOf(i).slice(n).filter(c=>!c.classList.contains('in')).forEach(c=>mo(c,[[0,{x:-n*T*STEPX,y:-n*T*STEPY}],[240,{x:0,y:0,e:OUT}]]))}
 function carry(i,old,s0,w,a){
   const s=S.slots[i], lifted=e=>e.classList.contains('up')||e.classList.contains('pk');
   for(const o of old){const j=+o.dataset.j;if(j>=s.length-a||s[j]!==s0[j]||lifted(o))continue;
@@ -2651,7 +2684,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
   $('undo').disabled=!undo;
   const sh=sel>=0&&sel!==TR&&S.hz[sel];
-  $('hint').textContent=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(S.slots[sel])&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  $('hint').textContent=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
@@ -2833,12 +2866,12 @@ function tap(i,j){
   }
   if(frozen(i)){nope(i);toast(`Frozen: it thaws after ${S.ice[i]} more merge${S.ice[i]>1?'s':''}`);return}
   // with nothing selected, a tap on a buried coin (below the top run) just peeks at it
-  if(i!==TR&&sel<0&&j!=null&&j<s.length-runLen(s))return showPeek(i,j);
+  if(i!==TR&&sel<0&&j!=null&&j<s.length-runLen(s)&&!(fifo(i)&&j<runLen(leave(i))))return showPeek(i,j);
   if(shut(i))return gateFirst(i);
   if(sel<0){const ns=noSource(i);if(ns&&s.length){tug(i);return toast('Stuck until you merge here')}
     if(s.length){sel=i;render()}else if(S.ench[i])toast(hz(i)?hzRule(S.hz[i]):enchSays(S.ench[i]));return}
   if(sel===i){sel=-1;render();return}
-  const src=slot(sel), n=pourCount(sel,i);
+  const src=leave(sel), n=pourCount(sel,i);
   if(n)return move(sel,i,n);
   const why=sel!==TR&&blocked(sel,i);
   if(why==='gate')return gateFirst(i);
@@ -2872,7 +2905,7 @@ function rewind(){
   render();save();toast('Rewound to before the deal');
 }
 function move(f,t,n){
-  const fe=el(f), from=fe?[...fe.querySelectorAll('.c')].slice(-n).map(e=>e.getBoundingClientRect()):null;
+  const fe=el(f), from=fe?(q=>fifo(f)?q.slice(0,n).reverse():q.slice(-n))([...fe.querySelectorAll('.c')]).map(e=>e.getBoundingClientRect()):null;
   undo=JSON.stringify(S);mvEl=S.el||0;
   const wasStuck=hz(t)==='sticky'&&S.hz[t].n, m=doMove(f,t,n), bit=Object.keys(m.bite).map(Number), now=S.slots.slice();
   sel=-1;
@@ -2885,6 +2918,7 @@ function move(f,t,n){
   if(bit.length)hold(()=>{render();for(const i of bit)crumble(i,m.bite[i]);after()},620);else after();
   for(const i in m.add)if(hz(t)==='mirror')reflect(t,+i);
   if(m.cap){const b=el(m.cap[0]).getBoundingClientRect();floatText(`Captured ${m.cap[1]}`,b.left+b.width/2-14,b.top)}
+  if(fifo(f))coinsOf(f).forEach(c=>mo(c,[[0,{x:n*T*STEPX,y:n*T*STEPY}],[120,{}],[380,{x:0,y:0,e:OUT}]])); // Bottom first: the rest slides back
   const te=el(t);if(!from||!te)return; // the tray isn't on the board: no flight
   const sc=board.getBoundingClientRect().width/board.viewBox.baseVal.width*SC*CSC;
   const dip=hz(t)==='sticky'&&!wasStuck&&te.querySelector('.dip');
@@ -2908,11 +2942,11 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
   if(C.puz&&S.pz){if(busy)return;undo=null;sel=-1;armed=null;puzReset();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])));save();return}
   if(held){const l=S.level;hurry();if(S.level!==l)return} // that merge finished the level: don't spend a deal of the next one
   if(busy||S.over||shopOn||newsOn()||$('deal').disabled||shopWarn())return;if(C.lvl)S.tp=1; // disabled: no groove a deal can reach (a Safe groove may still have room)
-  const kept=self===true?sel:-1, kt=kept>=0?top(slot(kept)):0;sel=-1;if(self!==true){armed=null;armA=-1}peek=null;
+  const kept=self===true?sel:-1, kt=kept>=0?top(leave(kept)):0;sel=-1;if(self!==true){armed=null;armA=-1}peek=null;
   rw=JSON.stringify(S);undo=null;
   const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=doDeal();
-  if(kept>=0&&!add[kept]&&!frozen(kept)&&kt&&top(slot(kept))===kt&&!noSource(kept))sel=kept;
-  render(add);save();nah();for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)toast(S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} trays froze`:C.lvl?'A tray froze':'The Frost froze a tray');
+  if(kept>=0&&!add[kept]&&!frozen(kept)&&kt&&top(leave(kept))===kt&&!noSource(kept))sel=kept;
+  render(add);save();nah(add);for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)toast(S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} trays froze`:C.lvl?'A tray froze':'The Frost froze a tray');
   if(C.run&&worn.length)toast(`${worn.map(k=>hzNameOf(ENCH[k][0])).join(' and ')} tray${worn.length>1?'s':''} used up`);
   const bn=Object.keys(burnt);if(bn.length){bn.forEach(i=>ash(+i,burnt[i]));const q=bn.reduce((t,i)=>t+burnt[i].cs.length,0);burnt={};toast(`${q} coin${q>1?'s':''} burned up`)}
   if(!autoMerge(650))checkOver();
@@ -3039,8 +3073,8 @@ function ash(i,{at:j0,cs}){
   mo(g.querySelector('.st'),[[0,{}],[220,{y:-8,e:OUT}],[600,{y:14,o:0,e:'ease-in'}]],'both')}
 // trying to take coins out of honey: the pile lifts a little, coated, and settles back
 function tug(i){mo(el(i)?.querySelector('.dip'),[[0,{}],[240,{y:-8,e:OUT}],[360,{y:-7}],[760,{y:0,e:'ease-in-out'}]])}
-// a deal passes a Safe tray by: it shakes its head
-function nah(){for(const i of open())if(S.ench[i]==='safe'&&!frozen(i))mo(el(i),[[0,{}],[300,{}],[380,{x:-6*STEPX,y:-3}],[480,{x:6*STEPX,y:3}],[570,{x:-4*STEPX,y:-2}],[650,{x:3*STEPX,y:1.5}],[730,{x:0,y:0}]])}
+// a deal passes a Safe tray by, or a Stays covered one with coins in it: it shakes its head
+function nah(add){for(const i of open())if((S.ench[i]==='safe'||S.ench[i]==='keep'&&!add[i])&&!frozen(i))mo(el(i),[[0,{}],[300,{}],[380,{x:-6*STEPX,y:-3}],[480,{x:6*STEPX,y:3}],[570,{x:-4*STEPX,y:-2}],[650,{x:3*STEPX,y:1.5}],[730,{x:0,y:0}]])}
 // Mirror: a glint crosses the glass on groove f, and the copy on groove t starts as a coin of glass
 function reflect(f,t){
   mo(el(f)?.querySelector('.gln'),[[0,{o:1}],[330,{x:0,y:0}],[800,{x:95,y:55,e:'ease-in-out'}]]);

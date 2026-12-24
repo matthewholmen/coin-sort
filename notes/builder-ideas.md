@@ -21,6 +21,18 @@ Things to know when designing:
 - **No crossing + next door only** turns empty trays into roads, like the Get out puzzles.
 - **A vending machine that never breaks** is a telegraphed deal you take when you want, paid for with a tray you can't merge on. With a set number of coins it becomes a puzzle piece: exactly 12 twos, use them well.
 
+## Basic trays (Dec 24 2026)
+Matt: trays that change one plain thing about what's dealt, what goes in, what comes out, or what happens when full. An empty tray is the most valuable thing on the board (that's what Safe is really used for), so rules that touch emptiness come first.
+
+**Built:** Fill up, Stays covered, Underneath, Bottom first. Level: "Four new trays" (3 × 3, numbers 1–6, 10 deals). Bots win it 62% planning 2 ahead and 90% planning 5 ahead (60 runs, at 9 deals), about the same as a plain board: the trays change how you play, not how hard it is.
+
+**Not built:**
+- Dealt: Stays clear (skipped while empty) · One number (each deal here is all one number) · Lightning rod (takes the coins meant for the trays next door).
+- In: Out only (dealt to, but you can't add) · No fresh starts (you can't start a pile in it) · Stairs (also takes coins one lower than its top) · Three or more (no small groups).
+- Out: Whole pile (all or nothing) · Last one stays (can't be emptied except by a merge).
+- Full: Skip a step (ten 3s make one 5) · Long tray (two joined, holds 20) · Split tray (two that hold 5).
+- Two layers: a tray's rule is for good; a condition (ice, fire) sits on top for a while. Basic trays could combine, like Fill up + Out only.
+
 ## Next: wired trays (not built)
 Two or more trays joined by a wire on the table. Electricity gives two opposite rules:
 - **In series** (an obstacle): one loop, like old holiday lights. No tray on the wire merges until every tray on it is full. Then they all merge at once. You have to hold several finished piles, which costs room.

@@ -276,7 +276,12 @@ const TRIES=[
     {h:{t:'lane'}},{},{h:{t:'disp',m:30}},
     {},{h:{t:'even'}},{},
     {h:{t:'wall'}},{},{h:{t:'odd'}},
-    {e:'safe'},{},{h:{t:'lane'}}]}];
+    {e:'safe'},{},{h:{t:'lane'}}]},
+  // the basic trays (Dec 24 2026): one of each, the rest plain
+  {name:'Four new trays',cols:3,rows:3,lim:10,stop:1,goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
+    {e:'fill'},{},{e:'keep'},
+    {},{},{},
+    {e:'under'},{},{e:'queue'}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
@@ -340,7 +345,7 @@ body.lbe #lb{display:grid}body.lbe main{visibility:hidden}
 #lbc .tr>span .ico{width:22px;height:22px;vertical-align:-6px;margin-right:8px}#lbc .st button:disabled{opacity:.3;cursor:default}#lbc .st b{min-width:58px}
 .pal{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:2px 14px 6px;scrollbar-width:none;touch-action:pan-x}
 .pal.two{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content}
-.pt{flex:none;width:70px;height:74px;border:1.5px solid transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:4px 2px 6px;cursor:grab;touch-action:pan-x}
+.pt{flex:none;min-width:70px;height:74px;border:1.5px solid transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:4px 2px 6px;cursor:grab;touch-action:pan-x}
 .pt svg{width:56px;height:44px;flex:none;pointer-events:none;overflow:visible}.pt>.ico{width:30px;height:44px;background:none!important;box-shadow:none!important}.pt>.ico.curse{width:58px;height:46px}.pt span{font-size:11.5px;font-weight:600;line-height:1.1;white-space:nowrap}
 .pt.on{background:var(--sun);color:var(--on);border-color:var(--line)}
 .sg{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;flex:none;max-width:100%}.sg button{min-height:34px;padding:5px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-weight:700}.sg button.on,.ics button.on{background:var(--sun);color:var(--on)}
