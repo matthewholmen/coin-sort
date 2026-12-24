@@ -136,7 +136,7 @@ Act 1 only, 48 seeds each:
 - The shop is worth a lot, so locking parts of it gives real room for progress between runs.
 - Special trays barely matter to the bot in act 1. It looks only a move or two ahead, so a person who sets up an Echo or Forge may get more from them. Not measured in acts 2 and 3.
 
-## Slots, temporary special trays and random runs (Dec 22–23 2026, tools/sim/slots.js, a prototype: nothing is in the game)
+## Slots, temporary special trays and random runs (Dec 22–23 2026, tools/sim/slots.js, a prototype)
 Prototype: special trays are bought, held and placed; they last 3 deals and switch off an obstacle under them. Items are sold singly. Setups are item / tray / charm slots. The bot shops, uses six items (not Swap, Rainbow or the Spare tray) and places trays by simple rules, so these are floors.
 
 **Today's fixed campaign**, chapters 1–10, 32 runs each, first-try clear in act 1 / act 2: today's rules 85 / 53%; 3/0/3 89 / 32; 3/2/3 88 / 33; 5/2/3 89 / 35; 3/4/3 88 / 33; 3/2/5 89 / 36; 5/2/5 89 / 39; 4/3/4 89 / 41; 5/4/5 88 / 46; 3/2/3 with trays lasting 8 deals 92 / 36. About ±8 points on act 2. Losing the permanent special trays is probably what makes act 2 harder; act 1 doesn't show it.
@@ -159,6 +159,8 @@ Prototype: special trays are bought, held and placed; they last 3 deals and swit
 - With any boss at any time, 30% of runs died in chapter 1.
 
 **What one piece is worth** (`--gifts`): chapter 8 of a random run, no shop, 72 seeds, two of an item, tray or special coin, one of a charm. 44% clear with nothing. Points gained: Dynamite +29 ±11, Lean deals +18 ±12 (not sold in the campaign). Too close to call: Safe +13, Lucky +13, Twin +11, Fuse +10, Heavy pockets + Twin +10, Chain +8, $20 +8, +1 +7, Gold, Echo and Magnet +6, Smash, Forge, Wild and Extra deal +4, Sort and Spring +3, Insurance and Seed +1; all ±5 to 14. Nothing at all: Thaw (the bot only melts ice when the board is crowded), Scrap, Frostbite.
+
+**Built as the Random run mode** (Dec 24 2026, `--configs "i3t2c3;game"`). With the same bosses and obstacles the built mode matches the prototype: 3.80 against 3.79 chapters, 80 runs each. Across 180 runs of the built mode the bot clears 3.7 chapters and finishes 14% of runs, below the 20% above (different draws, so partly luck). Still the bot's worst bosses: Weaver ends about half its fights, Conductor and Jester over a third in some batches.
 
 ## Do decisions matter? (Dec 23 2026, `tools/sim/gap.js`)
 One level, "make 4 coins of the next number", 3×3 with numbers 1–5 unless noted, nothing sold, obstacles never break. Two players: plans 2 moves ahead, plans 5 ahead. **Gain** = how much more often the second one clears, at the deal limit where the first clears about 60% (no limit if it never gets there). 95% margins are about ±10. Bots, not people; the new rules are sim-only patches, each checked on a hand-made board.

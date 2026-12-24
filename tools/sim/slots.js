@@ -8,13 +8,14 @@
 // --gifts "none;hammer;forge;…" --at 6: what one piece is worth. Plays only chapter 6 of a random run, one life, no shop, with that piece in hand
 // (2 of an item, tray or special coin, 1 of a charm); a+b gives both.
 //   node tools/sim/slots.js --configs "today;i3t2c3;i5t3c3" [--runs 24] [--to 10] [--budget 600] [--dur 3]
+// game = the Random run mode as built in dev/index.html, nothing patched (only with --random). The i/t/c setups are still the prototype.
 // i = item slots, t = tray slots, c = charm slots, today = the shipped rules with this same bot. Options after a colon:
 // "i3t2c3:o2" = two tray offers a shop (default 1), "x" = an obstacle stays on under a special tray, "p" = items in pairs, "d8" = trays last 8 deals.
 const { fork } = require('child_process');
 const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, peek, legalMoves, useful } = require('./play.js'), { score } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = 6, KINDS = { gold: [1, 5], safe: [2, 5], forge: [3, 8], echo: [4, 6], magnet: [5, 5] }; // chapter it's first sold, price
-const parse = s => { const m = /^i(\d+)t(\d+)c(\d+)(?::(.*))?$/.exec(s); if (!m) return { today: 1, i: 5, t: 0, c: 3, name: s };
+const parse = s => { if (s === 'game') return { game: 1, i: 3, t: 2, c: 3, offers: 0, name: s }; const m = /^i(\d+)t(\d+)c(\d+)(?::(.*))?$/.exec(s); if (!m) return { today: 1, i: 5, t: 0, c: 3, name: s };
   const o = m[4] || ''; return { i: +m[1], t: +m[2], c: +m[3], offers: +(/o(\d)/.exec(o)?.[1] || 1), stay: /x/.test(o), pairs: /p/.test(o), dur: +(/d(\d+)/.exec(o)?.[1] || 0), name: s }; };
 
 // number range and coins to make on the 4 levels, chapter by chapter
@@ -22,15 +23,19 @@ const CURVE = JSON.parse(process.env.CURVE || 'null') || [[1, 3, [1, 2, 4, 4]], 
 // the harder bosses wait, like Balatro's (--wild: any boss any time): from chapter 3, from chapter 5
 const LATER = { frost: 3, toll: 3, bees: 3, mason: 3, vise: 3, conductor: 5, weaver: 5 };
 const OBS = ['sticky', 'ice', 'wall', 'narrow', 'fd', 'lane', 'gate', 'mirror', 'decay', 'odd', 'even', 'low', 'disp'];
-function randomize(G, seed) { // the same bosses and obstacles for a seed, whatever the setup
+function plan(G, seed) { // the same bosses and obstacles for a seed, whatever the setup
   const rnd = seeded(seed * 6007 + 11), mix = a => { a = a.slice(); for (let i = a.length; i > 1;) { const j = Math.floor(rnd() * i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const all = mix(Object.keys(G.BOSS)), os = mix(OBS), bs = CURVE.map((_, n) => all.splice(process.env.WILD ? 0 : all.findIndex(b => (LATER[b] || 1) <= n + 1), 1)[0]);
+  return { bs, os };
+}
+function randomize(G, seed) {
+  const { bs, os } = plan(G, seed);
   G.CHAPS.length = 0; CURVE.forEach(([lo, hi, mk], n) => G.CHAPS.push({ a: 1, b: bs[n], o: n ? [os[n]] : [], r: [lo, hi], mk, lim: 8 }));
   for (const k in G.SHOPCH) G.SHOPCH[k] = 1;
 }
 
 function patches(c) {
-  if (c.today) return [];
+  if (c.today || c.game) return [];
   const p = [
     ['ITEMMAX=5,', `ITEMMAX=${c.i},`],
     ['const nk=chIdx(S.level)?', 'const nk=false?'],                                    // no permanent kinds…
@@ -42,8 +47,7 @@ function patches(c) {
     ['...it.slice(0,2)]', '...it.slice(0,1)]'],
   ];
   if (!c.stay) p.push(['for(const i of open()){const h=S.hz[i];\n    if(m[i])', 'for(const i of open()){const h=S.hz[i];\n    if(S.tt?.[i]){S.th=S.th.slice();S.th[i]=m[i]?{t:m[i],b:1,lv:0,n:m[i]===\'gate\'?1:0,d:0,v:m[i]===\'low\'?lowCap():0}:null;continue}\n    if(m[i])']);
-  if (!c.pairs) p.push(['itemN=()=>C.camp?TWO:1, two=k=>C.camp&&(SHOP[k][0]===\'Item\'||SHOP[k][0]===\'Coin\')', 'itemN=()=>1, two=k=>C.camp&&SHOP[k][0]===\'Coin\''],
-    ['for(let q=itemN();q--;)', 'for(let q=C.camp?TWO:1;q--;)'], ['itemsHeld()+TWO>ITEMMAX', 'itemsHeld()+1>ITEMMAX']);
+  if (!c.pairs) p.push(['itemN=()=>C.camp&&!C.run?TWO:1, two=k=>C.camp&&(SHOP[k][0]===\'Item\'&&!C.run||SHOP[k][0]===\'Coin\')', 'itemN=()=>1, two=k=>C.camp&&SHOP[k][0]===\'Coin\'']);
   return p;
 }
 
@@ -83,11 +87,12 @@ function shopping(G, c, j, st) {
   for (let round = 0; ; round++) {
     const off = c.today ? [] : pool.slice().sort(() => rnd() - .5).slice(0, c.offers);
     let blockedI = 0, blockedT = 0, blockedC = 0;
-    const buy = k => { const n = S.shop.offers.indexOf(k); if (n < 0 || S.shop.sold.includes(n) || S.cash - G.cost(k) < keep) return; const kind = G.SHOP[k][0];
+    const buy = k => { const n = S.shop.offers.indexOf(k); if (n < 0 || S.shop.sold.includes(n) || S.cash - G.cost(k) < keep) return; const kind = G.offerOf(k)[0];
+      if (kind === 'Tray' && G.traysFull()) { blockedT = 1; return; }
       if (kind === 'Item' && G.itemsHeld() + (c.today || c.pairs ? 2 : 1) > c.i) { blockedI = 1; return; }
       if (kind === 'Charm' && S.charms.length >= c.c) { blockedC = 1; return; }
       if (G.doBuy(n)) st.bought[kind] = (st.bought[kind] || 0) + 1; };
-    const trays = () => { for (const k of off) { if (S.cash - KINDS[k][1] < keep) continue; if ((S.tb || []).length >= c.t) { blockedT = 1; continue; } S.cash -= KINDS[k][1]; S.tb = [...(S.tb || []), k]; st.bought.Tray = (st.bought.Tray || 0) + 1; } };
+    const trays = () => { if (c.game) return G.S.shop.offers.filter(G.trayKey).forEach(buy); for (const k of off) { if (S.cash - KINDS[k][1] < keep) continue; if ((S.tb || []).length >= c.t) { blockedT = 1; continue; } S.cash -= KINDS[k][1]; S.tb = [...(S.tb || []), k]; st.bought.Tray = (st.bought.Tray || 0) + 1; } };
     buy('parx'); LAST.filter(k => G.SHOP[k][0] === 'Charm').forEach(buy); trays(); ITEM.filter(k => k !== 'torch' || taughtIce(G, j)).forEach(buy); LAST.forEach(buy);
     if (!round) { st.fullI += blockedI; st.fullT += blockedT; st.fullC += blockedC; }
     const room = G.itemsHeld() < c.i || !c.today && (S.tb || []).length < c.t || S.charms.length < c.c;
@@ -110,22 +115,30 @@ function maybePlace(G, c, dur, st) {
     if (v > bs) { bs = v; b = [k, i]; }
   }
   if (!b) return;
+  if (c.game) { if (!G.doPlace(...b)) throw Error('placement refused'); st.used[b[0]] = (st.used[b[0]] || 0) + 1; st.place++; return; }
   const [k, i] = b, at = held.indexOf(k); S.tb = held.filter((_, q) => q !== at);
   S.ench = S.ench.slice(); S.ench[i] = k; S.tt[i] = dur; if (!c.stay) { S.th[i] = S.hz[i]; S.hz[i] = null; }
   st.used[k] = (st.used[k] || 0) + 1; st.place++;
 }
 function afterAct(G, c, isDeal) {
-  const S = G.S; if (!S.tt) return;
+  const S = G.S; if (!S.tt || c.game) return;
   for (const i of G.open()) if (S.tt[i]) {
     if (!c.stay && S.hz[i]) { S.th[i] = S.hz[i]; S.hz[i] = null; } // an obstacle that lands on it waits
     if (isDeal && !--S.tt[i]) { S.ench[i] = ''; if (!c.stay) { S.hz[i] = S.th[i]; S.th[i] = null; } }
   }
 }
 
+// the built mode must never break its own rules
+function check(G) { const S = G.S, bad = m => { throw Error('run state: ' + m); };
+  if (S.tb.length > 2 || G.itemsHeld() > 3 || S.charms.length > 3) bad('too many held');
+  if (new Set(S.rn.map(x => x.b)).size !== 8 || S.rn.some((x, n) => (G.RUNLATER[x.b] || 1) > n + 1)) bad('bosses');
+  for (let i = 0; i < G.N; i++) { if (!!S.ench[i] !== S.tt[i] > 0) bad(`tray ${i}: ${S.ench[i]} with ${S.tt[i]} deals`); if (S.tt[i] > 3 || S.th[i] && !S.tt[i] || S.tt[i] && S.hz[i]) bad('obstacle on a special tray'); if (S.slots[i].length > G.CAP) bad('overfull'); } }
+
 function runJob(j) {
-  const c = parse(j.c), cfg = { ...loadRules().modeCfg('campaign'), vow: {} }, G = loadRules({ seed: j.s, cfg, patches: patches(c) });
-  if (j.random) randomize(G, j.s);
-  G.newState(); settle(G);
+  const c = parse(j.c), cfg = { ...loadRules().modeCfg(c.game ? 'run' : 'campaign'), vow: {} }, G = loadRules({ seed: j.s, cfg, patches: patches(c) });
+  if (j.random && !c.game) randomize(G, j.s);
+  G.newState(); if (c.game) { check(G); const p = plan(G, j.s); G.S.rn = p.bs.map((b, n) => ({ b, o: n ? p.os[n] : '' })); } // its own draw is checked, then swapped for the one the other setups get
+  settle(G);
   const st = { shops: 0, fullI: 0, fullT: 0, fullC: 0, bought: {}, used: {}, place: 0, items: 0, boostMerges: 0 }, recs = [];
   const rec = () => ({ ch: G.chIdx(G.S.level), att: 1, forced: 0 }), place = () => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
   if (j.gift) {
@@ -139,6 +152,8 @@ function runJob(j) {
   for (;;) {
     settle(G); afterAct(G, c, false);
     const S = G.S;
+    if (c.game) check(G);
+    if (c.game && S.won) { cur.boss = G.chap(S.level).b; cur.ob = G.chap(S.level).o[0]; cur.cash = S.cash; recs.push(cur); break; }
     if (S.shop) { shopping(G, c, j, st); if (G.S.shop.bt) G.campGo(); else G.S.shop = null; place(); continue; }
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     let lost = G.isOver(), a = null;

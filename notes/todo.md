@@ -2,6 +2,12 @@
 
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
+## Built, waiting for Matt to play (Dec 24 2026)
+- [ ] **Random run**, dev only: Menu → Modes → Random run. 8 chapters, one life, random bosses and obstacles, special trays bought and placed for 3 deals, Echo and Spring as one. Then note:
+  - Does one life feel fair? The bot finishes about 1 run in 7.
+  - Are 3 deals long enough for a special tray?
+  - The Weaver ends about half the bot's fights. Fun, or a wall?
+
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
 - **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.

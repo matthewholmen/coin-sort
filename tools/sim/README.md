@@ -57,6 +57,7 @@ All bots buy from the shop with the same priority list, so shop changes compare 
 Prototype of temporary special trays, slots per type and random one-life runs, as patches on the real rules. See its header; results are in `notes/sim-results.md`.
 - `node tools/sim/slots.js --configs "today;i3t2c3" --runs 24 --to 10`: the campaign, with retries.
 - `node tools/sim/slots.js --random --configs "i3t2c3;i5t4c5:o2" --runs 60`: random runs, one life (about a second a run).
+- `node tools/sim/slots.js --random --configs "i3t2c3;game"`: `game` is the Random run mode as built, on the same draws as the prototype.
 - `node tools/sim/slots.js --gifts "none;dyna;forge" --at 8 --runs 72`: what one piece is worth.
 
 ## gap.js: do decisions matter?

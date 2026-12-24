@@ -59,6 +59,16 @@ Reader = someone who has never played a game like this, on a phone: plain words,
 - States to check when changing the flow: S.pick waiting, `S.won===1` card, reload inside the shop.
 - **Special trays wear a badge** (Matt's pick from `sketches/tray-cues.html`): `badge(k)`, a round cream badge with the kind's icon on the corner nearest the viewer. It replaced the name printed on the side; that side now only carries obstacle names, ON FIRE, WILD and Bank's next pay. `enchSays(k)` = "Name: rule", shown in the hint when you pick a pile up from one and as a toast when you tap an empty one (keep both within 2 lines at 320px). Drawn after `pit()`, so it stays whole when a tray sinks; dots on the short side move over for it.
 
+## Random run (Dec 24 2026) — dev only (`MODES.run`, `C.run`), Menu → Modes. Where this disagrees with any section, this wins for that mode
+The Balatro-like run simmed on Dec 22–23, built as its own mode. Not shipped: live still forces the campaign. `C.camp` is on too, so it uses the campaign's screen and levels; look for `C.run` where it differs. Rules in the `Random run` block, one place to tune: `RUNP` (slots, deals a tray lasts), `RUNC` (numbers and goals per chapter), `RUNLIM`, `RUNLATER` (earliest chapter for hard bosses), `RUNOBS`, `RUNTRAY` (kinds and prices).
+- 8 chapters, one life, no checkpoint (`S.ck` null), no endless. `S.rn` = the run's draw `[{b,o}…]`; read it through `chap()`, never `CHAPS`. After the last boss `S.won` stays 1 and the win card's only way on is a new run.
+- **Special trays are bought, held and placed**: `S.tb` held (2 slots), `S.tt[i]` deals left (dots on the tray; −1 = goes with the merge that deal just completed), `S.th[i]` the obstacle waiting underneath, boss layouts included (`bossSet()`). `doPlace()`, `trayTick()`, `trayEnd()`. Keys for the shop and slots are `tr_<kind>` (`trayKey()`). None are permanent; chapter 1's level 3 hands you a Gold one. `isOver()` waits if a held tray could free the board (`trayHelps()`).
+- **Echo and Spring are one kind, with Echo's rule**: Spring isn't sold here. It still exists in the other modes.
+- 3 items (sold singly), 3 charms. Shop: two that last, one special tray, one item.
+- **Own save**: `coinsort.runsave` (`cp:2`), records in `coinsort.runbest`. Going between it and the campaign from Modes keeps both games.
+- Sim: `node tools/sim/slots.js --random --configs "i3t2c3;game"`; `game` = the built mode, checked for broken state at every step. A field added to `S` that a move changes also needs copying in `play.js` `clone`.
+- CSS: `.tr` is a settings row; the tray slots under the board are `.spt`.
+
 ## The tray is the sign (Dec 22 2026) — where this disagrees with any section, this wins
 Matt's picks over six rounds of mock-ups (`notes/tray-legibility.md`, `sketches/tray-calmer.html`, `sketches/sticky.html`). The tray itself shows its rule: no corner badges, no printed names where the shape says it, no arrows between trays. He found busier versions much worse, so add nothing that isn't needed.
 - **Base** `TRAY` = 22 units tall. Coins are drawn at 95% (`CS`) so every tray shows a rim: anything that touches the coins (straps, cracks, blocks) goes in the same `CS` group. Trays you can't use sink halfway (11), so you can still tell what they are.
