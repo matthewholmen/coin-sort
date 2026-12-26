@@ -17,6 +17,8 @@ Matt: 3x3 is definitely better than 4x4 (dropped), and he wanted to see how the 
 `node tools/room-app.js` turns the sketch into `room/`: its own home-screen app "Turning Room" with its own icon (serpent and gems) and saves. Pages would serve it at `/tenfold/room/`; nothing in the game links to it, and the game's offline worker leaves it alone. Needs a connection (no offline copy). Rerun after changing the sketch.
 Numbers were cut by about a third the same day (Matt: "feel huge").
 
+**Hide walls** (Matt, Dec 25 2026): button in the Trays sheet, both looks, remembered (`coinsort.roomwalls`). Takes the torches and wall art with it.
+
 ## More room, easier to scan (Dec 25 2026, both looks)
 Matt liked the temple and asked for more space or better legibility.
 - **Camera at 50°** instead of true isometric 35° (`KY`, `KZ`) and **spots 1.14 apart** (`GAP`). At that gap a column of piles never covers the column beside it, and a full pile covers only the lower part of the one straight behind. The gap does most of the work: a higher camera alone gave 48% → 54%.

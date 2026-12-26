@@ -63,7 +63,7 @@ dialog p{margin:6px 0 10px;font-size:15px}
   <div class="row low"><button id="undo">Undo</button><button id="low" aria-pressed="false">Lower piles</button><button id="again">New game</button></div>
 </footer>
 <dialog id="sheet" aria-labelledby="st">
-  <div class="row"><h2 id="st">Trays</h2><button id="close">Close</button></div>
+  <div class="row"><h2 id="st">Trays</h2><button id="walls">Hide walls</button><button id="close">Close</button></div>
   <p>See a whole set at once. This starts a new game.</p>
   <div class="sets"><button id="set0">Special trays</button><button id="set1">Obstacles 1</button><button id="set2">Obstacles 2</button></div>
   <h3>Special trays</h3><p>Pick one, then tap a spot to put it there.</p><div class="kinds" id="ke"></div>
@@ -1535,6 +1535,7 @@ function iceBlock(x,y,z,H,left){
     for(let q=left;q<3;q++){const a=q===2?.35:.75;f.path(()=>{g.moveTo(a,h);g.lineTo(a-.08,h*.7);g.lineTo(a+.07,h*.5);g.lineTo(a-.05,h*.22);g.moveTo(a+.07,h*.5);g.lineTo(a+.2,h*.38)},0,2)}});g.globalAlpha=1}
 
 // ---- the board on screen
+let walls=true;try{walls=localStorage.getItem('coinsort.roomwalls')!=='off'}catch{}
 let low=false,hk=1; // hk: how tall piles are drawn (1, or much less while they're lowered)
 let undo=null,held=-1,fly=[],mg=null,pop={},shake={},feed={},sink=Array(9).fill(0),lift=0,turnTo=null,raf=0,last=0,put=null;
 const S=()=>G.S;
@@ -1552,7 +1553,7 @@ function closed(i){
 function room(){
   const s=S(),n=SIZE*GAP,h=n/2,[fl,wa]=ROOMS[G.tierOf(s.level)[0]%ROOMS.length];
   box({x:0,y:0,hx:h,hy:h},-.16,0,C[fl]);
-  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(c>=-.001)return;
+  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001)return;
     const t=[-s[1],s[0]],lit=((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2,o=[s[0]*h-t[0]*h,s[1]*h-t[1]*h,0],e=[s[0]*h+t[0]*h,s[1]*h+t[1]*h],Q=[P(...o),P(...e,0),P(...e,HIGH),P(o[0],o[1],HIGH)];
     poly(Q,mix(C[wa][2],C[wa][1],Math.max(0,Math.min(1,lit))),0);plane(o,[t[0],t[1],0],[0,0,1],f=>{f.line(0,.12,n,.12);DECOR[k](f,n)});poly(Q)});
   const mir=new Set;s.hz.forEach((h,i)=>{if(h?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
@@ -1625,7 +1626,7 @@ const TEMPLE={
     box({x:0,y:0,hx:h,hy:h},low1,0,F,(k,f)=>{for(let j=1;j<6;j++)f.line(j/6,0,j/6,1,.8);for(let j=0;j<6;j++)f.path(()=>{const a=(j+.5)/6;j%2?g.arc(a,.5,.022,0,7):(g.moveTo(a-.03,.3),g.lineTo(a,.7),g.lineTo(a+.03,.3))},0,1)});
     // walls: broken along the top, with torches
     const fires=[];
-    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(c>=-.001)return;
+    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001)return;
       const t=[-s[1],s[0]],lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),at=(u,z,o=0)=>P(s[0]*(h+o)+t[0]*(u-h),s[1]*(h+o)+t[1]*(u-h),z),
         H=[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map(z=>z-.35),sg=n/6,e=[];
       H.forEach((z,j)=>{e.push([j*sg,z],[(j+1)*sg,z])});
@@ -1865,7 +1866,10 @@ const tile=(k,to)=>{const b=document.createElement('button');b.id='k-'+(k||'plai
 $('kinds').onclick=()=>{if(!$('ke').children.length){ES.forEach(k=>tile(k,'ke'));HS.forEach(k=>tile(k,'kh'));tile('','kh')}$('sheet').showModal();$('sheet').scrollTop=0};
 $('close').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
 addEventListener('keydown',e=>{if($('sheet').open)return;if(e.key==='ArrowLeft')turn(1);else if(e.key==='ArrowRight')turn(-1);else if(e.key==='Escape'){held=-1;put=null;go()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();deal()}});
-function size(){W=cv.clientWidth;H=cv.clientHeight;const dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const w=SIZE*GAP*Math.SQRT2,all=w*KY+(HIGH+.2)*KZ;S1=Math.min((W-12)/w,(H-12)/all,130);ox=W/2;oy=(H-all*S1)/2+(HIGH*KZ+w*KY/2)*S1;go()}
+function size(){const top=walls?HIGH:1.85; // without walls: just room for a gate at the back
+  W=cv.clientWidth;H=cv.clientHeight;const dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const w=SIZE*GAP*Math.SQRT2,all=w*KY+(top+.2)*KZ;S1=Math.min((W-12)/w,(H-12)/all,130);ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;go()}
+const wallText=()=>$('walls').textContent=walls?'Hide walls':'Show walls';wallText();
+$('walls').onclick=()=>{walls=!walls;try{localStorage.setItem('coinsort.roomwalls',walls?'on':'off')}catch{}wallText();$('sheet').close();size()};
 $('look').onclick=()=>{setLook(!temple);if(S().slots&&held<0)say(IDLE);go()};
 let look0='temple';try{look0=localStorage.getItem('coinsort.roomlook')||look0}catch{}setLook(look0==='temple');
 let old=null;try{old=JSON.parse(localStorage.getItem('coinsort.room2'))}catch{}
