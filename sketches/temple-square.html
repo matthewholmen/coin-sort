@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temple board</title>
+<meta name="claude:search" content="Playable side-by-side art sketch for an isometric coin-sorting puzzle game set in a crumbling temple: an illustrated version and a moonlit retro pixel art version of the same board. Cut gems on stone altars, vines, spikes, a fire pit, a stone guardian. A move on one board plays on both; ten matching gems merge.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1d1020;--bg:#1c1326;--far:#2a1c38;--far2:#352445;--floor:#4b3a50;--floor2:#524058;--floor3:#443449;--joint:#2f2236;
+--top:#c4ae93;--right:#a08a77;--left:#665262;--chip:#dcc8aa;--cut:#7a6470;--shade:#22162b;--moss:#6f9c3c;--moss2:#47702f;--vine:#5d9a3a;--leaf:#83c04a;--leaf2:#4e8a3c;--text:#ffeccb;--glow:.6}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:400 16px/1.4 Skranji,"Trebuchet MS",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+main{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:10px;background:#0c0716}
+figure{margin:0;flex:0 1 calc((100dvh - 96px)*.5532);display:flex;flex-direction:column;max-height:100%}
+figcaption{text-align:center;height:30px;line-height:30px;font-size:16px}
+.crop{overflow:hidden;aspect-ratio:390/705;position:relative}
+#p{position:absolute;inset:0;margin:auto;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}
+main[data-view=ink] #fp,main[data-view=pixel] #fi{display:none}
+#v{width:100%;height:100%;display:block;overflow:visible;user-select:none;-webkit-user-select:none}
+nav{position:relative;display:flex;gap:8px;justify-content:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--ink)}
+nav button{font:inherit;color:#ffeccb;background:none;border:2px solid #7b5c62;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer}
+nav button[aria-pressed=true]{background:#ffc53a;border-color:#ffc53a;color:#2a1520}
+:focus{outline:none}nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}.hit:focus-visible{stroke:#fff;stroke-width:2}
+text{font-family:Skranji,"Trebuchet MS",sans-serif;font-weight:700}
+.t{cursor:pointer}
+.fl{animation:fl .7s ease-in-out infinite alternate}.tw{animation:tw 2.8s ease-in-out infinite}.eye{animation:bl 4.5s infinite}
+.lift{animation:up .16s ease-out both}.fly{animation:fly .34s cubic-bezier(.3,.6,.3,1) both}.drop{animation:drop .34s cubic-bezier(.4,0,.7,1) both}
+.no{animation:no .3s}.jab{animation:jab .45s ease-out}.hot{animation:hot .5s ease-in both}.sh{animation:sh .75s ease-out both}.puls{animation:puls 1.6s ease-in-out infinite alternate}
+.emb{animation:emb 3.4s linear infinite}
+@keyframes fl{from{transform:scale(.92,.86) skewX(-5deg)}to{transform:scale(1.06,1.1) skewX(6deg)}}
+@keyframes tw{0%,62%,100%{transform:scale(0) rotate(0)}80%{transform:scale(1) rotate(45deg)}}
+@keyframes bl{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.05)}}
+@keyframes up{from{transform:none}to{transform:translateY(-15px)}}
+@keyframes fly{from{transform:translate(var(--dx),var(--dy))}}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}30%{opacity:1}}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes jab{30%{transform:translateY(-9px)}}
+@keyframes hot{60%{filter:brightness(1.9)}to{filter:brightness(3);opacity:0}}
+@keyframes sh{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.2);opacity:0}}
+@keyframes puls{from{opacity:.55}to{opacity:1}}
+@keyframes emb{from{transform:none;opacity:1}to{transform:translate(14px,-90px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.tw,.sh{display:none}}
+</style></head><body>
+<main data-view="both"><figure id="fi"><figcaption>Illustrated</figcaption><div class="crop"><svg id="v" viewBox="0 0 390 705" role="group" aria-label="Temple board"><g id="scene"></g><g id="head"></g><g id="board"></g><g id="fx" pointer-events="none"></g><g id="front"></g></svg></div></figure>
+<figure id="fp"><figcaption>Pixel</figcaption><div class="crop"><canvas id="p" width="208" height="376" role="img" aria-label="Pixel version of the same board. Keys Q to C pick altars, Space deals"></canvas></div></figure></main>
+<nav><button id="both" aria-pressed="true">Both</button><button id="ink" aria-pressed="false">Illustrated</button><button id="pixel" aria-pressed="false">Pixel</button><button id="again">Restart</button></nav>
+<script>{
+const $=i=>document.getElementById(i), INK='var(--ink)';
+const WD=136/3,HC=160/3,L=88,T=8.8,H=22,SC=.93,COLW=123,ROWH=126; // the game's own tray and coin sizes
+const P=(x,y,z=0)=>[.866*(x-y),.5*(x+y)-z], f=n=>n.toFixed(1);
+let seed=1;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
+const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+const pts=a=>a.map(p=>P(...p).map(f).join()).join(' ');
+const poly=(a,c,w=1.5,q='')=>`<polygon points="${pts(a)}" fill="${c}" ${w?`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`:''} ${q}/>`;
+const line=(a,c,w,q='')=>`<polyline points="${pts(a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${q}/>`;
+const shape=(d,c,w=1.6,q='')=>`<path d="${d}" fill="${c}" ${w?`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`:''} ${q}/>`;
+const put=(x,y,g,q='')=>`<g transform="translate(${f(x)} ${f(y)}) ${q}">${g}</g>`;
+
+// ── gems: an eight-sided slab with a cut front edge. Same outline for all, so piles still read by colour
+const GEM=['','#ff1f3d','#1470ff','#ffb000','#00c264','#a53dff','#ff5cb4','#12cfe0'], HI=['','#ff9a7a','#6fe0ff','#fff27a','#a4ff8a','#ff9cf4','#ffd0c0','#c8fff0'], LO=['','#7a0038','#1a0f8c','#c23c00','#00505e','#3d0a96','#a01080','#065a9c'];
+const oct=(m,c)=>[[m+c,HC-m],[WD-m-c,HC-m],[WD-m,HC-m-c],[WD-m,m+c],[WD-m-c,m],[m+c,m],[m,m+c],[m,HC-m-c]]; // from top right, round by the left
+const LIT=[.62,.38,-.12,-.4,-.55,-.42,.12,.5], O1=oct(0,11), O2=oct(8,8);
+const tone=(c,k)=>{const v=GEM.indexOf(c);return k>.55?mix(HI[v],'#ffffff',.45):k>0?mix(c,HI[v],Math.min(1,k*1.7)):mix(c,LO[v],Math.min(1,-k*1.6))};
+function gem(v,j,front){
+  const c=GEM[v],x0=j*T,x1=x0+T,xg=x1-3.4,at=(p,x)=>[x,p[0],p[1]];let s='';
+  for(const [i,k] of [[0,.3],[1,.08],[2,-.32]])s+=poly([at(O1[i],x0),at(O1[i+1],x0),at(O1[i+1],xg),at(O1[i],xg)],tone(c,k),1);
+  for(let i=0;i<8;i++)if(front||i<3||i===7)s+=poly([at(O1[i],xg),at(O1[(i+1)%8],xg),at(O2[(i+1)%8],x1),at(O2[i],x1)],tone(c,LIT[i]),.7);
+  if(front){
+    s+=poly(O2.map(p=>at(p,x1)),c,.9)+poly([[WD-8,HC-26],[WD-8,HC-16],[WD-16,HC-8],[18,HC-8]].map(p=>at(p,x1)),HI[v],0,'opacity=".5"');
+    const [x,y]=P(x1,WD/2,HC/2);
+    s+=`<text transform="matrix(.866 -.5 0 1 ${f(x)} ${f(y)})" y="10" text-anchor="middle" font-size="29" fill="#fff" stroke="${tone(c,-.78)}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${v}</text>`}
+  return s+poly(O1.map(p=>at(p,xg)),'none',front?1.6:1)}
+// a flat gem, seen from the front (guardian's teeth, eyes and brow)
+function flatGem(v,r,n){const c=GEM[v],o=(k)=>[...Array(8)].map((_,i)=>{const a=(i*45-67.5)*Math.PI/180;return[Math.cos(a)*r*k,Math.sin(a)*r*k]}),a=o(1),b=o(.62);
+  return a.map((p,i)=>`<polygon points="${[p,a[(i+1)%8],b[(i+1)%8],b[i]].map(q=>q.map(f)).join(' ')}" fill="${tone(c,[.25,-.1,-.4,-.5,-.3,.1,.5,.62][i])}"/>`).join('')+`<polygon points="${b.map(q=>q.map(f)).join(' ')}" fill="${c}"/><polygon points="${a.map(q=>q.map(f)).join(' ')}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`
+    +(n?`<text y="${r*.36}" text-anchor="middle" font-size="${r}" fill="#fff" stroke="${tone(c,-.78)}" stroke-width="3.6" paint-order="stroke">${n}</text>`:'')}
+const star=(x,y,r,d=0)=>put(x,y,`<g class="tw" style="animation-delay:${-d}s"><path d="M0 ${-r}Q${r*.14} ${-r*.14} ${r} 0Q${r*.14} ${r*.14} 0 ${r}Q${-r*.14} ${r*.14} ${-r} 0Q${-r*.14} ${-r*.14} 0 ${-r}" fill="#fff"/></g>`);
+
+// ── vines: a smooth stem through any points, with leaves along it
+function vine(p,{w=3.4,n=5,s=1,flip=0}={}){ // p = screen points
+  let d=`M${f(p[0][0])} ${f(p[0][1])}`;const at=[];
+  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c,h=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],k=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];
+    d+=`C${[...h,...k,...c].map(f).join(' ')}`;
+    for(let t=0;t<1;t+=.1){const u=1-t,z=q=>u*u*u*b[q]+3*u*u*t*h[q]+3*u*t*t*k[q]+t*t*t*c[q];at.push([z(0),z(1)])}}
+  let g=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+2.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--vine)" stroke-width="${w}" stroke-linecap="round"/>`;
+  for(let i=0;i<n;i++){const k=Math.min(at.length-2,Math.floor((i+.6)/n*at.length)),a=at[k],b=at[k+1],q=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+((i+flip)%2?-62:62)+R(-14,14);g+=leaf(a[0],a[1],q,s*R(.8,1.15))}
+  return g}
+const leaf=(x,y,a,s=1)=>put(x,y,shape('M0 0C1-6 8-7 14-1C9 5 3 5 0 0','var(--leaf)',1.3/s)+`<path d="M0 0C3 5 9 5 14-1L2 0" fill="var(--leaf2)"/>`,`rotate(${f(a)}) scale(${f(s)})`);
+const V=(a,q)=>vine(a.map(p=>P(...p)),q);
+const blade=(x,y,a,s,c='var(--far)',c2='var(--far2)')=>put(x,y,`<path d="M0 0C-16-26-15-62 0-92C15-62 16-26 0 0" fill="${c}"/><path d="M0-4C-16-30-13-62 0-92Z" fill="${c2}"/>`,`rotate(${a}) scale(${s})`);
+
+// ── flames and other hot things
+const flame=(x,y,s,d=0)=>put(x,y,`<g class="fl" style="animation-delay:${-d}s"><path d="M0 0C-12 0-14-11-9-20C-7-16-5-15-4-17C-5-28 1-35 3-42C5-31 13-25 12-12C12-4 8 0 0 0" fill="#ff5a1f" stroke="${INK}" stroke-width="${1.5/s}" stroke-linejoin="round"/><path d="M0-1C-7-1-9-8-5-14C-3-11-1-12 0-15C1-20 2-22 3-26C5-18 8-15 7-8C7-3 4-1 0-1" fill="#ffb01f"/><path d="M1-2C-4-2-4-7-1-11C1-9 2-12 3-14C5-9 5-3 1-2" fill="#fff0a0"/></g>`,`scale(${s})`);
+const glow=(x,y,r,k=1)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${r}" ry="${r*.62}" fill="url(#gl)" style="opacity:calc(var(--glow)*${k})" class="puls"/>`;
+
+// ── altars
+const ST={top:'var(--top)',right:'var(--right)',left:'var(--left)',chip:'var(--chip)',cut:'var(--cut)'};
+const GO={top:'#ffe063',right:'#ffc01f',left:'#d07f10',chip:'#fff3b0',cut:'#a85c0a'};
+const BA={top:'#54404f',right:'#443040',left:'#2c1c2c',chip:'#75596a',cut:'#ff6a1f'};
+const block=(x0,x1,y0,y1,z0,z1,c)=>poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],c.left)+poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c.right)+poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c.top);
+const X=L+5,Y=WD+5,CAP=9;
+function altar(c,{bites=[],corner,crack,plain}={}){
+  let g=block(-1,L+1,-1,WD+1,-H,-CAP,c);
+  for(let x=5;x<L-8;x+=15)g+=line([[x,WD+1,-19],[x,WD+1,-12.5],[x+9,WD+1,-12.5],[x+9,WD+1,-17],[x+5,WD+1,-17]],c.cut,1.7); // carved key pattern
+  for(let y=6;y<WD-6;y+=15)g+=line([[L+1,y+9,-19],[L+1,y+9,-12.5],[L+1,y,-12.5],[L+1,y,-17],[L+1,y+4,-17]],c.cut,1.7);
+  g+=block(-5,X,-5,Y,-CAP,0,c);
+  g+=line([[-3,Y-1.7,0],[X-1.7,Y-1.7,0],[X-1.7,-3,0]],c.chip,1.3);
+  if(c===ST){for(const x of [22,51,74])g+=line([[x,Y,-1],[x+R(-1,1),Y,-CAP]],INK,1.2,'opacity=".6"');g+=poly([[-1,WD+1,-H],[R(8,14),WD+1,-H],[R(4,7),WD+1,-H+6],[-1,WD+1,-H+R(8,11)]],'var(--shade)',1.2)}
+  for(const [e,a,w,d] of bites.map(([e,a,w,d])=>[e,a,w*1.25,d*1.35])){const q=(u,v,z)=>e==='l'?[u,Y-v,z]:[X-v,u,z]; // a chip out of the long (l) or short (s) edge
+    g+=poly([q(a,0,0),q(a+w*.25,d,0),q(a+w*.6,d*.6,0),q(a+w,0,0),q(a+w*.8,0,-5),q(a+w*.45,0,-8),q(a+w*.15,0,-4)],c.cut,1.3)+poly([q(a+w*.25,d,0),q(a+w*.6,d*.6,0),q(a+w,0,0),q(a+w*.5,0,-3)],c.chip,0)}
+  if(corner){const w=corner;g+=poly([[X-w,Y,0],[X-w*.7,Y-w*.45,0],[X-w*.3,Y-w*.5,0],[X,Y-w,0],[X,Y-w*.7,-7],[X,Y,-12],[X-w*.6,Y,-8]],c.cut,1.4)+poly([[X-w*.7,Y-w*.45,0],[X-w*.3,Y-w*.5,0],[X,Y-w,0],[X,Y-w*.5,-6],[X-w*.4,Y,-5]],c.chip,0)}
+  if(crack)for(const a of crack)g+=line(a,c===BA?'#ff7a1f':INK,c===BA?2:1.4);
+  return g}
+// moss along the long edge, dripping down the side
+function moss(a,b){const top=[],drip=[];for(let x=a;x<=b;x+=5){top.push([x,Y-(x===a?0:R(3,9)),0]);drip.push([x,Y,-R(1,x===a?2:9)])}top.push([b+3,Y,0]);
+  return poly([...top,...drip.slice().reverse()],'var(--moss2)',1.2)+poly([...top,[b,Y,-1],[a,Y,-1]],'var(--moss)',0)}
+const rock=(x,y,s)=>{const [a,b]=P(x,y,-H);return put(a,b,shape('M-9 2L-6-7L2-9L9-3L8 4L-2 7Z','var(--left)',1.5/s)+`<path d="M-6-7L2-9L9-3L1-1Z" fill="var(--top)"/><path d="M1-1L9-3L8 4L0 6Z" fill="var(--right)"/>`,`scale(${s})`)};
+const tuft=(x,y,s=1)=>{const [a,b]=P(x,y,-H);return put(a,b,shape('M-7 2L-9-8L-3-2L-1-13L3-3L9-9L7 2Z','var(--moss)',1.3/s),`scale(${s})`)};
+const coinF=(x,y)=>`<ellipse cx="${x}" cy="${y+2.4}" rx="7" ry="4" fill="#b86a0c" stroke="${INK}" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#ffd23a" stroke="${INK}" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="1.9" fill="none" stroke="#c97c10" stroke-width="1.1"/>`;
+function spike(x,y,h){const [a,b]=P(x,y,0);return `<ellipse cx="${f(a)}" cy="${f(b)}" rx="6.6" ry="3.8" fill="${INK}"/>`+put(a,b,`<g class="sp">${shape(`M-4.600 0Q0 3.400 4.600 0L0 ${-h}Z`,'#8893a8',1.4)}<path d="M.8 1.500L4 .2L.2 ${-h+3}Z" fill="#f2f6fb"/></g>`)}
+
+// k: '' plain, gold, fire, spikes, vines, pit. Each returns what lies under the gems, and what goes over them
+const ART={
+  0:()=>[altar(ST,{bites:[['l',58,16,7],['s',8,12,6]],crack:[[[70,Y,0],[62,34,0],[66,22,0],[58,8,0]]]})+moss(2,34)+V([[92,Y+14,-H],[70,Y+9,-16],[78,Y+2,-6],[72,WD,1],[82,30,1],[76,16,1],[86,4,1]],{n:7,s:.8})+tuft(20,Y+7)],
+  1:()=>[altar(ST,{corner:27,bites:[['l',14,13,6]],crack:[[[80,36,0],[66,30,0],[60,18,0],[48,14,0]],[[24,Y,-6],[27,Y,-9]]]})+rock(L+16,Y-4,.62)+rock(L+2,Y+13,.8)+tuft(4,Y+8,.9)],
+  2:()=>[altar(GO)+poly([[60,-5,0],[72,-5,0],[42,Y,0],[30,Y,0]],'#fff6bd',0,'opacity=".75"')+poly([[78,-5,0],[82,-5,0],[52,Y,0],[48,Y,0]],'#fff6bd',0,'opacity=".75"')
+      +[[-30,75],[-18,83],[-22,76],[-8,87],[-6,81]].map(p=>coinF(...p)).join(''),star(...P(X,Y,0),13)+star(...P(20,Y,-8),8,1.2)+star(...P(70,2,0),9,2)],
+  3:()=>{let g=altar(BA,{crack:[[[18,Y,0],[23,Y,-6],[20,WD+1,-14],[26,WD+1,-22]],[[62,Y,0],[58,Y,-8],[64,WD+1,-15],[60,WD+1,-21]],[[X,28,0],[X,24,-7],[L+1,29,-15]]]});
+      g+=poly([[0,0,0],[L,0,0],[L,WD,0],[0,WD,0]],'#ff7a1c')+poly([[0,0,0],[L,0,0],[L,0,-8],[8,8,-8],[8,WD,0],[0,WD,0]],'#a3240f',0)+poly([[26,14,0],[L-4,12,0],[L-6,WD-6,0],[30,WD-8,0]],'#ffd23a',0,'class="puls"');
+      for(let x=10;x<L;x+=13)g+=line([[x,0,0],[x,WD,0]],INK,5)+line([[x,0,.8],[x,WD,.8]],BA.chip,1.6);
+      return [g+[[10,-3,1.25],[34,-3,1.1],[56,0,.95],[80,2,.8]].map(([x,y,s],i)=>flame(...P(x,y),s,i*.23)).join(''),[[8,Y-2,.5],[30,Y-2,.6],[56,Y-2,.62],[80,Y-3,.7],[X-2,24,.58],[X-3,4,.7]].map(([x,y,s],i)=>flame(...P(x,y),s,i*.31)).join('')+[[30,10],[66,30],[50,4]].map(([x,y],i)=>{const p=P(x,y,20);return `<circle class="emb" style="animation-delay:${-i*1.1}s" cx="${f(p[0])}" cy="${f(p[1])}" r="1.8" fill="#ffc53a"/>`}).join('')]},
+  4:()=>[altar(ST,{bites:[['l',30,20,9],['s',20,14,7]],crack:[[[38,Y-9,0],[44,30,0],[36,20,0],[42,8,0],[36,-5,0]],[[44,30,0],[58,26,0],[66,30,0]],[[41,Y,-8],[43,WD+1,-15],[39,WD+1,-22]]]})+moss(58,82)+V([[-14,Y-6,-H],[-5,Y+3,-12],[6,Y+2,-4],[10,WD-4,1],[2,24,1],[16,12,1],[10,0,1]],{n:7,s:.8,flip:1})+rock(48,Y+12,.7)],
+  5:()=>[altar(ST,{bites:[['l',8,14,6]]})+poly([[49,2,0],[L,2,0],[L,WD-2,0],[49,WD-2,0]],'var(--cut)',1.2)+tuft(12,Y+8,.8),[56,68,80].map((x,i)=>[8,WD/2,WD-8].map((y,j)=>spike(x,y,21+((i+j)%2)*4)).join('')).join('')],
+  6:n=>{const E=n*T;return [altar(ST,{corner:20,bites:[['l',44,13,6]]})+moss(20,40)+V([[60,Y+14,-H],[46,Y+4,-14],[40,Y+3,-3],[E+18,WD-6,1],[E+8,20,1]],{n:5,s:.8}),
+      !vined?'':V([[E+20,-2,0],[E+3,8,5],[E+2,WD*.6,9],[E+1,WD+2,17],[E*.45,WD+3,32],[2,WD+2,44],[E*.2,WD*.7,HC+2],[E*.75,WD*.3,HC+2],[E*.6,-1,HC-2]],{w:4,n:10,s:.85})+V([[E+14,WD+6,0],[E*.8,WD+4,8],[E*.3,WD+3,14],[-4,WD+3,24]],{w:3,n:4,s:.75,flip:1})]},
+  7:()=>{const z=-H,a=[[-5,-5],[30,-8],[60,-4],[X,-7],[X+2,20],[X-3,Y],[66,Y+3],[40,Y-2],[14,Y+2],[-7,Y-3],[-3,20]].map(p=>[...p,z]);
+      const e=(x,y)=>put(...P(x,y,z-6),`<g class="eye"><ellipse rx="6" ry="7.5" fill="#ffe34a"/><ellipse cx="1" cy="1" rx="2" ry="5.5" fill="#1a0b1c"/></g>`);
+      return [`<clipPath id="pit"><polygon points="${pts(a)}"/></clipPath>`+poly(a,'#120918',2)+`<g clip-path="url(#pit)">${poly([[-8,-8,z],[X+4,-8,z],[X+4,-8,z-15],[-8,-8,z-15]],'var(--right)')+poly([[-8,-8,z],[-8,Y+4,z],[-8,Y+4,z-15],[-8,-8,z-15]],'var(--left)')+[10,34,58,82].map(x=>line([[x,-8,z],[x+2,-8,z-15]],INK,1.4)).join('')+line([[-8,-8,z-7],[X,-8,z-7]],INK,1.4)}</g>`+e(46,34)+e(60,20)+rock(-4,Y+3,.8)+rock(L-4,Y+7,.65)+rock(X+2,-4,.7)+V([[-10,4,z],[0,8,z-2],[8,16,z-14],[4,24,z-26]],{n:4,s:.8})+tuft(40,Y+6,.8),put(72,62,skull,'scale(1.05)')]},
+  8:()=>[altar(ST,{bites:[['l',34,14,7],['l',66,10,5],['s',4,13,6]],crack:[[[X-6,12,0],[74,18,0],[70,30,0],[60,28,0]]]})+moss(0,20)]
+};
+// an earlier adventurer
+const skull=shape('M-11 0C-13-13-6-19 1-19C10-19 14-12 12-2L8 1V7H-6V2Z','#fff3d6',1.6)+`<ellipse cx="-3.500" cy="-5" rx="3.300" ry="4" fill="${INK}"/><ellipse cx="6" cy="-5" rx="3" ry="3.800" fill="${INK}"/><path d="M1 0L3 0L2-3Z" fill="${INK}"/><path d="M-2 2V7M2 2V7M5 2V7" stroke="${INK}" stroke-width="1.2"/>`
+  +shape('M-19-11C-10-17 10-19 20-14C14-9-8-6-19-11','#8a4f26',1.6)+shape('M-9-14C-9-26-3-29 0-26C4-30 10-27 11-17C4-14-4-13-9-14','#a7632f',1.6)+`<path d="M-9-15C-4-14 4-15 11-18V-20.500C4-18-3-17-9-17.500Z" fill="#3b1f1a"/>`;
+
+// ── state: a small working version of the rules
+let S,sel=-1,busy=false,vined=true,arm=false,anim={};
+const CAPN=i=>i===5?5:10, GOAL=5;
+const fresh=()=>{S={g:[[2,4,4,4,4,4,4],[4,4,2,2,2,2],[4,1,1,1],[3,1,1,1,1],[],[2,3,3],[1,2,2,2,2],null,[4,4,4,4]],made:0,cash:12,deals:5,tnt:2};sel=-1;vined=true;arm=false;anim={};busy=false;hint('Tap a pile to pick it up')};
+const run=a=>{let n=0;while(n<a.length&&a[a.length-1-n]===a.at(-1))n++;return n};
+const org=i=>[8+(i%3)*COLW+.866*(WD+8)*SC,244+Math.floor(i/3)*ROWH];
+const hint=t=>{$('front').dataset.h=t};
+function lane(i){
+  const a=S.g[i]||[],r=sel===i?run(a):0,m=anim[i]||{};seed=i*977+13;
+  const [under,over='']=ART[i](a.length);let g='',h='';
+  a.forEach((v,j)=>{const up=j>=a.length-r&&r,k=j-(a.length-(m.n||0)),front=j===a.length-1,s=gem(v,j,front||up===0&&false);
+    const one=k>=0&&m.n?`<g class="${m.c}" style="--dx:${m.dx||0}px;--dy:${m.dy||0}px;animation-delay:${k*35}ms">${s}</g>`:s;
+    if(up)h+=one;else g+=one});
+  const p=org(i),e=a.length*T;
+  return `<g class="t" data-i="${i}" transform="translate(${f(p[0])} ${f(p[1])}) scale(${SC})"><g class="${m.no?'no':''}">${under}${g}${h?`<g class="lift">${h}</g>`:''}${a.length?star(...P(e,8,HC-5),9,i*.7):''}${over}</g>`
+    +`<polygon class="hit" tabindex="0" role="button" data-i="${i}" aria-label="${i===7?'Pit, not open yet':`Altar ${i+1}, ${a.length?`${run(a)} gems of ${a.at(-1)} on top`:'empty'}`}" points="${pts([[-5,Y,-H],[-5,Y,HC*(a.length?1:0)],[-5,-5,HC*(a.length?1:0)],[X,-5,0],[X,-5,-H],[X,Y,-H]])}" fill="transparent"/></g>`}
+function draw(){
+  let g='';for(let r=0;r<3;r++)for(let c=2;c>=0;c--)g+=lane(r*3+c);
+  $('board').innerHTML=g;const a=anim;anim={};head();front();PX.set(a)}
+
+// ── scenery, drawn once
+function column(x,y,r,h,wraps){ // stone drums with a vine twisting up
+  let g='';const n=Math.round(h/26),rx=r*1.2247,ry=r*.707;
+  for(let i=0;i<n;i++){const z=h*i/n,z1=h*(i+1)/n,o=R(-2,2),k=i===n-1?R(.94,1):1;
+    g+=`<path d="M${f(o-rx*k)} ${f(-z1)}V${f(-z)}A${rx*k} ${ry*k} 0 0 0 ${f(o+rx*k)} ${f(-z)}V${f(-z1)}Z" fill="var(--left)" stroke="${INK}" stroke-width="1.8"/>`;
+    g+=`<path d="M${f(o+rx*.12)} ${f(-z1+ry)}V${f(-z+ry-1)}Q${f(o+rx*.7)} ${f(-z+ry*.8)} ${f(o+rx*k-1)} ${f(-z)}V${f(-z1)}Z" fill="var(--right)"/>`;
+    for(const q of [-.62,-.25,.12,.48,.78])g+=`<path d="M${f(o+rx*q)} ${f(-z1+ry*Math.sqrt(1-q*q)+3)}V${f(-z+ry*Math.sqrt(1-q*q)-3)}" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`;
+    g+=`<ellipse cx="${f(o)}" cy="${f(-z1)}" rx="${rx*k}" ry="${ry*k}" fill="var(--top)" stroke="${INK}" stroke-width="1.8"/>`}
+  for(let w=0;w<wraps;w++){const p=[];for(let k=0;k<=8;k++){const a=Math.PI*(1-k/8),z=h*(w+.15+k/8*.62)/wraps;p.push([Math.cos(a)*rx*1.05,Math.sin(a)*ry-z])}g+=vine(p,{n:4,s:.85*r/16,w:3.2*r/16,flip:w})}
+  return put(x,y,g)}
+const brazier=(x,y)=>glow(x,y-14,120,1)+flame(x-7,y-6,.85,.2)+flame(x+8,y-6,.8,.5)+flame(x,y-4,1.25)+put(x,y,shape('M-22-8C-20 8-10 13 0 13S20 8 22-8Z','#d07f10',1.8)+'<path d="M4-7H21C19 7 11 12 4 12Z" fill="#ffc01f"/>'+`<path d="M-22-8H22" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-21-8.500H21" stroke="#ffe063" stroke-width="2.200" stroke-linecap="round"/>`);
+function scene(){
+  seed=4711;let g='<defs><radialGradient id="gl"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a1c" stop-opacity="0"/></radialGradient></defs><rect x="-900" y="-300" width="2200" height="1500" fill="var(--bg)"/>';
+  for(let x=-620;x<1020;x+=34)g+=blade(x,215+R(20),R(-26,26),R(1.3,2.1),'var(--far)','var(--far)');
+  for(let x=-600;x<1000;x+=52)g+=blade(x,215+R(14),R(-34,34),R(.8,1.25),'var(--far2)','var(--far)');
+  // flagstones, laid on the same angle as the altars
+  g+='<clipPath id="fc"><path d="M-700 172L-20 166L90 172L300 168L420 174L1100 168V1100H-700Z"/></clipPath><g clip-path="url(#fc)"><rect x="-700" y="160" width="1800" height="1000" fill="var(--joint)"/>';
+  const Q=58;for(let a=-8;a<24;a++)for(let b=-14;b<16;b++){const [x,y]=P(a*Q,b*Q);if(x<-560||x>620||y<-100||y>700)continue;
+    const j=()=>R(-2,2),q=[[a*Q+3+j(),b*Q+3+j()],[a*Q+Q-3+j(),b*Q+3+j()],[a*Q+Q-3+j(),b*Q+Q-3+j()],[a*Q+3+j(),b*Q+Q-3+j()]],c=['var(--floor)','var(--floor2)','var(--floor3)'][Math.floor(R(3))];
+    let s=poly(q,c,0);if(R()<.16)s+=line([[a*Q+3,b*Q+R(10,50)],[a*Q+R(18,28),b*Q+R(20,35)],[a*Q+R(34,42),b*Q+R(10,45)],[a*Q+Q-3,b*Q+R(10,50)]],'var(--joint)',2);if(R()<.13)s+=put(...P(a*Q,b*Q),'<path d="M-8 2L-8-6L-3-1L0-11L3-2L9-7L7 3Z" fill="var(--moss2)"/>');
+    g+=put(195,190,s)}
+  g+='</g>';
+  for(const i of [0,1,2,3,4,5,6,8]){const p=org(i);g+=put(p[0],p[1],poly([[-5,-5,-H],[X,-5,-H],[X,Y,-H],[X-6,Y+24,-H],[-11,Y+24,-H],[-5,Y,-H]],'var(--shade)',0),`scale(${SC})`)}
+  const p=org(3);g+=glow(p[0]+18,p[1]+44,105,1.1);
+  g+=column(40,186,14.5,84,3)+brazier(40,92)+column(350,186,14.5,84,3)+brazier(350,92);
+  // only on wide screens
+  g+=column(-85,330,30,300,5)+column(-190,560,32,130,2)+column(478,350,30,235,4)+column(590,570,32,320,5);
+  $('scene').innerHTML=g}
+
+// ── the guardian: the goal gem in its brow, one tooth for each gem to make
+function head(){
+  seed=99;const lit=S.made>=4,st='var(--right)',lo='var(--left)',hi='var(--top)';
+  const face='M-82-40L82-40L86 8L80 16L75 60L50 75L-20 75L-26 71L-50 75L-75 60L-86 10Z',hat='M-72-38V-58L-66-61H-47V-75H40L47-70V-60H72V-38Z';
+  let g=put(-6,6,shape(hat,lo)+shape(face,lo));
+  for(const s of [-1,1])g+=put(s*95,0,shape('M-13-24H13V26H-13Z',lo)+shape('M0-24H13V26H0Z',st,0)+`<circle cy="26" r="11" fill="none" stroke="${INK}" stroke-width="8"/><circle cy="26" r="11" fill="none" stroke="#ffc01f" stroke-width="4.600"/>`);
+  g+=shape(hat,st,2)+[-60,-34,34,60].map(x=>shape(`M${x-7}-41V-54H${x+7}V-41Z`,lo,1.3)).join('')+shape(face,st,2);
+  g+=shape('M-70 24L-60 14M70 24L60 14M-74 40L-66 34M74 40L66 34','none',1.6);
+  for(const s of [-1,1])g+=put(s*42,2,shape('M-27-6L20 0L24 9L4 17L-20 12Z','#170b1c',1.8,`transform="scale(${s} 1)"`)+`<g ${lit?'class="puls"':''}>${lit?'<circle r="26" cy="5" fill="url(#gl)"/>':''}${put(0,6,flatGem(lit?3:1,10.5))}</g>`);
+  g+=shape('M-79-36L-14-24L0-15L14-24L79-36L74-15L19-7L0 3L-19-7L-74-15Z',hi,2)+shape('M-10 0H10L18 24L8 27H-8L-18 24Z',hi,1.8)+`<path d="M-10 21L-4 22M10 21L4 22" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  g+=shape('M-66 33H66L60 66H-60Z','#170b1c',2);
+  for(let i=0;i<4;i++){const x=-43.5+i*29;g+=i<S.made?put(x,49,flatGem(GOAL,14.5)):put(x,49,shape('M-12-14H12V11L8 14H-8L-12 11Z',hi,1.5)+'<circle r="7" fill="var(--cut)"/><circle r="7" cy="1.500" cx="1" fill="var(--left)"/>')}
+  g+=shape('M-66 33L-58 33L-61 50ZM66 33L58 33L61 50Z','#fff3d6',1.4);
+  g+=put(0,-56,`<circle r="21" fill="#ffc01f" stroke="${INK}" stroke-width="2"/><circle r="21" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="14 120" transform="rotate(200)"/>`+flatGem(GOAL,17,GOAL));
+  g+=shape('M52-40L46-31L52-26L44-16','none',1.6)+shape('M-84 6L-72 8L-70 16L-82 18Z','var(--cut)',1.3)+shape('M-72-58L-66-61H-47L-50-52L-57-55L-62-48L-68-54Z','var(--moss)',1.3);
+  g+=vine([[48,-74],[60,-66],[72,-56],[79,-36],[74,-10],[84,14],[76,36],[81,58]],{n:9,s:.95})+vine([[-84,60],[-90,40],[-80,30],[-88,8]],{n:4,s:.8});
+  $('head').innerHTML=put(195,96,g,'scale(.9)')+star(212,30,10,.6)
+    +`<g stroke="${INK}" stroke-width="4.500" paint-order="stroke" stroke-linejoin="round" fill="var(--text)"><text x="14" y="25" font-size="17">Chapter 3</text><text x="376" y="25" font-size="17" text-anchor="end">Level 2</text><text x="195" y="186" text-anchor="middle" font-size="21">${lit?'The guardian lets you pass':'Make four 5s'}</text></g>`}
+
+function front(){
+  seed=31;const h=$('front').dataset.h,btn=(x,w,id,c,label,g,off)=>put(x,628,`<g class="t" id="${id}" opacity="${off?.5:1}">${shape(`M4 6L0 12V56L6 62H${w-7}L${w} 55V10L${w-5} 6Z`,c.left,2)+shape(`M5 0H${w-6}L${w} 5V${w>100?20:26}L${w-3} ${w>100?26:30}L${w} 34V46L${w-6} 52H${w*.42}L${w*.39} 47L${w*.33} 52H5L0 46V6Z`,c.top,2)}${g}<rect class="hit" tabindex="0" role="button" aria-label="${label}" width="${w}" height="62" fill="transparent"/></g>`);
+  let g='';for(const [x,a,s] of [[-24,52,1],[-14,24,1.1],[0,-6,.85],[14,64,.7]])g+=blade(x,724,a,s,'var(--leaf2)','var(--vine)')+put(390,0,blade(-x,724,-a,s,'var(--leaf2)','var(--vine)'));
+  g+=`<text x="195" y="614" text-anchor="middle" font-size="17" fill="var(--text)" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${h}</text>`;
+  const tnt=[-10,0,10].map(x=>shape(`M${x-5}-9H${x+5}V17H${x-5}Z`,x?'#d92b2b':'#ff4a3d',1.5)).join('')+shape('M-16-1H16V6H-16Z','#ffe9bd',1.4)+shape('M0-9C0-17 6-18 9-16','none',2)+flame(10,-13,.3);
+  g+=btn(26,66,'tnt',arm?GO:ST,`Dynamite, ${S.tnt} left`,put(29,27,tnt,'rotate(-10)')+`<circle cx="57" cy="7" r="11" fill="${INK}"/><text x="57" y="12" text-anchor="middle" font-size="14" fill="#fff">${S.tnt}</text>`,!S.tnt);
+  g+=btn(104,182,'deal',GO,`Deal, ${S.deals} left`,`<path d="M9 7H96L82 14H9Z" fill="#fff6bd"/><text x="91" y="30" text-anchor="middle" font-size="25" fill="#3a1512">Deal</text><text x="91" y="45" text-anchor="middle" font-size="13" fill="#3a1512">${S.deals} left</text>`+vine([[186,60],[176,48],[184,34],[172,18],[180,2],[166,-5]],{n:6,s:.75}),!S.deals);
+  g+=put(298,628,`<g>${shape('M12 14C-4 30-2 60 16 62H52C70 60 72 30 54 14Z','#8a4f26',2)+shape('M36 15C52 32 54 52 46 61H52C70 60 72 30 54 14Z','#6b3a1e',0)+shape('M10 4C20 10 46 10 56 4L52 15H14Z','#a7632f',2)+shape('M12 15H54','none',5)+'<path d="M13 15H53" stroke="#ffc01f" stroke-width="2.400" stroke-linecap="round"/>'}<text x="33" y="46" text-anchor="middle" font-size="22" fill="#ffe063" stroke="${INK}" stroke-width="4" paint-order="stroke">$${S.cash}</text></g>`);
+  $('front').innerHTML=g}
+
+// ── play
+function burst(i,v,n=20){PX.burst(i,v,n);const p=org(i),a=S.g[i].length,q=P(a*T*.6,WD/2,HC/2),x=p[0]+q[0]*SC,y=p[1]+q[1]*SC;let g='';
+  for(let k=0;k<n;k++){const t=k/n*6.28+Math.random()*.4,r=45+Math.random()*60,s=3+Math.random()*5;g+=put(x,y,`<g class="sh" style="--dx:${f(Math.cos(t)*r)}px;--dy:${f(Math.sin(t)*r)}px"><path d="M0 ${-s}L${s*.7} 0L0 ${s}L${-s*.7} 0Z" fill="${k%3?tone(GEM[v],k%2?.35:0):'#fff3b0'}" stroke="${INK}" stroke-width=".8"/></g>`)}
+  $('fx').innerHTML=g}
+const later=(k,ms)=>{busy=true;const s=S;setTimeout(()=>{if(s!==S)return;busy=false;k()},ms)};
+function settle(then=()=>{}){
+  const i=S.g.findIndex(a=>a&&a.length>=10&&run(a)>=10);if(i<0)return then();
+  const v=S.g[i].at(-1);$('board').querySelector(`.t[data-i="${i}"] > g`).classList.add('puls');
+  later(()=>{burst(i,v);S.g[i].splice(-10);S.g[i].push(v+1,v+1);anim[i]={n:2,c:'drop'};
+    if(v+1>=GOAL)S.made=Math.min(4,S.made+2);if(i===2)S.cash+=2;
+    let t=i===2?'A merge on gold pays $2':'Ten matching gems became two '+(v+1)+'s';if(i===6&&vined){vined=false;t='The merge tore the vines away'}
+    hint(t);draw();later(()=>settle(then),420)},260)}
+const refuse=(i,t)=>{hint(t);anim[i]={no:1};draw();if(i===5)$('board').querySelectorAll('.t[data-i="5"] .sp').forEach(e=>e.classList.add('jab'))};
+function tap(i){
+  if(busy)return;const a=S.g[i];
+  if(i===7)return refuse(i,sel<0?'Something lives down there':'Not down there');
+  if(arm){if(!a.length)return;const v=a.at(-1);burst(i,v,26);a.splice(-run(a));S.tnt--;arm=false;hint('Boom');return draw()}
+  if(sel<0){if(!a.length)return;if(i===6&&vined)return refuse(i,'Vines hold these until a merge here');sel=i;hint(i===3?'Merge these before the fire takes them':'Now tap where it goes');return draw()}
+  if(sel===i){sel=-1;hint('Tap a pile to pick it up');return draw()}
+  const b=S.g[sel],v=b.at(-1);
+  if(a.length&&a.at(-1)!==v){if(i===6&&vined)return refuse(i,'Vines hold these until a merge here');sel=i;return draw()}
+  const n=Math.min(run(b),CAPN(i)-a.length);if(!n)return refuse(i,i===5?'Spikes! Only five fit here':'That altar is full');
+  const o=org(sel),d=org(i),q=P((b.length-n-a.length)*T,0);
+  b.splice(-n);a.push(...Array(n).fill(v));anim[i]={n,c:'fly',dx:f((o[0]-d[0])/SC+q[0]),dy:f((o[1]-d[1])/SC+q[1]-15)};sel=-1;hint('Ten matching gems merge');draw();
+  later(()=>settle(),340+n*35)}
+function deal(){
+  if(busy||!S.deals)return;sel=-1;arm=false;S.deals--;const fire=S.g[3],go=()=>{
+    for(const i of [0,1,2,3,4,5,8]){const a=S.g[i],n=Math.min(1+Math.floor(Math.random()*3),CAPN(i)-a.length);if(n<1||Math.random()<.15)continue;const v=1+Math.floor(Math.random()*4);a.push(...Array(n).fill(v));anim[i]={n,c:'drop'}}
+    draw();later(()=>settle(),460)};
+  if(fire.length){burst(3,3,16);fire.splice(-run(fire));hint('The fire took its gems');draw();later(go,380)}else{hint('Tap a pile to pick it up');go()}}
+const press=id=>{if(id==='deal')deal();else if(!busy&&S.tnt){arm=!arm;sel=-1;hint(arm?'Tap a pile to blow up its top gems':'Tap a pile to pick it up');draw()}};
+const act=e=>{const b=e.target.closest('.hit');if(!b)return;const id=b.parentNode.id;if(id)press(id);else tap(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const i='qweasdzxc'.indexOf(e.key.toLowerCase());if(i>=0)tap(i);else if(e.key===' '&&!e.target.closest('button,.hit')){e.preventDefault();deal()}});
+$('v').addEventListener('click',act);
+$('v').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=e.target,i=b.dataset.i,id=b.parentNode.id;act(e);(id?document.querySelector(`#${id} .hit`):document.querySelector(`.hit[data-i="${i}"]`))?.focus()}});
+for(const k of ['both','ink','pixel'])$(k).onclick=()=>{document.querySelector('main').dataset.view=k;for(const q of ['both','ink','pixel'])$(q).setAttribute('aria-pressed',q===k)};
+$('again').onclick=()=>{fresh();$('fx').innerHTML='';draw()};
+// ── the pixel version: same state, drawn on a 208 × 376 grid. Everything is a material and a brightness level; each frame
+// adds moonlight, spirit fire, gem glow and mist, then picks a colour from the material's eight-colour ramp (dithered)
+const PX=(()=>{
+const W=208,H=376,N=W*H,cv=$('p'),cx=cv.getContext('2d'),img=cx.createImageData(W,H),out=new Uint32Array(img.data.buffer);
+const mat=new Uint8Array(N),lev=new Float32Array(N),fix=new Uint8Array(N),wet=new Uint8Array(N),dep=new Uint16Array(N),own=new Int8Array(N);
+const K='#0c0716', ramp=a=>a.map(h=>{const n=parseInt(h.slice(1),16);return 0xff000000|(n&255)<<16|(n>>8&255)<<8|n>>16});
+const M=[ramp([K,'#170e2a','#251a43','#343060','#46507f','#5f7f9f','#8ab9b9','#d4f5dc']), // moonlit stone
+ ramp([K,'#200d24','#431630','#74263a','#ab4738','#df7f3a','#ffbf5a','#fff0b0']), // stone by hot fire
+ ramp([K,'#0f1a28','#143036','#1c4e40','#357545','#6aa54b','#aed65a','#ecffa0']), // moss and vines
+ ramp([K,'#2a1030','#5a2038','#96452f','#cf812b','#f5bd38','#ffe878','#fffbd8']), // gold
+ ramp([K,'#1d1a38','#343660','#55608c','#808fb2','#b2c5d6','#dff0ee','#ffffff']), // steel
+ ramp([K,'#4a0c2a','#8c1a30','#d83a28','#ff7a24','#ffb636','#ffe678','#fffbd8']), // coals, hot flame
+ ramp([K,'#2a1a38','#54405a','#8a7480','#bcab9c','#e6dcc0','#fff8e0','#ffffff']), // bone
+ ramp([K,'#24102a','#401c30','#643034','#8a4a38','#b27044','#d8a060','#ffe0a0']), // leather
+ ramp([K,'#0c2038','#103c54','#15687a','#1fa098','#55d8b4','#a8ffd8','#f0fff4'])]; // spirit flame
+const STONE=0,WARM=1,MOSS=2,GOLD=3,STEEL=4,HOT=5,BONE=6,HIDE=7,SPIRIT=8,G=8;
+for(let v=1;v<GEM.length;v++)M[G+v]=ramp([K,mix(K,LO[v],.55),LO[v],mix(LO[v],GEM[v],.5),GEM[v],mix(GEM[v],HI[v],.5),HI[v],mix(HI[v],'#ffffff',.65)]);
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47), BAY2=[5,13,7,15,9,1,11,3,6,14,4,12,10,2,8,0].map(v=>(v+.5)/16);
+const h2=(x,y,s=0)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const vn=(x,y,s=0)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),v=b*b*(3-2*b);return(h2(i,j,s)*(1-u)+h2(i+1,j,s)*u)*(1-v)+(h2(i,j+1,s)*(1-u)+h2(i+1,j+1,s)*u)*v};
+let ord=1,me=-1,w=0,rec=null;
+const dot=(x,y,m,l,f=0)=>{if(rec){rec.push(x,y,m,l,f);return}x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;mat[i]=m;lev[i]=l;fix[i]=f;wet[i]=w;dep[i]=ord;own[i]=me};
+const rect=(x,y,a,b,m,l,f=0)=>{for(let j=0;j<b;j++)for(let i=0;i<a;i++)dot(x+i,y+j,m,l,f)};
+const seg=(x0,y0,x1,y1,m,l,f=0)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0||1;for(let i=0;i<=n;i++)dot(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),m,l,f)};
+// filled outline; l may be a function of (x,y). Edge = ink
+function fill(p,m,l,edge=1,f=0){const ys=p.map(q=>q[1]),y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));
+  for(let y=y0;y<=y1;y++){const s=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],Y=y+.5;if((a[1]<=Y)!==(b[1]<=Y))s.push(a[0]+(Y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+    s.sort((a,b)=>a-b);for(let i=0;i+1<s.length;i+=2)for(let x=Math.round(s[i]);x<Math.round(s[i+1]);x++)dot(x,y,m,typeof l==='function'?l(x,y):l,f)}
+  if(edge)p.forEach((a,i)=>{const b=p[(i+1)%p.length];seg(a[0],a[1],b[0],b[1],m,0,1)})}
+
+// ── solids are little voxels, so stone can really crumble. fn(a,b,z) → 0 nothing, or [material, level, fixed]
+const Z0=-12; // the water
+const kept={};function solid(k,ox,oy,...q){if(!kept[k]){const p=[];rec=p;vox(0,0,...q);rec=null;kept[k]=p}const p=kept[k];w=q.at(-1)?1:0;for(let i=0;i<p.length;i+=5)dot(ox+p[i],oy+p[i+1],p[i+2],p[i+3],p[i+4]);w=0}
+function vox(ox,oy,A,B,Z,fn,refl){
+  const put=(a,b,z)=>{const c=fn(a,b,z);if(!c)return;const x=ox+a-b,s=oy+((a+b)>>1);
+    if(refl){const y=s-(2*Z0-z)+1;w=1;dot(x-1,y,c[0],c[1]-2.4,c[2]);dot(x,y,c[0],c[1]-1.5,c[2]);w=0;return}
+    const y=s-z;dot(x-1,y,c[0],c[1],c[2]);dot(x,y,c[0],c[1],c[2]);dot(x-1,y+1,c[0],c[1]-2,c[2]);dot(x,y+1,c[0],c[1]-.9,c[2])};
+  for(let k=0;k<=Z[1]-Z[0];k++){const z=refl?Z[1]-k:Z[0]+k;for(let a=A[0];a<=A[1];a++)for(let b=B[0];b<=B[1];b++)put(a,b,z)}}
+const A1=43,B1=20;
+const walk={};for(let i=0;i<9;i++){const s=new Set();let a=20+h2(i,1)*16|0,b=B1;for(let k=0;k<70&&b>=-2&&a<=A1&&a>2;k++){s.add(a+','+b);if(h2(k,b,i)<.55)b--;else a+=h2(k>>2,a,i+9)<.5?-1:1}walk[i]=s}
+const KEY=['1111110','1000010','1011010','1010000','1011111'];
+function altar(i,kind){return(a,b,z)=>{
+  const cap=z>-6,m=cap?0:1;if(a<-2+m||a>A1-m||b<-2+m||b>B1-m)return 0;
+  const g=h2(a,b*7+z,i),sp=g>.9?-.8:g<.07?.7:0;
+  if(kind==='gold'){let l=4.7+(cap?0:-.5);if(z===-1){const d=a+b*.6;if(d>22&&d<30||d>33&&d<35)l=6.2;if(a>A1-2||b>B1-2)l=6}
+    if(!cap&&(b===B1-1&&KEY[-7-z]?.[(a+70)%7]==='1'||a===A1-1&&KEY[-7-z]?.[(b+70)%7]==='1'))l=3;return[GOLD,l,3]}
+  if(kind==='fire'){if(a>0&&a<A1-2&&b>0&&b<B1-2){if(z===-1)return a%7===4?[STONE,1.4,1]:0;if(z===-2||z===-3)return 0;if(z===-4)return[HOT,2.6+vn(a/4,b/4,3)*3,2]}
+    return z<-3&&(a*3+z*z)%23<2&&vn(a/6,b/6,8)>.4?[HOT,5.6,2]:[STONE,(z===-1?(a>A1-1||b>B1-1?1.5:.4):.2)+sp*.5,3]}
+  // chips: noise eats the top edges and the near corner
+  const up=-1-z,e=Math.min(a+2,A1-a,b+2,B1-b),n=vn(a/5+i*9,b/5+z/9,i);if(cap&&e+up*.9<(n-.5)*(i===1||i===4?13:10))return 0;
+  const cor=(A1-a)+(B1-b)+up*1.6;if((i===1||i===6)&&cor<11+vn(a/2,b/2+z,5)*6-(cap?0:7))return 0;
+  if(z<-8&&vn(a/4,b/4+z/2,i+20)>.77)return 0;
+  if(kind==='spikes'&&z===-1&&a>21&&a<A1-2&&b>0&&b<B1-2)return[STONE,1.2];
+  if(z===-1&&walk[i].has(a+','+b)&&i!==3)return[STONE,.3,3];
+  const mo=vn(a/6+40,b/5,i+3)+(b>13?.16:0)+(a<8?.08:0);if(cap&&mo>.86-(z===-1?0:-.02*up)&&i!==5)return[MOSS,4+sp,3];
+  let l=4.1+sp;if(z===-1&&(a>=A1-1||b>=B1-1))l=5.2;
+  if(!cap){l=3.7+sp;if(b===B1-1&&KEY[-7-z]?.[(a+70)%7]==='1'||a===A1-1&&KEY[-7-z]?.[(b+70)%7]==='1')l=1.9}
+  else if((b===B1&&(a+i*5)%15===0||a===A1&&b===9)&&z<-1)l=2;
+  return[STONE,l,3]}}
+
+// ── gems: an 18 × 27 cut face, swept 4 pixels back
+const FW=18,FH=27,FACE=new Int8Array(FW*FH).fill(-1),EDGE=new Uint8Array(FW*FH),RIM=new Uint8Array(FW*FH);
+for(let v=0;v<FH;v++)for(let u=0;u<FW;u++){const q=[v,(u+v-5)*.72,u,(u+FH-1-v-5)*.72,FH-1-v,(FW-1-u+FH-1-v-5)*.72,FW-1-u,(FW-1-u+v-5)*.72],d=Math.min(...q);if(d<0)continue;
+  EDGE[v*FW+u]=q.indexOf(d);RIM[v*FW+u]=d<1?1:d<4?2:d<4.8?3:4;FACE[v*FW+u]=1}
+const DIG=['','0c1c3c0c0c0c0c3f3f','1e3f3303060c183f3f','3e3f03031e03033f3e','060e1e36363f3f0606','3f3f303e3f03333f1e','1e3f30303e33333f1e','3f3f030606 0c0c1818'.replace(' ','')].map(s=>(s.match(/../g)||[]).map(x=>parseInt(x,16)));
+const digit=(v,u,y)=>y>=0&&y<9&&u>=0&&u<6&&(DIG[v][y]>>(5-u)&1);
+const BEV=[5.6,4.6,2.7,1.7,1.4,2,3.4,6.6];
+function pgem(ox,oy,j,v,front,first,refl,glint=0){
+  for(let d=0;d<4;d++){const a=j*4+d,face=d===3;
+    for(let r=0;r<FH;r++)for(let u=0;u<FW;u++){const k=r*FW+u;if(FACE[k]<0)continue;
+      let l,m=G+v;const e=EDGE[k],R=RIM[k];
+      if(d===0){if(R>2)continue;l=first?0:1.2}
+      else if(!face){if(R>2)continue;l=[5,4,2.4,1.6,1.4,1.5,2,4][e]+(d===2?.8:-.2)}
+      else if(!front){if(R>3)continue;l=BEV[e]+(R===1?-.4:.3)}
+      else if(R===1)l=e===0||e===1||e===7?6.8:e===2?3.6:.6;
+      else if(R===2)l=BEV[e];else if(R===3)l=2.6;
+      else{const s=u*1.3+r;l=s<15?5.6:s<19?4.9:s>31?3.4:4.2;const p=u-6,y=r-9;
+        if(digit(v,p,y)){l=7}else{let o=0;for(let q=-1;q<2;q++)for(let t=-1;t<2;t++)if(digit(v,p+q,y+t))o=1;if(o)l=1}}
+      if(face&&front&&glint&&Math.abs(u+r*.6-glint)<1.3&&R>1)l=7;
+      const x=ox+a-FW+u,s=oy+((a+FW-u)>>1);
+      if(refl){w=1;dot(x,s+24+FH-r,m,l*.62-.5,1);w=0}else dot(x,s-FH+r,m,l,1)}}}
+
+// ── vines, leaves, small things
+const at=(o,a,b,z=0)=>[o[0]+a-b,o[1]+(a+b)/2-z];
+function pvine(p,every=7,s=0){const q=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;for(let t=0;t<1;t+=.05)q.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-e[k])*t*t+(3*b[k]-a[k]-3*c[k]+e[k])*t*t*t)))}
+  for(const [x,y] of q){dot(x,y+1,MOSS,0,1);dot(x+1,y+1,MOSS,0,1);dot(x-1,y,MOSS,0,1)}
+  for(const [x,y] of q){dot(x,y,MOSS,4.2);dot(x+1,y,MOSS,3)}
+  let L=0,n=s;for(let i=1;i<q.length;i++){L+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);if(L>every){L=0;n++;const [x,y]=q[i].map(Math.round),k=n%2?1:-1;
+    for(const [u,v,l] of [[1,-1,5.4],[2,-2,5.8],[2,-1,4.6],[3,-2,5],[3,-3,6.2],[4,-3,4],[1,0,3],[3,-1,3],[2,0,2],[4,-2,2.4],[5,-3,1]])dot(x+u*k,y+v+(k<0?2:0),MOSS,l)}}}
+function pskull(x,y){const s=['....hhhhhh....','...hhhhhhhh...','...bbbbbbbb...','hhhhhhhhhhhhhh','.dhhhhhhhhhhd.','..wwwwwwwww...','..wooowwooow..','..wooowwooow..','..wwwwowwwww..','...wwwwwwww...','...wowowow....'];
+  s.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')dot(x+i,y+j,c==='h'||c==='b'||c==='d'?HIDE:BONE,{h:j===3?5:4.4,b:1.4,d:1.5,w:i>9?4:5.4,o:0}[c])}))}
+function pspike(x,y,h){for(let j=0;j<h;j++){const r=j<h*.4?1.2:j<h*.8?2.2:2.8;for(let i=-2;i<=2;i++)if(Math.abs(i)<r)dot(x+i,y-h+j,STEEL,i<0?2.6:i===0?6.2:4.4,1)}dot(x,y-h-1,STEEL,7,1);for(let i=-3;i<=3;i++)dot(x+i,y,STEEL,0,1)}
+const prock=(x,y,r)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(Math.abs(i)+Math.abs(j)*1.3<=r+.4)dot(x+i,y+j,STONE,j<0?5:i>0?3.6:2)};
+const FONT={};for(const q of '$242A7F2A12 !00005F0000 03E5149453E 100427F4000 27249494946 32141494D33 41814127F10 52745454539 63C4A494931 74121110907 83649494936 9464949291E A7C1211127C B7F49494936 C3E41414122 D7F4141413E E7F49494941 F7F09090901 G3E41415173 H7F0808087F I00417F4100 J2040413F01 K7F08142241 L7F40404040 M7F021C027F N7F0408107F O3E4141413E P7F09090906 Q3E4151215E R7F09192946 S2649494932 T03017F0103 U3F4040403F V1F2040201F W3F4038403F X6314081463 Y0304780403 Z6159494D43 a2054547840 b7F28444438 c3844444428 d384444287F e3854545418 f00087E0902 g18A4A49C78 h7F08040478 i00447D4000 j2040403D00 k7F10284400 l00417F4000 m7C04780478 n7C08040478 o3844444438 pFC18242418 q18242418FC r7C08040408 s4854545424 t04043F4424 u3C4040207C v1C2040201C w3C4030403C x4428102844 y4C9090907C z4464544C44'.split(' '))FONT[q[0]]=q.slice(1).match(/../g).map(h=>parseInt(h,16)).filter((c,i,a)=>c||a.slice(0,i).some(Boolean)&&a.slice(i).some(Boolean));
+function word(s,x,y,m,l,k=1,al='center',bare=0,bold=0){const p=[];let n=0;for(const c of s){if(c===' '){n+=3*k;continue}for(const b of FONT[c]||[]){for(let j=0;j<8;j++)if(b>>j&1)for(let u=0;u<k+bold;u++)for(let v=0;v<k;v++)p.push([n+u,(j-7)*k+v]);n+=k}n+=k+bold}
+  n-=k;x=Math.round(al==='center'?x-n/2:al==='right'?x-n:x);if(!bare)for(const [a,b] of p)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)dot(x+a+i,y+b+j,STONE,0,1);
+  for(const [a,b] of p)dot(x+a,y+b,m,l-(!bare&&b>-3*k?.9:0),1)}
+
+// ── lights and flames, rebuilt with the board
+let lights=[],flames=[],eyes=[],glints=[],lightsOf='',bits=[],an=null,anT=0,shake=0,shakeI=-1,jab=0,back=null;
+const org=i=>[24+(i%3)*68,130+Math.floor(i/3)*67];
+function backdrop(){ // drawn once and kept
+  ord=1;me=-1;w=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(y<93+vn(x/9,0,4)*3){ // night behind the guardian: far ruins in mist, the moon
+      const d=Math.hypot(x-104,(y-44));let l=1.1+y/60;
+      const c=((x+8)%31),arch=c<9||y<20+Math.pow((c-20)/11,2)*14&&y>9;if(arch)l=.9+y/85;
+      const t=vn(x/7,y/40,9)*34+58;if(y>t)l=.5+(y-t)/50;
+      if(d<47)l=Math.max(l,d<45?5.3-vn(x/8,y/8,6)*1.3-(d>43?.8:0):3);
+      dot(x,y,d<47?SPIRIT:STONE,d<47?l-1:l,1);continue}
+    const u=(x-104)/2+(y-93),v=(y-93)-(x-104)/2,tu=Math.floor(u/31),tv=Math.floor(v/31),fu=u-tu*31,fv=v-tv*31,k=h2(tu,tv,2);
+    let l=1.9+k*.9+(h2(x,y,3)>.93?-.5:0)+(vn(x/5,y/3,7)-.5)*.7,m=STONE;
+    const jn=1.3+vn(x/4,y/4,2)*1.4;if(fu<jn||fv<jn){l=.5;if(vn(x/6,y/5,12)>.74){m=MOSS;l=2.6+h2(x,y)}}else if(fu<jn+1||fv<jn+1)l+=.8;
+    if(k>.8&&Math.abs(fu-15-6*vn(fv/5,k*9))<.8)l=.7;
+    w=1;dot(x,y,m,l);w=0}
+  // hanging roots
+  for(const [x,n] of [[8,40],[17,24],[52,30],[60,18],[149,22],[158,34],[193,30],[201,46]])for(let y=0;y<n;y++){const q=x+Math.round(Math.sin(y/7+x)*1.6);dot(q,y,MOSS,1.2,1);if(y%6===x%6){dot(q+1,y,MOSS,2.6,1);dot(q+2,y+1,MOSS,1.8,1)}if(y%6===(x+3)%6){dot(q-1,y,MOSS,2.4,1);dot(q-2,y+1,MOSS,1.7,1)}}
+  ord=2;for(const x of [21,186]){const r=7,z1=44;
+    for(const re of [1,0])vox(x,re?100+Z0:100+Z0,[-r,r],[-r,r],[Z0,Z0+z1],(a,b,z)=>{const d=Math.hypot(a,b),k=Math.floor((z-Z0)/11),R=6.6+(h2(k,x)-.5);if(d>R||(z-Z0)%11===0&&d>R-1.2)return 0;if(z>Z0+z1-7&&vn(a/3+x,b/3+z/4,3)>.66)return 0;
+      const an=Math.atan2(b,a);if(Math.sin(an*9)>.72&&d>R-1)return[STONE,2.1];return[STONE,3.9+(h2(a,b,z)>.9?-.8:0)]},re);
+    for(let k=0;k<3;k++)pvine([[-8,-3],[-3,3],[4,3],[8,-2],[6,-7]].map(([a,b])=>[x+a,98-k*14+b]),6,k)}
+  guardian();back=[mat,lev,fix,wet,dep,own].map(b=>b.slice())}
+function guardian(){const s=.48,q=(d,dx=0,dy=0)=>d.map(([a,b])=>[104+(a+dx)*s,51+(b+dy)*s]),tx=(l,n=1)=>(x,y)=>l+(vn(x/3,y/3,31)-.5)*n+(h2(x,y,5)>.93?-.8:0);
+  const face=[[-82,-40],[82,-40],[86,8],[80,16],[75,60],[50,75],[-20,75],[-26,70],[-50,75],[-75,60],[-86,10]],hat=[[-72,-38],[-72,-58],[-66,-62],[-47,-62],[-47,-76],[40,-76],[47,-70],[47,-60],[72,-60],[72,-38]];
+  fill(q(hat,-8,7),STONE,1.4);fill(q(face,-8,7),STONE,1.4);
+  for(const k of [-1,1]){fill(q([[82,-24],[109,-24],[109,26],[82,26]].map(([a,b])=>[a*k,b])),STONE,tx(2.6));const x=104+k*46;for(let a=0;a<32;a++){const t=a/32*6.283;dot(x+Math.cos(t)*4.6,66+Math.sin(t)*5,GOLD,Math.sin(t)>0?4:5.8,1);dot(x+Math.cos(t)*5.6,66+Math.sin(t)*6,GOLD,0,1)}}
+  fill(q(hat),STONE,tx(3.2));for(const x of [-60,-34,34,60])fill(q([[x-7,-41],[x-7,-54],[x+7,-54],[x+7,-41]]),STONE,1.3);
+  fill(q(face),STONE,tx(3.5,1.4));
+  for(const k of [-1,1])fill(q([[16,-5],[69,-7],[65,16],[46,20],[18,12]].map(([a,b])=>[a*k,b])),STONE,0);
+  fill(q([[-79,-36],[-14,-24],[0,-15],[14,-24],[79,-36],[74,-13],[19,-5],[0,4],[-19,-5],[-74,-13]]),STONE,tx(4.7));
+  fill(q([[-10,0],[10,0],[18,24],[8,28],[-8,28],[-18,24]]),STONE,(x,y)=>x>104?4.9:3.7);seg(99,62,101,62,STONE,0,1);seg(107,62,109,62,STONE,0,1);
+  fill(q([[-67,33],[67,33],[61,67],[-61,67]]),STONE,0,1,1);
+  seg(133,34,130,39,STONE,1,0);seg(130,39,134,42,STONE,1,0);seg(66,56,71,60,STONE,1.6);seg(142,56,137,60,STONE,1.6);
+  for(let y=20;y<28;y++)for(let x=66;x<82;x++)if(vn(x/3,y/3,8)+(28-y)/20>.75&&mat[y*W+x]===STONE&&dep[y*W+x]===ord&&lev[y*W+x]>2)dot(x,y,MOSS,3.6);
+  pvine([[128,14],[135,20],[139,26],[143,36],[140,48],[145,60],[141,72],[143,82]],7);pvine([[62,82],[60,70],[65,62],[61,52]],6)}
+function plate(x,y,a,b,m,l){me=-1;rect(x+1,y,a-2,b,STONE,0,1);rect(x,y+1,a,b-2,STONE,0,1);rect(x+1,y+b-6,a-2,5,m,l-2.2,1);rect(x+1,y+1,a-2,b-7,m,l,1);seg(x+2,y+1,x+a-3,y+1,m,l+1.4,1);seg(x+1,y+2,x+1,y+b-8,m,l+.8,1);
+  for(const [u,v] of [[a-2,1],[a-3,1],[a-2,2],[1,b-7],[2,b-7],[a-2,b-9],[a-3,b-8]])dot(x+u,y+v,STONE,0,1)}
+function mark(i,g){me=i;const q=ord;g();ord=q+1}
+function build(){
+  if(!back)backdrop();else [mat,lev,fix,wet,dep,own].forEach((b,k)=>b.set(back[k]));
+  const now=performance.now(),el=now-anT;lights=[{x:21,y:42,r:78,i:3,m:SPIRIT,f:1},{x:186,y:42,r:78,i:3,m:SPIRIT,f:2}];flames=[{x:21,y:49,w:7,h:26,m:SPIRIT,o:9999},{x:186,y:49,w:7,h:26,m:SPIRIT,o:9999}];eyes=[];glints=[];
+  ord=3;for(const x of [21,186]){for(let j=0;j<6;j++){const r=10-j*j*.22;for(let i=-r|0;i<=r;i++)dot(x+i,49+j,GOLD,j===0?6:i>2?4.6:2.8,1)}seg(x-11,49,x+11,49,GOLD,6.2,1);seg(x-11,50,x+11,50,STONE,0,1)}
+  // goal: brow gem, teeth, eyes
+  const lit=S.made>=4;for(const k of [-1,1]){const x=104+k*20;for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++)if(Math.abs(i)+Math.abs(j)<6)dot(x+i,55+j,G+(lit?3:1),Math.abs(i)+Math.abs(j)<2?7:j<0?5.4:3.6,1);lights.push({x,y:55,r:22,i:lit?4:2.4,m:G+(lit?3:1),f:3})}
+  for(let i=0;i<4;i++){const x=83+i*14-(i>1?0:0);if(i<S.made)for(let v=0;v<13;v++)for(let u=0;u<12;u++){const c=Math.min(u+v,11-u+v,u+12-v,23-u-v);if(c<3)continue;dot(x-6+u,68+v,G+GOAL,c<4||u<1||v<1||u>10||v>11?1:v<4?6.2:u<4?3:v>8?2.4:4.6,1)}
+    else{rect(x-5,68,11,13,STONE,4.4);seg(x-5,68,x+5,68,STONE,5.6);rect(x-2,72,5,6,STONE,1.4);seg(x-5,80,x+5,80,STONE,2.4)}}
+  if(S.made)lights.push({x:104,y:74,r:44,i:1+S.made*.5,m:G+GOAL,f:4});
+  for(const x of [73,135])for(let j=0;j<8;j++)for(let i=0;i<(8-j)/2;i++)dot(x+i-1,67+j,BONE,i?4.4:6,1);
+  for(let v=-9;v<=9;v++)for(let u=-9;u<=9;u++){const d=Math.hypot(u,v);if(d<9.4)dot(104+u,24+v,GOLD,d>8.4?0:v<-3?6.4:u>3?5:3.6,1);const c=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.72);if(c<6.6)dot(104+u,24+v,G+GOAL,c>5.6?.6:c>4?(v<0?6:2):4,1);if(digit(GOAL,u+3,v+4))dot(104+u,24+v,G,0,1),dot(104+u,24+v,G+GOAL,7,1)}
+  // reflections first, then the altars, back to front
+  const seq=[];for(let r=0;r<3;r++)for(let c=2;c>=0;c--)seq.push(r*3+c);const kinds={2:'gold',3:'fire',5:'spikes'},late=[];
+  for(const i of seq){if(i===7)continue;const o=org(i);ord++;solid('r'+i,o[0],o[1],[-2,A1],[-2,B1],[Z0,-1],altar(i,kinds[i]),1)}
+  for(const i of seq)mark(i,()=>{
+    let o=org(i);if(i===shakeI&&now-shake<300)o=[o[0]+[2,-2,1,-1][Math.floor((now-shake)/75)%4],o[1]];
+    if(i===7)return pit(o);
+    solid('a'+i,o[0],o[1],[-2,A1],[-2,B1],[Z0,-1],altar(i,kinds[i]),0);
+    const a=S.g[i],E=a.length*4,P2=(...p)=>at(o,...p);
+    if(i===0)pvine([P2(46,27,-12),P2(34,23,-6),P2(38,20,0),P2(35,12,1),P2(41,6,1),P2(40,0,1)],7);
+    if(i===4)pvine([P2(-7,20,-12),P2(-3,21,-5),P2(4,18,1),P2(1,9,1),P2(8,5,1),P2(5,-1,1)],7,1);
+    if(i===2)for(const [x,y] of [[-15,40],[-9,44],[-11,39],[-4,45],[-3,42]]){rect(o[0]+x-3,o[1]+y,7,3,GOLD,0,1);rect(o[0]+x-2,o[1]+y-1,5,3,GOLD,3.4,1);rect(o[0]+x-2,o[1]+y-1,5,1,GOLD,6.4,1)}
+    if(i===1){prock(o[0]+28,o[1]+44,3);prock(o[0]+39,o[1]+41,2)}if(i===4)prock(o[0]-4,o[1]+42,2);
+    if(i===3){[[4,-1,6,20],[17,-1,6,18],[29,0,5,15],[40,2,4,13]].forEach(([x,b,w,h],k)=>{const p=P2(x,b);flames.push({x:p[0],y:p[1],w,h,m:HOT,o:ord,s:k})});lights.push({x:o[0]+12,y:o[1]+12,r:66,i:3.6,m:WARM,f:5});ord++}
+    if(i===5){const up=now-jab<350?4:0;for(const x of [26,32,38])for(const b of [3,9,15]){const p=P2(x,b);pspike(p[0]|0,p[1]|0,11+((x/2+b)%2)*2+up)}}
+    const k0=a.length-(an?.[i]?.n||0),r=sel===i?run(a):0;
+    a.forEach((v,j)=>{const top=j===a.length-1,first=j===0||a[j-1]!==v;
+      if(j>=k0){const m=an[i],t=Math.max(0,Math.min(1,(el-(j-k0)*35)/330));if(t<1){late.push([i,j,v,top,m,1-t]);return}}
+      pgem(o[0],o[1]-(j>=a.length-r?8:0),j,v,top||j===k0-1&&el<330||j===a.length-r-1,first,0)});
+    if(a.length&&sel!==i)glints.push([...P2(E,2,24),ord,i]);
+    if(a.length){const p=P2(E,9,10);lights.push({x:p[0],y:p[1]+14,r:34,i:1.5+run(a)*.07,m:G+a.at(-1),f:6+i})}
+    if(i===3)[[2,20,3,8],[20,20,3,9],[38,19,4,11],[42,3,3,9]].forEach(([x,b,w,h],k)=>{const p=P2(x,b);flames.push({x:p[0],y:p[1]+1,w,h,m:HOT,o:ord+1,s:k+7})});
+    if(i===6){pvine([P2(30,27,-12),P2(22,22,-6),P2(19,20,0),P2(E+8,16,1),P2(E+4,8,1)],7);
+      if(vined){pvine([P2(E+9,-1),P2(E+2,3,3),P2(E+1,11,4),P2(E+1,19,8),P2(E*.45,20,16),P2(1,20,22),P2(E*.2,12,28),P2(E*.75,5,28),P2(E*.6,0,26)],6);pvine([P2(E+7,22),P2(E*.8,21,3),P2(E*.3,21,7),P2(-2,21,12)],7,1)}}
+  });
+  ord=5000;for(const [i,j,v,top,m,t] of late){const o=org(i),k=m.c==='fly'?SC*W/390:0,e=t*t;me=i;pgem(Math.round(o[0]+(m.dx||0)*k*e),Math.round(o[1]+(m.c==='fly'?m.dy*k*e-Math.sin(t*3.14)*9:-44*e)),j,v,top,true,0)}
+  ord=9000;me=-1;ui()}
+function pit(o){const inn=(a,b)=>a>-3+vn(b/4,1,2)*3&&b>-3+vn(a/4,2,2)*3&&a<A1-vn(b/4,3,2)*4&&b<B1+1-vn(a/4,4,2)*4,z=Z0;
+  for(let a=-3;a<=A1;a++)for(let b=-3;b<=B1+1;b++)if(inn(a,b)){const p=at(o,a,b,z);dot(p[0]-1,p[1],STONE,0,1);dot(p[0],p[1],STONE,0,1)}
+  const hole=(x,y)=>{const i=(y|0)*W+(x|0);return own[i]===7},wall=(a,b,d,l)=>{const p=at(o,a,b,z-d);for(const q of [-1,0])if(hole(p[0]+q,p[1]))dot(p[0]+q,p[1],STONE,l-d*.3,3)};
+  for(let d=9;d>=0;d--){for(let a=-2;a<A1;a++)wall(a,-1,d,(a+(d>4?5:0))%11===0||d===4?1:2.9);for(let b=-1;b<B1;b++)wall(-1,b,d,(b+(d>4?4:0))%9===0||d===4?1:4)}
+  for(let a=-3;a<=A1;a++)for(const b of [B1+1-Math.round(vn(a/4,4,2)*4)]){const p=at(o,a,b,z);dot(p[0],p[1],STONE,5,3);dot(p[0]-1,p[1],STONE,4.4,3)}
+  const e=at(o,24,14,z);eyes.push({x:e[0]-6,y:e[1]|0},{x:e[0]+7,y:e[1]|0});lights.push({x:e[0],y:e[1],r:16,i:.8,m:GOLD,f:15});
+  prock(o[0]-14,o[1]+27,3);prock(o[0]+19,o[1]+45,2);pvine([at(o,-5,2,z),at(o,0,4,z-1),at(o,4,8,z-6),at(o,3,12,z-12)],5);pskull(o[0]+30,o[1]+24)}
+function ui(){const lit=S.made>=4;
+  word('Chapter 3',6,14,BONE,5.6,1,'left');word('Level 2',W-6,14,BONE,5.6,1,'right');word(lit?'The guardian lets you pass':'Make four 5s',104,101,BONE,6.6,1,'center',0,1);
+  word($('front').dataset.h||'',104,327,SPIRIT,6.6);
+  plate(14,335,35,33,arm?GOLD:STONE,arm?4.6:3.6);for(const [x,l] of [[22,3.6],[27,4.6],[32,3.6]]){rect(x-1,341,6,15,STONE,0,1);rect(x,342,4,13,G+1,l,1);rect(x,342,1,13,G+1,l+1.4,1)}rect(20,347,18,4,BONE,5,1);seg(20,350,37,350,BONE,3,1);seg(31,341,34,338,STONE,0,1);flames.push({x:35,y:339,w:2,h:6,m:HOT,o:9999,s:20});
+  word(String(S.tnt),46,342,BONE,6.6);
+  plate(55,335,97,33,GOLD,S.deals?4.8:3);word('Deal',102,352,HIDE,.3,2,'center',1);word(S.deals+' left',102,361,HIDE,1,1,'center',1);pvine([[153,368],[148,360],[152,352],[147,344],[150,337],[143,333]],6);
+  for(let j=0;j<30;j++){const r=j<5?8+(j<2?2:0)-j:j<8?6:Math.min(16,8+(j-7)*1.6)-(j>25?(j-25)*1.6:0);for(let i=-r|0;i<=r;i++)dot(176+i,337+j,HIDE,Math.abs(i)>r-1||j===29?0:j===6?1:i<-r*.3?4.8:i>r*.5?2.4:3.6,1)}seg(170,343,182,343,GOLD,5.5,1);word('$'+S.cash,176,359,GOLD,6.4,1,'center',0,1)}
+
+// ── one frame: light everything, then flames, eyes, sparks and drifting lights on top
+const LS=new Float32Array(N),LB=new Float32Array(N),LT=new Int8Array(N),FG=new Float32Array(N);
+function shine(){const k=JSON.stringify(lights);if(k===lightsOf)return;lightsOf=k;LS.fill(0);LB.fill(0);LT.fill(-1);
+  lights.forEach(q=>{for(let y=Math.max(0,q.y-q.r|0);y<Math.min(H,q.y+q.r);y++)for(let x=Math.max(0,q.x-q.r|0);x<Math.min(W,q.x+q.r);x++){const dx=x-q.x,dy=(y-q.y)*1.35,d=(dx*dx+dy*dy)/(q.r*q.r);if(d>=1)continue;const c=q.i*(1-d)*(1-d),i=y*W+x;LS[i]+=c;if(c>LB[i]){LB[i]=c;LT[i]=q.m}}})}
+const motes=[...Array(26)].map((_,i)=>({x:h2(i,1)*W,y:60+h2(i,2)*280,s:h2(i,3),p:h2(i,4)*9}));
+function frame(T){
+  shine();const t=T/1000,sh=Math.sin(t*.35)*7,FL=Array.from({length:20},(_,m)=>1+.12*Math.sin(t*7+m*2.1)*Math.sin(t*3.1+m));
+  for(let y=0;y<H;y++){const mistY=y>70?Math.exp(-Math.pow((y-101)/17,2))*2.1+Math.exp(-Math.pow((y-330)/38,2))*.9+.25:.5;
+    for(let x=0;x<W;x++){
+      const i0=y*W+x;let i=i0;const b=(y&3)*4+(x&3);
+      if(wet[i]){const k=Math.round(Math.sin(y*.55+t*1.7+x*.03)*(.5+vn(x/20,y/9+t*.3)*1.1)),z=i+k;if(x+k>=0&&x+k<W&&wet[z])i=z}
+      let l=lev[i],m=mat[i];const f=fix[i];
+      if(f===2)l+=Math.sin(t*3+x*.35+y*.5)*.7;
+      if(f!==1){
+        // two shafts of moonlight from the upper right, plus a floor that falls away into the dark
+        const s=x+y*.62+sh,beam=(s>150&&s<196?1.15:0)+(s>236&&s<262?.85:0)+(s>300&&s<350?1:0);
+        const vig=(f===3?.3:-1.3)-Math.pow((x-104)/104,4)*.6,tint=LT[i0];
+        if(f===0||f===3){let sum=0,best=0;if(tint>=0){best=LB[i0]*FL[tint];sum=LS[i0]*FL[tint]*(f===3&&tint>G?.35:1)}
+          l+=vig+beam*(f===3?.6:1)+sum*(l<.9?.3:1);if(m===STONE&&tint>=0&&best/(1+beam*.7+sum)*(f===3?.75:1.3)>BAY2[b])m=tint}
+        if(wet[i]&&beam&&vn(x/7+t*.25,y/1.6,5)>.86)l+=2.2}
+      if(mistY>.1&&dep[i]<9000){if(!(x&1)&&!(y&1))FG[i0]=vn(x/34+t*.16,y/11-t*.05,40)*1.5+vn(x/13-t*.1,y/6,41)*.5-.62;const fog=mistY*Math.max(0,FG[(y&~1)*W+(x&~1)])*(dep[i]>4&&f===3?.25:1);if(fog>.12&&(f!==1||y<96)){if(dep[i]<3||f===0||f===3){l+=fog*(l<4?1:.2);if(m===STONE&&fog*.55>BAY2[b])m=SPIRIT}}}
+      l=Math.round(l+BAY[b]*(f===1?.12:f===3?.6:.95));out[y*W+x]=M[m][l<0?0:l>7?7:l]}}
+  const spot=(x,y,c,o=9998)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H&&dep[y*W+x]<=o)out[y*W+x]=c};
+  for(const q of flames){const r=M[q.m],h=q.h*(1+.12*Math.sin(t*9+(q.s||0)*2+q.x));for(let j=0;j<h+3;j++){const k=j/h,sw=Math.sin(t*6+k*4+q.x)*k*q.w*.35;for(let d=-q.w-1;d<=q.w+1;d++){
+      const e=Math.abs(d-sw)/q.w,n=vn((d+q.x)/2.6,j/3.6+t*7+(q.s||0)*5,50),v=(1-k)*1.25-e*e*.95+(n-.5)*.9-(j<2?e*.4:0);if(v<.12)continue;spot(q.x+d,q.y-j,r[v<.22?1:v<.34?2:v<.52?3:v<.72?4:v<.95?5:v<1.15?6:7],q.o)}}
+    for(let k=0;q.w>4&&k<2;k++){const a=(t*.45+k*.5+q.x*.13)%1;spot(q.x+Math.sin(a*9+k*3)*6,q.y-q.h-a*34,r[a<.5?6:4],9999)}}
+  for(const [x,y,o,i] of glints){const k=(t*.5+i*.37)%2.4;if(k>.3)continue;const n=k<.08||k>.22?1:k<.12||k>.18?2:4;for(let q=-n;q<=n;q++){const c=M[STEEL][Math.abs(q)<n*.6?7:5];spot(x+q,y,c,o);spot(x,y+q,c,o)}}
+  const bl=(t%4.6)>4.4;for(const e of eyes)for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++)if(Math.hypot(k,j*.85)<3.1&&(!bl||j===0))spot(e.x+k,e.y+j,k===0&&Math.abs(j)<3||bl?M[0][0]:M[GOLD][j<0?6:5],8999);
+  for(const q of motes){const x=(q.x+Math.sin(t*.5+q.p)*13+W)%W,y=60+((q.y-60-t*(3+q.s*5))%270+270)%270,g=Math.sin(t*1.6+q.p*3);if(g<-.2)continue;spot(x,y,M[SPIRIT][g>.6?7:5],8999);if(g>.75)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])spot(x+a,y+b,M[SPIRIT][4],8999)}
+  bits=bits.filter(q=>T-q.t<750);for(const q of bits){const k=(T-q.t)/1000,x=q.x+q.u*k,y=q.y+q.v*k+90*k*k,c=M[G+q.g][k<.2?7:k<.45?5:3];spot(x,y,c);if(k<.4){spot(x+1,y,c);spot(x,y+1,c)}}
+  cx.putImageData(img,0,0)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
+function loop(T){requestAnimationFrame(loop);const busyNow=an&&T-anT<900||T-shake<400||T-jab<500;if(document.hidden||!cv.offsetWidth||T-last<(busyNow?33:66))return;last=T;
+  if(busyNow)build();if(an&&T-anT>=900)an=null;frame(calm?0:T)}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*k)/2)/k|0,y=(e.clientY-r.top-(r.height-H*k)/2)/k|0;if(x<0||x>=W||y<0||y>=H)return;
+  if(y>=333){if(x<52)press('tnt');else if(x<155)press('deal');return}const o=own[y*W+x];if(o>=0)return tap(o);if(y>104&&y<310)tap(Math.min(2,Math.floor((y-104)/67))*3+Math.min(2,Math.floor(x/69.4)))});
+const size=()=>{const r=cv.parentNode.getBoundingClientRect(),d=devicePixelRatio||1,k=Math.floor(Math.min(r.width/W,(r.height+2)/H)*d+.02);if(k>0){cv.style.width=W*k/d+'px';cv.style.height=H*k/d+'px'}}; // whole screen pixels only
+const ro=new ResizeObserver(size);
+return{start(){ro.observe(cv.parentNode);size();build();requestAnimationFrame(loop)},
+  set(a){if(Object.values(a).some(m=>m.n)){an=calm?null:a;anT=performance.now()}else if(!an||performance.now()-anT>600)an=null;for(const i in a)if(a[i].no){shake=performance.now();shakeI=+i;if(+i===5)jab=shake}build()},
+  burst(i,v,n){if(calm)return;const o=org(i),x=o[0]+S.g[i].length*2.4-5,y=o[1]-4,t=performance.now();for(let k=0;k<n*2;k++){const a=Math.random()*6.3,s=25+Math.random()*75;bits.push({x,y,u:Math.cos(a)*s,v:Math.sin(a)*s-35,g:v,t})}},
+  time(){const a=performance.now();for(let i=0;i<10;i++)build();const b=performance.now();for(let i=0;i<10;i++)frame(1e4+i*66);return[(b-a)/10,(performance.now()-b)/10]}}
+})();
+
+fresh();scene();draw();PX.start();
+}</script></body></html>

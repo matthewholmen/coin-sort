@@ -52,3 +52,20 @@ The layouts were designed, the coins found with the solver (`tools/sim/temple.js
 **The test:** does Matt want a sixth room? Also: is it clear what opens what, and do the scales make sense without reading?
 
 **Next if it's fun:** a map between rooms, pits, the tripwire and boulder, shuffled rooms, cave-ins.
+
+## Diagonal altars (Dec 24 2026, Matt's idea from the floor tiles; sketch only)
+**Status: a concept, not a decision (Matt, Dec 25 2026: "I don't hate it").** That covers the shifted layout, the diagonal trays and the floor grid on the minimalist table. The game keeps its square layout, Row only / Column only and a plain table until he says otherwise. If diagonals are ever built, the sign is the plaque.
+
+`sketches/temple.html` (the square layout from before is `sketches/temple-square.html`).
+- The middle column sits half a row lower and rows are 142 apart, not 126. One column over and half a row down is then exactly the way trays and tiles run (30°), so trays line up end to end. The tray stands in the middle of a tile, one tile between it and the next.
+- Lines (trays counted from 0, row by row): 0-1-5, 3-4-8, 6-7; tray 2 is alone, so it can never have the rule. A diagonal tray's gems move only along its line, in or out. It would replace Row only (rows zigzag here); Column only still works.
+- Sign: a black plaque with a two-way arrow on the long side, which stays up when the tray sinks. The line's tiles light up only while you hold gems from a diagonal tray.
+- Cost: the board is 95 units taller (705 → 800 on a 390-wide page).
+
+### The other diagonal (Dec 25 2026, sketch only)
+Matt: the rule makes more sense in this layout; stick with the illustrated style for now. The pixel version is kept in `sketches/temple-pixel.html` (one diagonal only); `temple.html` is illustrated only.
+- The layout lines trays up both ways. Up to the right: 3-1-2, 6-4-5, 7-8; tray 0 is alone there, tray 2 on the way down.
+- **Matt picked the plaque (Dec 25 2026)**; the floor arrows are out of the sketch. What was compared: **Plaque** = the arrow sits on the side that runs along its line, the long side for down, the short end for up, so the two arrows are mirror images. **Floor arrows** = one arrow in the tile on each side of the tray that leads somewhere.
+- A tray of one kind and a tray of the other never trade unless they share both lines, which no two trays do.
+- Busier board (button in the sketch, on by default): five diagonal trays, two down (1, 8) and three up (2, 4, 6). Floor arrows get worse with number: 2's arrow points at 1 and 8's at 4, which are closed to them (opposite kinds), and it's hard to tell whose arrow is whose. Plaques stay readable. Trays 2 and 8 can each trade with only one tray (3).
+- Same board in the game's minimalist look (Matt asked, Dec 25 2026): in `temple.html`, side by side from 700 px wide, one at a time on a phone (Minimalist button; Dark button for the dark table). Both show one shared game. Its drawing code is a copy of the game's from that day. Fire = burning coins, spikes = Narrow, vines = Sticky, pit = locked tray. The table is plain; while you hold a diagonal pile, faint yellow tiles show its line (Matt asked, Dec 25 2026) and go when you let go. Grid button (on by default, Dec 25 2026): the temple's floor as thin lines on the table, always there; a lit tile then fills its square.

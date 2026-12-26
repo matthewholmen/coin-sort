@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temple board</title>
+<meta name="claude:search" content="Playable art sketch for an isometric coin-sorting puzzle game set in a crumbling temple. Cut gems on stone altars, vines, spikes, a fire pit, a stone guardian. The middle column sits half a row lower, so altars line up along the floor tiles both ways, and some altars only move gems along one of those lines. The same board in the game's minimalist look beside it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@400;700&display=swap">
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../dev/dm-sans.woff2) format("woff2")}
+#m{--mpaper:#fffbe8;--mink:#15131c;--msun:#fad830;--mline:#15131c;--mcard:#fffaf2;--mtile:#fffaf2;--mshade:#d9c98f;--mlit:#fad83066;--mgrid:#15131c24;background:var(--mpaper);width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#m text{font-family:"DM Sans",system-ui,sans-serif}
+.dark #m{--mpaper:#433c50;--mink:#f3ecda;--msun:#f0cb35;--mline:#0f0d14;--mcard:#544c63;--mtile:#ddd3b9;--mshade:#1a1623;--mlit:#f0cb3542;--mgrid:#f3ecda26}
+#m .hit:focus-visible{stroke:var(--mink)}
+.fade{animation:fd .2s ease-in both;pointer-events:none}@keyframes fd{to{opacity:0}}
+.flk{transform-box:fill-box;transform-origin:50% 100%;animation:flk .7s calc(var(--k)*-.23s) ease-in-out infinite alternate}
+@keyframes flk{from{transform:scale(1.06,.9)}to{transform:scale(.94,1.12)}}
+:root{color-scheme:dark;--ink:#1d1020;--bg:#1c1326;--far:#2a1c38;--far2:#352445;--floor:#4b3a50;--floor2:#524058;--floor3:#443449;--joint:#2f2236;
+--top:#c4ae93;--right:#a08a77;--left:#665262;--chip:#dcc8aa;--cut:#7a6470;--shade:#22162b;--moss:#6f9c3c;--moss2:#47702f;--vine:#5d9a3a;--leaf:#83c04a;--leaf2:#4e8a3c;--text:#ffeccb;--glow:.6}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:400 16px/1.4 Skranji,"Trebuchet MS",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+main{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:10px;background:#0c0716}
+figure{margin:0;flex:0 1 calc((100dvh - 66px)*.4875);display:flex;flex-direction:column;max-height:100%}
+.crop{overflow:hidden;aspect-ratio:390/800;position:relative}
+#v{width:100%;height:100%;display:block;overflow:visible;user-select:none;-webkit-user-select:none}
+nav{position:relative;display:flex;gap:8px;justify-content:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--ink)}
+nav button{font:inherit;color:#ffeccb;background:none;border:2px solid #7b5c62;border-radius:8px;min-height:44px;padding:0 10px;white-space:nowrap;cursor:pointer}
+nav button[aria-pressed=true]{background:#ffc53a;border-color:#ffc53a;color:#2a1520}
+:focus{outline:none}nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}.hit:focus-visible{stroke:#fff;stroke-width:2}
+text{font-family:Skranji,"Trebuchet MS",sans-serif;font-weight:700}
+.t{cursor:pointer}
+.fl{animation:fl .7s ease-in-out infinite alternate}.tw{animation:tw 2.8s ease-in-out infinite}.eye{animation:bl 4.5s infinite}
+.lift{animation:up .16s ease-out both}.fly{animation:fly .34s cubic-bezier(.3,.6,.3,1) both}.drop{animation:drop .34s cubic-bezier(.4,0,.7,1) both}
+.dn{transform:translateY(7px)}.dn.new{animation:dn .2s ease-out}.rise{animation:rise .2s ease-out}.lit{animation:lit .2s ease-out}
+.no{animation:no .3s}.jab{animation:jab .45s ease-out}.hot{animation:hot .5s ease-in both}.sh{animation:sh .75s ease-out both}.puls{animation:puls 1.6s ease-in-out infinite alternate}
+.emb{animation:emb 3.4s linear infinite}
+@keyframes fl{from{transform:scale(.92,.86) skewX(-5deg)}to{transform:scale(1.06,1.1) skewX(6deg)}}
+@keyframes tw{0%,62%,100%{transform:scale(0) rotate(0)}80%{transform:scale(1) rotate(45deg)}}
+@keyframes bl{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.05)}}
+@keyframes up{from{transform:none}to{transform:translateY(-15px)}}
+@keyframes fly{from{transform:translate(var(--dx),var(--dy))}}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}30%{opacity:1}}
+@keyframes dn{from{transform:none}}
+@keyframes rise{from{transform:translateY(7px)}}
+@keyframes lit{from{opacity:0}}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes jab{30%{transform:translateY(-9px)}}
+@keyframes hot{60%{filter:brightness(1.9)}to{filter:brightness(3);opacity:0}}
+@keyframes sh{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.2);opacity:0}}
+@keyframes puls{from{opacity:.55}to{opacity:1}}
+@keyframes emb{from{transform:none;opacity:1}to{transform:translate(14px,-90px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.tw,.sh{display:none}}
+/* side by side where there's room, one at a time on a phone */
+@media(max-width:699px){body.min #fi,body:not(.min) #fm{display:none}}@media(min-width:700px){#look{display:none}}
+</style></head><body class="min">
+<main><figure id="fi"><div class="crop"><svg id="v" viewBox="0 0 390 800" role="group" aria-label="Temple board"><g id="scene"></g><g id="lit"></g><g id="scene2"></g><g id="head"></g><g id="board"></g><g id="fx" pointer-events="none"></g><g id="front"></g></svg></div></figure><figure id="fm"><div class="crop"><svg id="m" viewBox="0 0 390 800" role="group" aria-label="The same board in the minimalist look"></svg></div></figure>
+</main>
+<nav><button id="look" aria-pressed="true">Minimal</button><button id="grid" aria-pressed="true">Grid</button><button id="dark" aria-pressed="false">Dark</button><button id="busy" aria-pressed="true">Busier</button><button id="again">Restart</button></nav>
+<script>{
+const $=i=>document.getElementById(i), INK='var(--ink)';
+const WD=136/3,HC=160/3,L=88,T=8.8,H=22,SC=.93,COLW=123,STEP=COLW/.866,ROWH=STEP; // the game's own tray and coin sizes
+// The middle column sits half a row lower. One column over and half a row up or down is then exactly the way the tiles run (30°), so altars line up both ways.
+// AT = the tile an altar stands on, [a, b]: a counts tiles the way altars point (down to the right), b the other way. Same b = a line down (0-1-5, 3-4-8, 6-7),
+// same a = a line up to the right (3-1-2, 6-4-5, 7-8). Altar 2 is alone on its line down, altar 0 on its line up.
+// DIAG = altars whose gems move only along one line, in or out: 'down' or 'up'. DIP = how far a closed one sinks
+// Two boards: a calm one with two such altars, a busy one with five
+const BOARDS={calm:{1:'down',4:'up'},busy:{1:'down',8:'down',2:'up',4:'up',6:'up'}};let DIAG=BOARDS.busy;
+const DIP=7, AT=i=>{const r=Math.floor(i/3)*2;return [[r,r],[r+2,r],[r+2,r-2]][i%3]};
+const online=(i,t)=>{const k=DIAG[i]==='down'?1:0;return AT(i)[k]===AT(t)[k]}, offLine=(f,t)=>f!==t&&(DIAG[f]&&!online(f,t)||DIAG[t]&&!online(t,f));
+const lineAt=i=>[0,1,2,3,4,5,6,7,8].filter(t=>online(i,t)); // its altars
+const ORDER=[2,0,1,5,3,4,8,6,7]; // back to front
+const P=(x,y,z=0)=>[.866*(x-y),.5*(x+y)-z], f=n=>n.toFixed(1);
+let seed=1;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
+const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+const pts=a=>a.map(p=>P(...p).map(f).join()).join(' ');
+const poly=(a,c,w=1.5,q='')=>`<polygon points="${pts(a)}" fill="${c}" ${w?`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"`:''} ${q}/>`;
+const line=(a,c,w,q='')=>`<polyline points="${pts(a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${q}/>`;
+const shape=(d,c,w=1.6,q='')=>`<path d="${d}" fill="${c}" ${w?`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`:''} ${q}/>`;
+const put=(x,y,g,q='')=>`<g transform="translate(${f(x)} ${f(y)}) ${q}">${g}</g>`;
+
+// ── gems: an eight-sided slab with a cut front edge. Same outline for all, so piles still read by colour
+const GEM=['','#ff1f3d','#1470ff','#ffb000','#00c264','#a53dff','#ff5cb4','#12cfe0'], HI=['','#ff9a7a','#6fe0ff','#fff27a','#a4ff8a','#ff9cf4','#ffd0c0','#c8fff0'], LO=['','#7a0038','#1a0f8c','#c23c00','#00505e','#3d0a96','#a01080','#065a9c'];
+const oct=(m,c)=>[[m+c,HC-m],[WD-m-c,HC-m],[WD-m,HC-m-c],[WD-m,m+c],[WD-m-c,m],[m+c,m],[m,m+c],[m,HC-m-c]]; // from top right, round by the left
+const LIT=[.62,.38,-.12,-.4,-.55,-.42,.12,.5], O1=oct(0,11), O2=oct(8,8);
+const tone=(c,k)=>{const v=GEM.indexOf(c);return k>.55?mix(HI[v],'#ffffff',.45):k>0?mix(c,HI[v],Math.min(1,k*1.7)):mix(c,LO[v],Math.min(1,-k*1.6))};
+function gem(v,j,front){
+  const c=GEM[v],x0=j*T,x1=x0+T,xg=x1-3.4,at=(p,x)=>[x,p[0],p[1]];let s='';
+  for(const [i,k] of [[0,.3],[1,.08],[2,-.32]])s+=poly([at(O1[i],x0),at(O1[i+1],x0),at(O1[i+1],xg),at(O1[i],xg)],tone(c,k),1);
+  for(let i=0;i<8;i++)if(front||i<3||i===7)s+=poly([at(O1[i],xg),at(O1[(i+1)%8],xg),at(O2[(i+1)%8],x1),at(O2[i],x1)],tone(c,LIT[i]),.7);
+  if(front){
+    s+=poly(O2.map(p=>at(p,x1)),c,.9)+poly([[WD-8,HC-26],[WD-8,HC-16],[WD-16,HC-8],[18,HC-8]].map(p=>at(p,x1)),HI[v],0,'opacity=".5"');
+    const [x,y]=P(x1,WD/2,HC/2);
+    s+=`<text transform="matrix(.866 -.5 0 1 ${f(x)} ${f(y)})" y="10" text-anchor="middle" font-size="29" fill="#fff" stroke="${tone(c,-.78)}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${v}</text>`}
+  return s+poly(O1.map(p=>at(p,xg)),'none',front?1.6:1)}
+// a flat gem, seen from the front (guardian's teeth, eyes and brow)
+function flatGem(v,r,n){const c=GEM[v],o=(k)=>[...Array(8)].map((_,i)=>{const a=(i*45-67.5)*Math.PI/180;return[Math.cos(a)*r*k,Math.sin(a)*r*k]}),a=o(1),b=o(.62);
+  return a.map((p,i)=>`<polygon points="${[p,a[(i+1)%8],b[(i+1)%8],b[i]].map(q=>q.map(f)).join(' ')}" fill="${tone(c,[.25,-.1,-.4,-.5,-.3,.1,.5,.62][i])}"/>`).join('')+`<polygon points="${b.map(q=>q.map(f)).join(' ')}" fill="${c}"/><polygon points="${a.map(q=>q.map(f)).join(' ')}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`
+    +(n?`<text y="${r*.36}" text-anchor="middle" font-size="${r}" fill="#fff" stroke="${tone(c,-.78)}" stroke-width="3.6" paint-order="stroke">${n}</text>`:'')}
+const star=(x,y,r,d=0)=>put(x,y,`<g class="tw" style="animation-delay:${-d}s"><path d="M0 ${-r}Q${r*.14} ${-r*.14} ${r} 0Q${r*.14} ${r*.14} 0 ${r}Q${-r*.14} ${r*.14} ${-r} 0Q${-r*.14} ${-r*.14} 0 ${-r}" fill="#fff"/></g>`);
+
+// ── vines: a smooth stem through any points, with leaves along it
+function vine(p,{w=3.4,n=5,s=1,flip=0}={}){ // p = screen points
+  let d=`M${f(p[0][0])} ${f(p[0][1])}`;const at=[];
+  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c,h=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],k=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];
+    d+=`C${[...h,...k,...c].map(f).join(' ')}`;
+    for(let t=0;t<1;t+=.1){const u=1-t,z=q=>u*u*u*b[q]+3*u*u*t*h[q]+3*u*t*t*k[q]+t*t*t*c[q];at.push([z(0),z(1)])}}
+  let g=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+2.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--vine)" stroke-width="${w}" stroke-linecap="round"/>`;
+  for(let i=0;i<n;i++){const k=Math.min(at.length-2,Math.floor((i+.6)/n*at.length)),a=at[k],b=at[k+1],q=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+((i+flip)%2?-62:62)+R(-14,14);g+=leaf(a[0],a[1],q,s*R(.8,1.15))}
+  return g}
+const leaf=(x,y,a,s=1)=>put(x,y,shape('M0 0C1-6 8-7 14-1C9 5 3 5 0 0','var(--leaf)',1.3/s)+`<path d="M0 0C3 5 9 5 14-1L2 0" fill="var(--leaf2)"/>`,`rotate(${f(a)}) scale(${f(s)})`);
+const V=(a,q)=>vine(a.map(p=>P(...p)),q);
+const blade=(x,y,a,s,c='var(--far)',c2='var(--far2)')=>put(x,y,`<path d="M0 0C-16-26-15-62 0-92C15-62 16-26 0 0" fill="${c}"/><path d="M0-4C-16-30-13-62 0-92Z" fill="${c2}"/>`,`rotate(${a}) scale(${s})`);
+
+// ── flames and other hot things
+const flame=(x,y,s,d=0)=>put(x,y,`<g class="fl" style="animation-delay:${-d}s"><path d="M0 0C-12 0-14-11-9-20C-7-16-5-15-4-17C-5-28 1-35 3-42C5-31 13-25 12-12C12-4 8 0 0 0" fill="#ff5a1f" stroke="${INK}" stroke-width="${1.5/s}" stroke-linejoin="round"/><path d="M0-1C-7-1-9-8-5-14C-3-11-1-12 0-15C1-20 2-22 3-26C5-18 8-15 7-8C7-3 4-1 0-1" fill="#ffb01f"/><path d="M1-2C-4-2-4-7-1-11C1-9 2-12 3-14C5-9 5-3 1-2" fill="#fff0a0"/></g>`,`scale(${s})`);
+const glow=(x,y,r,k=1)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${r}" ry="${r*.62}" fill="url(#gl)" style="opacity:calc(var(--glow)*${k})" class="puls"/>`;
+
+// ── altars
+const ST={top:'var(--top)',right:'var(--right)',left:'var(--left)',chip:'var(--chip)',cut:'var(--cut)'};
+const GO={top:'#ffe063',right:'#ffc01f',left:'#d07f10',chip:'#fff3b0',cut:'#a85c0a'};
+const BA={top:'#54404f',right:'#443040',left:'#2c1c2c',chip:'#75596a',cut:'#ff6a1f'};
+const block=(x0,x1,y0,y1,z0,z1,c)=>poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],c.left)+poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c.right)+poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c.top);
+const X=L+5,Y=WD+5,CAP=9;
+function altar(c,{bites=[],corner,crack}={}){
+  let g=block(-1,L+1,-1,WD+1,-H,-CAP,c);
+  for(let x=5;x<L-8;x+=15)g+=line([[x,WD+1,-19],[x,WD+1,-12.5],[x+9,WD+1,-12.5],[x+9,WD+1,-17],[x+5,WD+1,-17]],c.cut,1.7); // carved key pattern
+  for(let y=6;y<WD-6;y+=15)g+=line([[L+1,y+9,-19],[L+1,y+9,-12.5],[L+1,y,-12.5],[L+1,y,-17],[L+1,y+4,-17]],c.cut,1.7);
+  g+=block(-5,X,-5,Y,-CAP,0,c);
+  g+=line([[-3,Y-1.7,0],[X-1.7,Y-1.7,0],[X-1.7,-3,0]],c.chip,1.3);
+  if(c===ST){for(const x of [22,51,74])g+=line([[x,Y,-1],[x+R(-1,1),Y,-CAP]],INK,1.2,'opacity=".6"');g+=poly([[-1,WD+1,-H],[R(8,14),WD+1,-H],[R(4,7),WD+1,-H+6],[-1,WD+1,-H+R(8,11)]],'var(--shade)',1.2)}
+  for(const [e,a,w,d] of bites.map(([e,a,w,d])=>[e,a,w*1.25,d*1.35])){const q=(u,v,z)=>e==='l'?[u,Y-v,z]:[X-v,u,z]; // a chip out of the long (l) or short (s) edge
+    g+=poly([q(a,0,0),q(a+w*.25,d,0),q(a+w*.6,d*.6,0),q(a+w,0,0),q(a+w*.8,0,-5),q(a+w*.45,0,-8),q(a+w*.15,0,-4)],c.cut,1.3)+poly([q(a+w*.25,d,0),q(a+w*.6,d*.6,0),q(a+w,0,0),q(a+w*.5,0,-3)],c.chip,0)}
+  if(corner){const w=corner;g+=poly([[X-w,Y,0],[X-w*.7,Y-w*.45,0],[X-w*.3,Y-w*.5,0],[X,Y-w,0],[X,Y-w*.7,-7],[X,Y,-12],[X-w*.6,Y,-8]],c.cut,1.4)+poly([[X-w*.7,Y-w*.45,0],[X-w*.3,Y-w*.5,0],[X,Y-w,0],[X,Y-w*.5,-6],[X-w*.4,Y,-5]],c.chip,0)}
+  if(crack)for(const a of crack)g+=line(a,c===BA?'#ff7a1f':INK,c===BA?2:1.4);
+  return dip?`<g clip-path="url(#sunk)">${g}</g>`:g}
+// The sign. Gold while its line is in play, and it stays up when its altar sinks.
+// An arrow both ways, on the side that runs along the line: the long side for down, the short end for up
+const inPlay=i=>sel>=0&&!offLine(sel,i)?'#ffd23a':'#ffeccb';
+function plaque(i){const d=DIAG[i]==='down',z=-11+(dip?DIP:0),p=(u,h)=>d?[L/2+u,Y+.5,z+h]:[X+.5,WD/2-u,z+h];
+  return poly([[-23,-10],[23,-10],[23,10],[-23,10]].map(q=>p(...q)),'#170b1c',1.6)+poly([[-19,0],[-10,7],[-10,2.2],[10,2.2],[10,7],[19,0],[10,-7],[10,-2.2],[-10,-2.2],[-10,-7]].map(q=>p(...q)),inPlay(i),0)}
+// moss along the long edge, dripping down the side
+function moss(a,b){const top=[],drip=[];for(let x=a;x<=b;x+=5){top.push([x,Y-(x===a?0:R(3,9)),0]);drip.push([x,Y,-R(1,x===a?2:9)])}top.push([b+3,Y,0]);
+  return poly([...top,...drip.slice().reverse()],'var(--moss2)',1.2)+poly([...top,[b,Y,-1],[a,Y,-1]],'var(--moss)',0)}
+const rock=(x,y,s)=>{const [a,b]=P(x,y,-H);return put(a,b,shape('M-9 2L-6-7L2-9L9-3L8 4L-2 7Z','var(--left)',1.5/s)+`<path d="M-6-7L2-9L9-3L1-1Z" fill="var(--top)"/><path d="M1-1L9-3L8 4L0 6Z" fill="var(--right)"/>`,`scale(${s})`)};
+const tuft=(x,y,s=1)=>{const [a,b]=P(x,y,-H);return put(a,b,shape('M-7 2L-9-8L-3-2L-1-13L3-3L9-9L7 2Z','var(--moss)',1.3/s),`scale(${s})`)};
+const coinF=(x,y)=>`<ellipse cx="${x}" cy="${y+2.4}" rx="7" ry="4" fill="#b86a0c" stroke="${INK}" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#ffd23a" stroke="${INK}" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="1.9" fill="none" stroke="#c97c10" stroke-width="1.1"/>`;
+function spike(x,y,h){const [a,b]=P(x,y,0);return `<ellipse cx="${f(a)}" cy="${f(b)}" rx="6.6" ry="3.8" fill="${INK}"/>`+put(a,b,`<g class="sp">${shape(`M-4.600 0Q0 3.400 4.600 0L0 ${-h}Z`,'#8893a8',1.4)}<path d="M.8 1.500L4 .2L.2 ${-h+3}Z" fill="#f2f6fb"/></g>`)}
+
+// k: '' plain, gold, fire, spikes, vines, pit. Each returns what lies under the gems, and what goes over them
+const ART={
+  0:()=>[altar(ST,{bites:[['l',58,16,7],['s',8,12,6]],crack:[[[70,Y,0],[62,34,0],[66,22,0],[58,8,0]]]})+moss(2,34)+V([[92,Y+14,-H],[70,Y+9,-16],[78,Y+2,-6],[72,WD,1],[82,30,1],[76,16,1],[86,4,1]],{n:7,s:.8})+tuft(20,Y+7)],
+  1:()=>[altar(ST,{corner:27,bites:[['l',14,13,6]],crack:[[[80,36,0],[66,30,0],[60,18,0],[48,14,0]],[[24,Y,-6],[27,Y,-9]]]})+rock(L+16,Y-4,.62)+rock(L+2,Y+13,.8)+tuft(4,Y+8,.9)],
+  2:()=>[altar(GO)+poly([[60,-5,0],[72,-5,0],[42,Y,0],[30,Y,0]],'#fff6bd',0,'opacity=".75"')+poly([[78,-5,0],[82,-5,0],[52,Y,0],[48,Y,0]],'#fff6bd',0,'opacity=".75"')
+      +[[-30,75],[-18,83],[-22,76],[-8,87],[-6,81]].map(p=>coinF(...p)).join(''),star(...P(X,Y,0),13)+star(...P(20,Y,-8),8,1.2)+star(...P(70,2,0),9,2)],
+  3:()=>{let g=altar(BA,{crack:[[[18,Y,0],[23,Y,-6],[20,WD+1,-14],[26,WD+1,-22]],[[62,Y,0],[58,Y,-8],[64,WD+1,-15],[60,WD+1,-21]],[[X,28,0],[X,24,-7],[L+1,29,-15]]]});
+      g+=poly([[0,0,0],[L,0,0],[L,WD,0],[0,WD,0]],'#ff7a1c')+poly([[0,0,0],[L,0,0],[L,0,-8],[8,8,-8],[8,WD,0],[0,WD,0]],'#a3240f',0)+poly([[26,14,0],[L-4,12,0],[L-6,WD-6,0],[30,WD-8,0]],'#ffd23a',0,'class="puls"');
+      for(let x=10;x<L;x+=13)g+=line([[x,0,0],[x,WD,0]],INK,5)+line([[x,0,.8],[x,WD,.8]],BA.chip,1.6);
+      return [g+[[10,-3,1.25],[34,-3,1.1],[56,0,.95],[80,2,.8]].map(([x,y,s],i)=>flame(...P(x,y),s,i*.23)).join(''),[[8,Y-2,.5],[30,Y-2,.6],[56,Y-2,.62],[80,Y-3,.7],[X-2,24,.58],[X-3,4,.7]].map(([x,y,s],i)=>flame(...P(x,y),s,i*.31)).join('')+[[30,10],[66,30],[50,4]].map(([x,y],i)=>{const p=P(x,y,20);return `<circle class="emb" style="animation-delay:${-i*1.1}s" cx="${f(p[0])}" cy="${f(p[1])}" r="1.8" fill="#ffc53a"/>`}).join('')]},
+  4:()=>[altar(ST,{bites:[['l',30,20,9],['s',20,14,7]],crack:[[[38,Y-9,0],[44,30,0],[36,20,0],[42,8,0],[36,-5,0]],[[44,30,0],[58,26,0],[66,30,0]],[[41,Y,-8],[43,WD+1,-15],[39,WD+1,-22]]]})+moss(58,82)+V([[-14,Y-6,-H],[-5,Y+3,-12],[6,Y+2,-4],[10,WD-4,1],[2,24,1],[16,12,1],[10,0,1]],{n:7,s:.8,flip:1})+rock(48,Y+12,.7)],
+  5:()=>[altar(ST,{bites:[['l',8,14,6]]})+poly([[49,2,0],[L,2,0],[L,WD-2,0],[49,WD-2,0]],'var(--cut)',1.2)+tuft(12,Y+8,.8),[56,68,80].map((x,i)=>[8,WD/2,WD-8].map((y,j)=>spike(x,y,21+((i+j)%2)*4)).join('')).join('')],
+  6:n=>{const E=n*T;return [altar(ST,{corner:20,bites:[['l',44,13,6]]})+moss(20,40)+V([[60,Y+14,-H],[46,Y+4,-14],[40,Y+3,-3],[E+18,WD-6,1],[E+8,20,1]],{n:5,s:.8}),
+      !vined?'':V([[E+20,-2,0],[E+3,8,5],[E+2,WD*.6,9],[E+1,WD+2,17],[E*.45,WD+3,32],[2,WD+2,44],[E*.2,WD*.7,HC+2],[E*.75,WD*.3,HC+2],[E*.6,-1,HC-2]],{w:4,n:10,s:.85})+V([[E+14,WD+6,0],[E*.8,WD+4,8],[E*.3,WD+3,14],[-4,WD+3,24]],{w:3,n:4,s:.75,flip:1})]},
+  7:()=>{const z=-H,a=[[-5,-5],[30,-8],[60,-4],[X,-7],[X+2,20],[X-3,Y],[66,Y+3],[40,Y-2],[14,Y+2],[-7,Y-3],[-3,20]].map(p=>[...p,z]);
+      const e=(x,y)=>put(...P(x,y,z-6),`<g class="eye"><ellipse rx="6" ry="7.5" fill="#ffe34a"/><ellipse cx="1" cy="1" rx="2" ry="5.5" fill="#1a0b1c"/></g>`);
+      return [`<clipPath id="pit"><polygon points="${pts(a)}"/></clipPath>`+poly(a,'#120918',2)+`<g clip-path="url(#pit)">${poly([[-8,-8,z],[X+4,-8,z],[X+4,-8,z-15],[-8,-8,z-15]],'var(--right)')+poly([[-8,-8,z],[-8,Y+4,z],[-8,Y+4,z-15],[-8,-8,z-15]],'var(--left)')+[10,34,58,82].map(x=>line([[x,-8,z],[x+2,-8,z-15]],INK,1.4)).join('')+line([[-8,-8,z-7],[X,-8,z-7]],INK,1.4)}</g>`+e(46,34)+e(60,20)+rock(-4,Y+3,.8)+rock(L-4,Y+7,.65)+rock(X+2,-4,.7)+V([[-10,4,z],[0,8,z-2],[8,16,z-14],[4,24,z-26]],{n:4,s:.8})+tuft(40,Y+6,.8),put(72,62,skull,'scale(1.05)')]},
+  8:()=>[altar(ST,{bites:[['l',34,14,7],['l',66,10,5],['s',4,13,6]],crack:[[[X-6,12,0],[74,18,0],[70,30,0],[60,28,0]]]})+tuft(84,Y+9,.8)]
+};
+// an earlier adventurer
+const skull=shape('M-11 0C-13-13-6-19 1-19C10-19 14-12 12-2L8 1V7H-6V2Z','#fff3d6',1.6)+`<ellipse cx="-3.500" cy="-5" rx="3.300" ry="4" fill="${INK}"/><ellipse cx="6" cy="-5" rx="3" ry="3.800" fill="${INK}"/><path d="M1 0L3 0L2-3Z" fill="${INK}"/><path d="M-2 2V7M2 2V7M5 2V7" stroke="${INK}" stroke-width="1.2"/>`
+  +shape('M-19-11C-10-17 10-19 20-14C14-9-8-6-19-11','#8a4f26',1.6)+shape('M-9-14C-9-26-3-29 0-26C4-30 10-27 11-17C4-14-4-13-9-14','#a7632f',1.6)+`<path d="M-9-15C-4-14 4-15 11-18V-20.500C4-18-3-17-9-17.500Z" fill="#3b1f1a"/>`;
+
+// ── the same board in the game's minimalist look
+const GAME=(()=>{
+const PAL=[['#f0542d','#fff','#c23a18'],['#2a67b1','#fff','#194683'],['#fad830','#33220a','#e0a90f'],['#16976a','#fff','#0a6c4a'],['#f689a4','#4d1026','#d85d7f'],
+  ['#2aaea1','#fff','#16827b'],['#b3dde0','#123a4a','#7fbcc3'],['#ff8501','#fff','#cf6400'],['#8a4fc2','#fff','#643394'],['#a02c46','#fff','#751a30'],
+  ['#bfd93c','#2f3a07','#93ab1d'],['#2c3a8c','#fff','#1c2664'],['#f3cf9c','#5a3e1a','#d1a467'],['#2d6b45','#fff','#1a4a2d'],['#dc3f97','#fff','#aa2470'],
+  ['#b9bec6','#2b3036','#8d939d'],['#b0763a','#fff','#825222'],['#c3adf5','#3a2470','#977fd0'],['#97e4c5','#11483a','#62bb98'],['#647fa3','#fff','#465d7e']];
+const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.round(c+(m-c)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const INK='#15131c', TRAY=22;
+const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
+const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
+const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
+const line=(o,a,w=1.6,c=INK)=>`<polyline points="${pts(o,a)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const flat=(o,a,fill,q='')=>`<polygon points="${pts(o,a)}" fill="${fill}" ${q}/>`;
+const FACE={left:'.866 .5 0 1',right:'.866 -.5 0 1',top:'.866 .5 -.866 .5'};
+const face=(o,side,x,y,z,g)=>`<g transform="translate(${P(o,x,y,z).map(n=>n.toFixed(1)).join(' ')}) matrix(${FACE[side]} 0 0)">${g}</g>`;
+function sw(o,ax,a0,a1,[u0,u1,v0,v1],R,cap,cu,cv,{w=1.8,sep=w,ln=INK,capw=w,edge}={}){
+  const pos=(a,u,v)=>ax==='x'?[a,u,v]:ax==='y'?[u,a,v]:[u,v,a], pt=(t,U,V)=>{const q=t*Math.PI/180;return [(U?u1-R:u0+R)+R*Math.cos(q),(V?v1-R:v0+R)+R*Math.sin(q)]};
+  const st=R>3?15:45, A=[], B=[], all=[];
+  for(let t=-45;t<=0;t+=st)A.push(pt(t,1,0));for(let t=0;t<=45;t+=st)A.push(pt(t,1,1));
+  for(let t=45;t<=90;t+=st)B.push(pt(t,1,1));for(let t=90;t<=135;t+=st)B.push(pt(t,0,1));
+  for(const [a,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=st)all.push(pt(a+t,U,V));
+  const band=(c,q)=>flat(o,[...q.map(z=>pos(a0,...z)),...[...q].reverse().map(z=>pos(a1,...z))],c,`stroke="${c}" stroke-width=".5"`), e=[A[0],B.at(-1)];
+  return band(cu,A)+band(cv,B)+line(o,[...A,...B].map(z=>pos(a0,...z)),sep,ln)+e.map(z=>line(o,[pos(a0,...z),pos(a1,...z)],w,ln)).join('')
+    +flat(o,all.map(z=>pos(a1,...z)),cap,`stroke="${ln}" stroke-width="${capw}" stroke-linejoin="round"`)+(edge?line(o,[...A,...B].map(z=>pos(a1,...z)),1.1,edge):'')}
+function rim(m=0,R=8){const a=[],x=[-4+m,L+4-m],y=[-4+m,WD+4-m];
+  for(const [d,U,V] of [[0,1,1],[90,0,1],[180,0,0],[270,1,0]])for(let t=0;t<=90;t+=15){const q=(d+t)*Math.PI/180;a.push([(U?x[1]-R:x[0]+R)+R*Math.cos(q),(V?y[1]-R:y[0]+R)+R*Math.sin(q),0])}return a}
+const CREAM='#fffaf2', PALE=[], PIT=[], RED=['#f7a58c','#f0542d','#c23a18'];let EDGE=INK, uid=0;
+const clip=(shape,g)=>`<clipPath id="q${++uid}"><polygon points="${shape}"/></clipPath><g clip-path="url(#q${uid})">${g}</g>`;
+const CSC=.95, [CSX,CSY]=[.866*(L-WD)/2,.25*(L+WD)*1], CS=`translate(${(CSX*(1-CSC)).toFixed(2)} ${(CSY*(1-CSC)).toFixed(2)}) scale(${CSC})`; // coins sit a little inside the tray, so its rim always shows
+const jn=(c,w)=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const onSide=(o,x,g)=>face(o,'left',x,WD+4,-TRAY/2,g), onFront=(o,x,g)=>face(o,'right',L+4,WD+4-x,-TRAY/2,g); // x runs left to right on both
+const box=(o,c)=>sw(o,'z',-TRAY,0,[-4,L+4,-4,WD+4],8,...c);
+const loop=(x0,x1,y0,y1,rb,rf=rb)=>{const q=[];for(const [d,cx,cy,k] of [[0,x1-rf,y1-rf,rf],[90,x0+rb,y1-rb,rb],[180,x0+rb,y0+rb,rb],[270,x1-rf,y0+rf,rf]])for(let t=0;t<=90;t+=7.5){const a=(d+t)*Math.PI/180;q.push([cx+k*Math.cos(a),cy+k*Math.sin(a),Math.cos(a),Math.sin(a)])}return q};
+const hull=a=>{a=a.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(p,a,b)=>(a[0]-p[0])*(b[1]-p[1])-(a[1]-p[1])*(b[0]-p[0]), h=l=>{const s=[];for(const q of l){while(s.length>1&&cr(s.at(-2),s.at(-1),q)<=0)s.pop();s.push(q)}s.pop();return s};return [...h(a),...h(a.slice().reverse())]};
+function slab(o,q,out,c){
+  const T0=q.map(a=>P(o,a[0],a[1],0)), B0=q.map(a=>P(o,a[0]+a[2]*out,a[1]+a[3]*out,-TRAY)), n=q.length, S0=a=>a.map(z=>z.map(v=>v.toFixed(1)).join(',')).join(' '), edge=S0(hull([...T0,...B0]));
+  let g=`<polygon points="${edge}" fill="${c[2]}" ${jn(INK,1.8)}/>`;
+  for(let i=0;i<n;i++){const j=(i+1)%n, nx=q[i][2]+q[j][2], ny=q[i][3]+q[j][3];if(nx+ny<-.25)continue;const f=nx>ny?c[1]:c[2];g+=`<polygon points="${S0([T0[i],T0[j],B0[j],B0[i]])}" fill="${f}" stroke="${f}" stroke-width=".6"/>`}
+  return g+`<polygon points="${edge}" fill="none" ${jn(INK,1.8)}/><polygon points="${S0(T0)}" fill="${c[0]}" ${jn(INK,1.8)}/>`}
+const topOf=k=>k==='magnet'?loop(-17,L+4,-4,WD+4,26.6,5):loop(-4,L+4,-4,WD+4,8);
+const HON=['#f3b63d','#e2961c','#dd9416'];
+function honey(o,k,front){
+  const h=TRAY, q=`${jn(INK,1.6)}`, d=k==='magnet'?8:0;
+  return `<polygon points="${pts(o,topOf(k).map(([x,y])=>[x,y,0]))}" fill="${HON[0]}" ${jn(INK,1.8)}/>`
+    +face(o,'left',d,WD+4,0,`<path d="M4-.8V${h*.75}a5.500 5.500 0 0 0 11 0V9q0-5 5-5h12q5 0 5 5V${h*1.02}a6 6 0 0 0 12 0V9q0-5 5-5h${12-d}q4 0 4 4v${h*.35}a5 5 0 0 0 10 0V-.8Z" fill="${HON[1]}" ${q}/>`)
+    +(front?face(o,'right',L+4,WD+4,0,`<path d="M7-.8V${h*.45}a5 5 0 0 0 10 0q0-6 5-6h6q5 0 5 5V${h*.72}a5.500 5.500 0 0 0 11 0V-.8Z" fill="${HON[0]}" ${q}/>`):'')}
+const under=w=>{const e=1.6, a=[[-e,WD,0],[w,WD,0],[w,-e,0]].map(q=>P([0,0],...q)), S0=(q,d)=>q.map(([x,y])=>`${x.toFixed(1)} ${(y+d).toFixed(1)}`).join('L'), id='q'+ ++uid;
+  return [id,`<clipPath id="${id}"><path transform="${CS}" clip-rule="evenodd" d="M-3000-3000H3000V3000H-3000ZM${S0(a,.4)}L${S0(a.slice().reverse(),SINK+3)}Z"/></clipPath>`]};
+const FLAME='M0 1C-7-1-9-8-5-14C-4-11-2-11-2-13C-3-18 0-22 3-25C3-19 9-15 8-7C7.500-2 4 1 0 1Z', FLIN='M0 0C-4-1-4.500-5-2-8C-1-6 1-8 1.500-12C4-8 5-1 0 0Z';
+function pit(g,cls,w=0){ // w = how much wider the hole is than the tray's top (a gold bar's foot flares out)
+  const e=rim(-w,8+w).map(([x,y])=>[x,y,-TRAY]), fr=[...e.slice(24),...e.slice(0,11)], p=fr.map(q=>P([0,0],...q)), [r,l]=[p[0],p.at(-1)], z=-TRAY, d=z-30, out=cls==='rise'?' fade':'';
+  const cut=[...p,[l[0]-20,l[1]],[l[0]-20,-400],[r[0]+20,-400],[r[0]+20,r[1]]].map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' '), id='q'+ ++uid;
+  return `<g class="${out}">${clip(pts([0,0],e),flat([0,0],[[-4,-4,z],[-4,WD+4,z],[-4,WD+4,d],[-4,-4,d]],PIT[0])+flat([0,0],[[-4,-4,z],[L+4,-4,z],[L+4,-4,d],[-4,-4,d]],PIT[1]))}${flat([0,0],e,'none',`stroke="${INK}" stroke-width="1.8"`)}</g>`
+    +`<clipPath id="${id}"><polygon points="${cut}"/></clipPath><g class="cut" clip-path="url(#${id})"><g class="${cls}">${g}</g></g><g class="${out}">${line([0,0],fr,1.8)}</g>`}
+const goldBar=(o,q)=>slab(o,topOf(),4.5,['#fde68a','#fad830','#e0a90f'])+(q.mid?[14,74]:[20,44,68]).map(x=>face(o,'left',x,WD+6.2,-TRAY/2,`<text y="1" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="15" fill="#8a6400">$</text>`)).join('');
+// ---- the board in the game's look. Same state, same layout, same moves as the temple; the parts above are the game's own (dev/index.html, Dec 25 2026)
+const SINK=11, CAST=15, FS=28;
+function theme(dark){EDGE=dark?'#a29ab0':INK;PALE.splice(0,3,...(dark?['#c6bca1','#d8cfb6','#a69c82']:['#efe5c2','#fffdf2','#e3d6ac']));PIT.splice(0,2,...(dark?['#2a2533','#1f1b27']:['#e9deb9','#c9b985']))}
+const O=[0,0], n1=v=>v.toFixed(1), g_=(x,y,g,q='')=>`<g transform="translate(${n1(x)} ${n1(y)}) ${q}">${g}</g>`;
+function coin(v,j,num,first){const [c,t,sd]=PAL[v-1];let g=sw(O,'x',j*T,j*T+T,[0,WD,0,HC],9,c,sd,c,{sep:first?1.8:1.1,capw:num?1.8:1});
+  if(num){const [x,y]=P(O,j*T+T,WD/2,HC/2);g+=`<text transform="translate(${n1(x)},${n1(y)}) matrix(1,-.577,0,1,0,0)" text-anchor="middle" dominant-baseline="central" font-size="${FS}" font-weight="700" fill="${t}">${v}</text>`}
+  return g}
+// the plaque: the game's black button and double arrow, stretched along the side that runs along the line. up = the front end.
+// A closed tray sinks but its plaque stays standing, on its own piece of the tray's side
+function plate(up,lit,down){
+  const w=lit?'#fad830':CREAM, b=`<rect x="-20" y="-9.500" width="40" height="19" rx="5" fill="${INK}"/><path d="M-13.500 0H13.500M-9.300-4.200-14 0-9.300 4.200M9.300-4.200 14 0 9.300 4.200" fill="none" ${jn(w,2.7)}/>`;
+  const g=down?`<g transform="translate(0 -2.5)"><rect x="-24" y="-13.5" width="48" height="27" rx="7" fill="${PALE[1]}" stroke="${INK}" stroke-width="1.8"/>${b}</g>`:b;
+  return up?face(O,'right',L+4,WD/2,-TRAY/2,g):onSide(O,44,g)}
+const flames=(a,b)=>{const n=Math.max(1,Math.round((b-a)/1.6)),W=(b-a)*T;return Array.from({length:n},(_,k)=>{const [x,y]=P(O,a*T+(k+.5)*W/n,WD*(k%2?.36:.62),HC);return g_(x,y,`<g class="flk" style="--k:${k%3}"><path d="${FLAME}" fill="${RED[1]}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="${FLIN}" fill="#fad830"/></g>`)}).join('')};
+const LIFT=-35; // the header is shorter than the guardian, so the board sits higher
+const push=i=>i===5?5*T:0; // Narrow: the lost slots are a solid block at the back
+// st: g the piles, sel, dia (diagonal trays), shut(i), lit(i), was (trays that were down), stuck (tray 6), m = what just moved, run, org
+function lane(i,q){
+  const [x,y]=q.org(i), a=q.g[i], wrap=(g,h='')=>`<g class="t" data-i="${i}" transform="translate(${n1(x)} ${n1(y+LIFT)}) scale(${SC})">${g}${h}</g>`;
+  const hit=`<polygon class="hit" tabindex="0" role="button" data-i="${i}" aria-label="${q.label(i)}" points="${pts(O,[[-4,WD+4,-TRAY],[-4,WD+4,a?.length?HC:0],[-4,-4,a?.length?HC:0],[L+4,-4,0],[L+4,-4,-TRAY],[L+4,WD+4,-TRAY]])}" fill="transparent"/>`;
+  if(!a){const [cx,cy]=P(O,L/2,WD/2,0);return wrap(`<g class="${q.m[i]?.no?'no':''}"><polygon points="${pts(O,rim())}" fill="none" stroke="var(--mink)" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/><text x="${n1(cx)}" y="${n1(cy)}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="10.500" letter-spacing=".8" fill="var(--mink)" opacity=".6">BOSS REWARD</text></g>`,hit)}
+  const n=a.length, r=q.run(a), up=q.sel===i?r:0, m=q.m[i]||{}, down=q.shut(i), st=down?(q.was.has(i)?'dn':'dn new'):q.was.has(i)?'rise':'', d=q.dia[i], stuck=i===6&&q.stuck&&n;
+  let g=i===2?goldBar(O,{}):box(O,PALE);
+  if(i===6&&q.stuck)g+=honey(O,'',!d);
+  if(i===5)g+=`<g transform="${CS}">${sw(O,'x',0,5*T,[0,WD,0,HC],9,INK,INK,INK,{ln:EDGE})}</g>`;
+  const sign=d?plate(d==='up',q.lit(i),down):'';if(!down)g+=sign;
+  const [cid,cdef]=stuck?under(n*T):[], p=P(O,push(i),0,0);
+  if(stuck)g+=`<g transform="${CS}"><polygon points="${pts(O,loop(-3,n*T+6,-3,WD+4,6,9).map(([x,y])=>[x,y,0]))}" fill="${HON[2]}"/></g>`;
+  g+=(stuck?cdef+`<g clip-path="url(#${cid})">`:'')+`<g transform="${CS} translate(${n1(p[0])} ${n1(p[1]+(stuck?SINK:0))})">`;
+  let h='';a.forEach((v,j)=>{const k=j-(n-(m.n||0)), s=coin(v,j,j===n-1,!j||a[j-1]!==v||j===n-up);
+    let one=s;if(k>=0&&m.n){let dx=0,dy=0;if(m.from>=0){const f=q.org(m.from),o=P(O,(q.g[m.from].length-(n-m.n))*T+push(m.from)-push(i),0,0);dx=(f[0]-x)/SC+o[0];dy=(f[1]-y)/SC+o[1]-15}
+      one=`<g class="${m.c}" style="--dx:${n1(dx)}px;--dy:${n1(dy)}px;animation-delay:${k*35}ms">${s}</g>`}
+    if(up&&j>=n-up)h+=one;else g+=one});
+  if(i===3&&n){const f=flames(n-r,n);if(up)h+=f;else g+=f}
+  g+=(h?`<g class="lift">${h}</g>`:'')+'</g>'+(stuck?'</g>'+`<g transform="${CS}">${line(O,[[0,WD,0],[n*T,WD,0],[n*T,0,0]],1.8)}</g>`:'');
+  if(st)g=pit(g,st,i===2?4.5:0)+(down?sign:'');
+  return wrap(`<g class="${m.no?'no':''}">${g}</g>`,hit)}
+const shadow=(i,q)=>{const [x,y]=q.org(i),[a,b]=P(O,-CAST*.25,CAST,0),k=q.shut(i)?1-7/TRAY:1;return g_(x,y+LIFT,`<polygon points="${pts(O,rim().map(([x,y])=>[x,y,-TRAY]))}" fill="var(--mshade)" transform="translate(${n1(a*k)} ${n1(b*k)})"/>`,`scale(${SC})`)};
+const card=(x,y,w,h,r,fill,s=3)=>`<rect x="${x}" y="${y+s}" width="${w}" height="${h}" rx="${r}" fill="var(--mline)" stroke="var(--mline)" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="var(--mline)" stroke-width="1.5"/>`;
+const btn=(k,label,x,y,w,h,g)=>`<g class="t" data-k="${k}">${g}<rect class="hit" tabindex="0" role="button" aria-label="${label}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
+const SAY=[['Vines hold these until a merge here','These are stuck until a merge here'],['The merge tore the vines away','The merge freed the coins'],['Something lives down there','Beat a boss to open this one'],['Not down there','Beat a boss to open this one'],['Spikes! Only five fit here','Only five fit here'],
+  ['The fire took its gems','The fire destroyed its coins'],['These move only along the lit tiles','These move only along the arrow'],['That altar trades only along its line','That tray trades only along its arrow'],['altar','tray'],['gems','coins']];
+function board(q){
+  let s='';const tx=(x,y,t,fs,w=700,a='start',c='var(--mink)',e='')=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w}" text-anchor="${a}" fill="${c}" ${e}>${t}</text>`;
+  s+=tx(16,32,'Chapter 3',16,800);
+  for(let k=0;k<4;k++){const now=k===1,x=108+k*32;s+=`<g opacity="${k<1?.35:1}">${now?`<rect x="${x}" y="16" width="27" height="25" rx="5" fill="var(--mline)"/>`:''}<rect x="${x}" y="${now?13:14}" width="27" height="25" rx="5" fill="${now?'var(--msun)':k===3?'#36322e':'var(--mtile)'}" stroke="var(--mline)" stroke-width="1.3" ${k===2?'stroke-dasharray="3 2.500"':''}/>${tx(x+13.5,now?30:31,k===3?'★':k+1,12,700,'middle',k===3?'#fffaf2':INK)}</g>`}
+  s+=tx(374,33,'$'+q.cash,19,700,'end');
+  s+=card(14,52,362,60,12,'var(--mcard)')+g_(41,88,coin(5,0,0,1)+coin(5,1,1,0),'scale(.5)')+tx(76,78,q.made>=4?'All four made':'Make four 5s',21,700);
+  for(let k=0;k<4;k++)s+=`<circle cx="${83+k*19}" cy="96" r="6" fill="${k<q.made?PAL[4][0]:'none'}" stroke="var(--mink)" stroke-width="1.5"/>`;
+  const on=q.order.filter(i=>q.g[i]);
+  // the line of a held diagonal pile, as faint tiles on the table (same places as the temple's); gone when you let go
+  // the grid: the temple's floor as thin lines, from under the goal card to above the hint, fading out at both ends
+  if(q.grid){let d='';const [x,y]=[q.floor[0],q.floor[1]+LIFT];for(let k=-9;k<17;k++)for(const [a,b] of [[[k,-12],[k,18]],[[-9,k],[17,k]]]){const u=P([x,y],a[0]*q.side,a[1]*q.side,0),v=P([x,y],b[0]*q.side,b[1]*q.side,0);d+=`M${u.map(n1).join(' ')}L${v.map(n1).join(' ')}`}
+    s+=`<defs><linearGradient id="gf" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="gm" maskUnits="userSpaceOnUse" x="0" y="118" width="390" height="560"><rect y="118" width="390" height="560" fill="url(#gf)"/></mask></defs><g mask="url(#gm)"><path d="${d}" fill="none" stroke="var(--mgrid)" stroke-width="1.5"/></g>`}
+  const e=q.grid?.75:4,E=q.side-e; // with the grid a lit tile fills its square
+  s+=q.tiles.map(([x,y])=>`<polygon class="${q.fresh?'lit':''}" transform="translate(${n1(x)} ${n1(y+LIFT)})" points="${pts(O,[[e,e,0],[E,e,0],[E,E,0],[e,E,0]])}" fill="var(--mlit)"/>`).join('');
+  s+=on.map(i=>shadow(i,q)).join('')+q.order.map(i=>lane(i,q)).join('');
+  let h=q.hint;for(const [a,b] of SAY)h=h.replace(a,b);s+=tx(195,696,h,15,600,'middle');
+  s+=btn('tnt',`Dynamite, ${q.tnt} left`,16,720,62,60,`<g opacity="${q.tnt?1:.4}">${card(16,720,62,56,10,q.arm?'var(--msun)':'var(--mcard)')}<rect x="34" y="727" width="26" height="26" rx="6" fill="var(--mtile)"/>${g_(35,728,`<g ${jn(INK,2)}><path d="M4 9h13v11H4z" fill="#f0542d"/><path d="M8.300 9v11M12.700 9v11M17 12c4 0 1-6 4.500-7" fill="none"/></g>`)}${tx(47,768,'Dynamite',10,700,'middle',q.arm?INK:'var(--mink)')}<circle cx="77" cy="720" r="10" fill="var(--mink)"/>${tx(77,724,q.tnt,11,700,'middle','var(--mpaper)')}</g>`);
+  s+=btn('deal',`Deal, ${q.deals} left`,92,720,284,60,`<g opacity="${q.deals?1:.4}">${card(92,720,284,56,10,'var(--msun)',5)}${tx(234,745,'DEAL',19,700,'middle',INK,'letter-spacing="2"')}${tx(234,764,`${q.deals} LEFT`,11,700,'middle',INK,'letter-spacing="1.5" opacity=".7"')}</g>`);
+  return s.replace(/ font-weight="(\d+)"/g,' style="font-weight:$1"')}
+return {theme,board}})();
+
+// ── state: a small working version of the rules
+let S,sel=-1,busy=false,vined=true,arm=false,anim={};
+const CAPN=i=>i===5?5:10, GOAL=5;
+const fresh=()=>{S={g:[[2,4,4,4,4,4,4],DIAG===BOARDS.busy?[4,4,4,4,2,2,2,2]:[4,4,2,2,2,2],[4,1,1,1],[3,1,1,1,1],[1,3,3,3],[2,3,3],[1,2,2,2,2],null,[4,4]],made:0,cash:12,deals:5,tnt:2};sel=-1;vined=true;arm=false;anim={};busy=false;hint('Tap a pile to pick it up')};
+const run=a=>{let n=0;while(n<a.length&&a[a.length-1-n]===a.at(-1))n++;return n};
+const org=i=>[8+(i%3)*COLW+.866*(WD+8)*SC,244+Math.floor(i/3)*ROWH+(i%3===1?ROWH/2:0)];
+const shut=i=>sel>=0&&i!==7&&offLine(sel,i);let down=new Set(),dip=false;
+const hint=t=>{$('front').dataset.h=t};
+function lane(i){
+  const a=S.g[i]||[],r=sel===i?run(a):0,m=anim[i]||{};seed=i*977+13;dip=shut(i);const st=dip?(down.has(i)?'dn':'dn new'):down.has(i)?'rise':'';
+  let [under,over='']=ART[i](a.length);if(DIAG[i])under+=plaque(i);let g='',h='';
+  a.forEach((v,j)=>{const up=j>=a.length-r&&r,k=j-(a.length-(m.n||0)),front=j===a.length-1,s=gem(v,j,front||up===0&&false);
+    const one=k>=0&&m.n?`<g class="${m.c}" style="--dx:${m.dx||0}px;--dy:${m.dy||0}px;animation-delay:${k*35}ms">${s}</g>`:s;
+    if(up)h+=one;else g+=one});
+  const p=org(i),e=a.length*T;
+  return `<g class="t" data-i="${i}" transform="translate(${f(p[0])} ${f(p[1])}) scale(${SC})"><g class="${st}"><g class="${m.no?'no':''}">${under}${g}${h?`<g class="lift">${h}</g>`:''}${a.length?star(...P(e,8,HC-5),9,i*.7):''}${over}</g></g>`
+    +`<polygon class="hit" tabindex="0" role="button" data-i="${i}" aria-label="${i===7?'Pit, not open yet':`Altar ${i+1}${DIAG[i]?`, moves only along its line, ${DIAG[i]} to the right`:''}, ${a.length?`${run(a)} gems of ${a.at(-1)} on top`:'empty'}`}" points="${pts([[-5,Y,-H],[-5,Y,HC*(a.length?1:0)],[-5,-5,HC*(a.length?1:0)],[X,-5,0],[X,-5,-H],[X,Y,-H]])}" fill="transparent"/></g>`}
+// the tiles of a tray's line, from its first tray to its last
+const lineTiles=i=>{const l=lineAt(i).map(AT),A=l.map(q=>q[0]),B=l.map(q=>q[1]),o=[];for(let a=Math.min(...A);a<=Math.max(...A);a++)for(let b=Math.min(...B);b<=Math.max(...B);b++)o.push([a,b]);return o};
+let held=-1,grid=true;
+function draw(){
+  const hold=sel>=0&&DIAG[sel]?sel:-1,tiles=hold<0?[]:lineTiles(hold).map(([a,b])=>{const p=P(a*Q,b*Q);return [FLOOR[0]+p[0],FLOOR[1]+p[1]]}),fresh=held!==hold;held=hold;
+  $('m').innerHTML=GAME.board({tiles,fresh,side:Q,floor:FLOOR,grid,g:S.g,sel,dia:DIAG,shut,lit:i=>inPlay(i)==='#ffd23a',was:down,stuck:vined,m:anim,run,org,order:ORDER,cash:S.cash,made:S.made,deals:S.deals,tnt:S.tnt,arm,hint:$('front').dataset.h,
+    label:i=>i===7?'Locked tray':`Tray ${i+1}${DIAG[i]?`, moves only along its line, ${DIAG[i]} to the right`:''}, ${S.g[i].length?`${run(S.g[i])} coins of ${S.g[i].at(-1)} on top`:'empty'}`});
+  const g=ORDER.map(lane).join('');dip=false;down=new Set(ORDER.filter(shut));
+  const on=sel>=0&&DIAG[sel]?sel:-1;if($('lit').dataset.on!=on){$('lit').dataset.on=on;const l=on<0?[]:lineAt(on).map(AT),A=l.map(q=>q[0]),B=l.map(q=>q[1]);let t='';
+    if(l.length)for(let a=Math.min(...A);a<=Math.max(...A);a++)for(let b=Math.min(...B);b<=Math.max(...B);b++)t+=TILE[[a,b]]||'';$('lit').innerHTML=t}
+  $('board').innerHTML=g;anim={};head();front()}
+
+// ── scenery, drawn once
+function column(x,y,r,h,wraps){ // stone drums with a vine twisting up
+  let g='';const n=Math.round(h/26),rx=r*1.2247,ry=r*.707;
+  for(let i=0;i<n;i++){const z=h*i/n,z1=h*(i+1)/n,o=R(-2,2),k=i===n-1?R(.94,1):1;
+    g+=`<path d="M${f(o-rx*k)} ${f(-z1)}V${f(-z)}A${rx*k} ${ry*k} 0 0 0 ${f(o+rx*k)} ${f(-z)}V${f(-z1)}Z" fill="var(--left)" stroke="${INK}" stroke-width="1.8"/>`;
+    g+=`<path d="M${f(o+rx*.12)} ${f(-z1+ry)}V${f(-z+ry-1)}Q${f(o+rx*.7)} ${f(-z+ry*.8)} ${f(o+rx*k-1)} ${f(-z)}V${f(-z1)}Z" fill="var(--right)"/>`;
+    for(const q of [-.62,-.25,.12,.48,.78])g+=`<path d="M${f(o+rx*q)} ${f(-z1+ry*Math.sqrt(1-q*q)+3)}V${f(-z+ry*Math.sqrt(1-q*q)-3)}" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`;
+    g+=`<ellipse cx="${f(o)}" cy="${f(-z1)}" rx="${rx*k}" ry="${ry*k}" fill="var(--top)" stroke="${INK}" stroke-width="1.8"/>`}
+  for(let w=0;w<wraps;w++){const p=[];for(let k=0;k<=8;k++){const a=Math.PI*(1-k/8),z=h*(w+.15+k/8*.62)/wraps;p.push([Math.cos(a)*rx*1.05,Math.sin(a)*ry-z])}g+=vine(p,{n:4,s:.85*r/16,w:3.2*r/16,flip:w})}
+  return put(x,y,g)}
+const brazier=(x,y)=>glow(x,y-14,120,1)+flame(x-7,y-6,.85,.2)+flame(x+8,y-6,.8,.5)+flame(x,y-4,1.25)+put(x,y,shape('M-22-8C-20 8-10 13 0 13S20 8 22-8Z','#d07f10',1.8)+'<path d="M4-7H21C19 7 11 12 4 12Z" fill="#ffc01f"/>'+`<path d="M-22-8H22" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-21-8.500H21" stroke="#ffe063" stroke-width="2.200" stroke-linecap="round"/>`);
+const TILE={}, Q=STEP/2, FLOOR=(p=>{const q=P(L/2*SC-Q/2,WD/2*SC-Q/2,-H*SC);return [p[0]+q[0],p[1]+q[1]]})(org(0)); // lit copies of the tiles, by place; a tile's side; where tile 0, 0 starts
+function scene(){
+  seed=4711;let g=`<defs><radialGradient id="gl"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a1c" stop-opacity="0"/></radialGradient><clipPath id="sunk"><polygon points="${pts([[L+1,WD+1,-H+DIP],[L+1,-80,-H+DIP],[L+1,-80,200],[-80,WD+1,200],[-80,WD+1,-H+DIP]])}"/></clipPath></defs><rect x="-900" y="-300" width="2200" height="1500" fill="var(--bg)"/>`;
+  for(let x=-620;x<1020;x+=34)g+=blade(x,215+R(20),R(-26,26),R(1.3,2.1),'var(--far)','var(--far)');
+  for(let x=-600;x<1000;x+=52)g+=blade(x,215+R(14),R(-34,34),R(.8,1.25),'var(--far2)','var(--far)');
+  // flagstones: an altar stands in the middle of its tile, with one tile between it and the next in line
+  g+='<clipPath id="fc"><path d="M-700 172L-20 166L90 172L300 168L420 174L1100 168V1100H-700Z"/></clipPath><g clip-path="url(#fc)"><rect x="-700" y="160" width="1800" height="1000" fill="var(--joint)"/>';
+  const [ox,oy]=FLOOR;for(let a=-10;a<20;a++)for(let b=-12;b<18;b++){const [x,y]=P(a*Q,b*Q);if(x<-760||x>620||y<-180||y>640)continue;
+    const j=()=>R(-2,2),q=[[a*Q+3+j(),b*Q+3+j()],[a*Q+Q-3+j(),b*Q+3+j()],[a*Q+Q-3+j(),b*Q+Q-3+j()],[a*Q+3+j(),b*Q+Q-3+j()]],c=['var(--floor)','var(--floor2)','var(--floor3)'][Math.floor(R(3))];
+    let s=poly(q,c,0);TILE[[a,b]]=put(ox,oy,`<g class="lit">${poly(q,'#c98f3c',0)}</g>`);if(R()<.16)s+=line([[a*Q+3,b*Q+R(10,50)],[a*Q+R(18,28),b*Q+R(20,35)],[a*Q+R(34,42),b*Q+R(10,45)],[a*Q+Q-3,b*Q+R(10,50)]],'var(--joint)',2);if(R()<.13)s+=put(...P(a*Q,b*Q),'<path d="M-8 2L-8-6L-3-1L0-11L3-2L9-7L7 3Z" fill="var(--moss2)"/>');
+    g+=put(ox,oy,s)}
+  $('scene').innerHTML=g+'</g>';g='';
+  for(const i of [0,1,2,3,4,5,6,8]){const p=org(i);g+=put(p[0],p[1],poly([[-5,-5,-H],[X,-5,-H],[X,Y,-H],[X-6,Y+24,-H],[-11,Y+24,-H],[-5,Y,-H]],'var(--shade)',0),`scale(${SC})`)}
+  const p=org(3);g+=glow(p[0]+18,p[1]+44,105,1.1);
+  g+=column(40,186,14.5,84,3)+brazier(40,92)+column(350,186,14.5,84,3)+brazier(350,92);
+  // only on wide screens
+  g+=column(-85,330,30,300,5)+column(-190,560,32,130,2)+column(478,350,30,235,4)+column(590,570,32,320,5);
+  $('scene2').innerHTML=g}
+
+// ── the guardian: the goal gem in its brow, one tooth for each gem to make
+function head(){
+  seed=99;const lit=S.made>=4,st='var(--right)',lo='var(--left)',hi='var(--top)';
+  const face='M-82-40L82-40L86 8L80 16L75 60L50 75L-20 75L-26 71L-50 75L-75 60L-86 10Z',hat='M-72-38V-58L-66-61H-47V-75H40L47-70V-60H72V-38Z';
+  let g=put(-6,6,shape(hat,lo)+shape(face,lo));
+  for(const s of [-1,1])g+=put(s*95,0,shape('M-13-24H13V26H-13Z',lo)+shape('M0-24H13V26H0Z',st,0)+`<circle cy="26" r="11" fill="none" stroke="${INK}" stroke-width="8"/><circle cy="26" r="11" fill="none" stroke="#ffc01f" stroke-width="4.600"/>`);
+  g+=shape(hat,st,2)+[-60,-34,34,60].map(x=>shape(`M${x-7}-41V-54H${x+7}V-41Z`,lo,1.3)).join('')+shape(face,st,2);
+  g+=shape('M-70 24L-60 14M70 24L60 14M-74 40L-66 34M74 40L66 34','none',1.6);
+  for(const s of [-1,1])g+=put(s*42,2,shape('M-27-6L20 0L24 9L4 17L-20 12Z','#170b1c',1.8,`transform="scale(${s} 1)"`)+`<g ${lit?'class="puls"':''}>${lit?'<circle r="26" cy="5" fill="url(#gl)"/>':''}${put(0,6,flatGem(lit?3:1,10.5))}</g>`);
+  g+=shape('M-79-36L-14-24L0-15L14-24L79-36L74-15L19-7L0 3L-19-7L-74-15Z',hi,2)+shape('M-10 0H10L18 24L8 27H-8L-18 24Z',hi,1.8)+`<path d="M-10 21L-4 22M10 21L4 22" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  g+=shape('M-66 33H66L60 66H-60Z','#170b1c',2);
+  for(let i=0;i<4;i++){const x=-43.5+i*29;g+=i<S.made?put(x,49,flatGem(GOAL,14.5)):put(x,49,shape('M-12-14H12V11L8 14H-8L-12 11Z',hi,1.5)+'<circle r="7" fill="var(--cut)"/><circle r="7" cy="1.500" cx="1" fill="var(--left)"/>')}
+  g+=shape('M-66 33L-58 33L-61 50ZM66 33L58 33L61 50Z','#fff3d6',1.4);
+  g+=put(0,-56,`<circle r="21" fill="#ffc01f" stroke="${INK}" stroke-width="2"/><circle r="21" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="14 120" transform="rotate(200)"/>`+flatGem(GOAL,17,GOAL));
+  g+=shape('M52-40L46-31L52-26L44-16','none',1.6)+shape('M-84 6L-72 8L-70 16L-82 18Z','var(--cut)',1.3)+shape('M-72-58L-66-61H-47L-50-52L-57-55L-62-48L-68-54Z','var(--moss)',1.3);
+  g+=vine([[48,-74],[60,-66],[72,-56],[79,-36],[74,-10],[84,14],[76,36],[81,58]],{n:9,s:.95})+vine([[-84,60],[-90,40],[-80,30],[-88,8]],{n:4,s:.8});
+  $('head').innerHTML=put(195,96,g,'scale(.9)')+star(212,30,10,.6)
+    +`<g stroke="${INK}" stroke-width="4.500" paint-order="stroke" stroke-linejoin="round" fill="var(--text)"><text x="14" y="25" font-size="17">Chapter 3</text><text x="376" y="25" font-size="17" text-anchor="end">Level 2</text><text x="195" y="186" text-anchor="middle" font-size="21">${lit?'The guardian lets you pass':'Make four 5s'}</text></g>`}
+
+function front(){
+  seed=31;const h=$('front').dataset.h,btn=(x,w,id,c,label,g,off)=>put(x,628,`<g class="t" id="${id}" opacity="${off?.5:1}">${shape(`M4 6L0 12V56L6 62H${w-7}L${w} 55V10L${w-5} 6Z`,c.left,2)+shape(`M5 0H${w-6}L${w} 5V${w>100?20:26}L${w-3} ${w>100?26:30}L${w} 34V46L${w-6} 52H${w*.42}L${w*.39} 47L${w*.33} 52H5L0 46V6Z`,c.top,2)}${g}<rect class="hit" tabindex="0" role="button" aria-label="${label}" width="${w}" height="62" fill="transparent"/></g>`);
+  let g='';for(const [x,a,s] of [[-24,52,1],[-14,24,1.1],[0,-6,.85],[14,64,.7]])g+=blade(x,724,a,s,'var(--leaf2)','var(--vine)')+put(390,0,blade(-x,724,-a,s,'var(--leaf2)','var(--vine)'));
+  g+=`<text x="195" y="614" text-anchor="middle" font-size="17" fill="var(--text)" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${h}</text>`;
+  const tnt=[-10,0,10].map(x=>shape(`M${x-5}-9H${x+5}V17H${x-5}Z`,x?'#d92b2b':'#ff4a3d',1.5)).join('')+shape('M-16-1H16V6H-16Z','#ffe9bd',1.4)+shape('M0-9C0-17 6-18 9-16','none',2)+flame(10,-13,.3);
+  g+=btn(26,66,'tnt',arm?GO:ST,`Dynamite, ${S.tnt} left`,put(29,27,tnt,'rotate(-10)')+`<circle cx="57" cy="7" r="11" fill="${INK}"/><text x="57" y="12" text-anchor="middle" font-size="14" fill="#fff">${S.tnt}</text>`,!S.tnt);
+  g+=btn(104,182,'deal',GO,`Deal, ${S.deals} left`,`<path d="M9 7H96L82 14H9Z" fill="#fff6bd"/><text x="91" y="30" text-anchor="middle" font-size="25" fill="#3a1512">Deal</text><text x="91" y="45" text-anchor="middle" font-size="13" fill="#3a1512">${S.deals} left</text>`+vine([[186,60],[176,48],[184,34],[172,18],[180,2],[166,-5]],{n:6,s:.75}),!S.deals);
+  g+=put(298,628,`<g>${shape('M12 14C-4 30-2 60 16 62H52C70 60 72 30 54 14Z','#8a4f26',2)+shape('M36 15C52 32 54 52 46 61H52C70 60 72 30 54 14Z','#6b3a1e',0)+shape('M10 4C20 10 46 10 56 4L52 15H14Z','#a7632f',2)+shape('M12 15H54','none',5)+'<path d="M13 15H53" stroke="#ffc01f" stroke-width="2.400" stroke-linecap="round"/>'}<text x="33" y="46" text-anchor="middle" font-size="22" fill="#ffe063" stroke="${INK}" stroke-width="4" paint-order="stroke">$${S.cash}</text></g>`);
+  $('front').innerHTML=put(0,95,g)}
+
+// ── play
+function burst(i,v,n=20){const p=org(i),a=S.g[i].length,q=P(a*T*.6,WD/2,HC/2),x=p[0]+q[0]*SC,y=p[1]+q[1]*SC;let g='';
+  for(let k=0;k<n;k++){const t=k/n*6.28+Math.random()*.4,r=45+Math.random()*60,s=3+Math.random()*5;g+=put(x,y,`<g class="sh" style="--dx:${f(Math.cos(t)*r)}px;--dy:${f(Math.sin(t)*r)}px"><path d="M0 ${-s}L${s*.7} 0L0 ${s}L${-s*.7} 0Z" fill="${k%3?tone(GEM[v],k%2?.35:0):'#fff3b0'}" stroke="${INK}" stroke-width=".8"/></g>`)}
+  $('fx').innerHTML=g}
+const later=(k,ms)=>{busy=true;const s=S;setTimeout(()=>{if(s!==S)return;busy=false;k()},ms)};
+function settle(then=()=>{}){
+  const i=S.g.findIndex(a=>a&&a.length>=10&&run(a)>=10);if(i<0)return then();
+  const v=S.g[i].at(-1);$('board').querySelector(`.t[data-i="${i}"] > g`).classList.add('puls');
+  later(()=>{burst(i,v);S.g[i].splice(-10);S.g[i].push(v+1,v+1);anim[i]={n:2,c:'drop'};
+    if(v+1>=GOAL)S.made=Math.min(4,S.made+2);if(i===2)S.cash+=2;
+    let t=i===2?'A merge on gold pays $2':'Ten matching gems became two '+(v+1)+'s';if(i===6&&vined){vined=false;t='The merge tore the vines away'}
+    hint(t);draw();later(()=>settle(then),420)},260)}
+const refuse=(i,t)=>{hint(t);anim[i]={no:1};draw();if(i===5)$('board').querySelectorAll('.t[data-i="5"] .sp').forEach(e=>e.classList.add('jab'))};
+function tap(i){
+  if(busy)return;const a=S.g[i];
+  if(i===7)return refuse(i,sel<0?'Something lives down there':'Not down there');
+  if(arm){if(!a.length)return;const v=a.at(-1);burst(i,v,26);a.splice(-run(a));S.tnt--;arm=false;hint('Boom');return draw()}
+  if(sel<0){if(!a.length)return;if(i===6&&vined)return refuse(i,'Vines hold these until a merge here');sel=i;hint(DIAG[i]?'These move only along the lit tiles':i===3?'Merge these before the fire takes them':'Now tap where it goes');return draw()}
+  if(sel===i){sel=-1;hint('Tap a pile to pick it up');return draw()}
+  if(offLine(sel,i))return refuse(i,DIAG[sel]?'These move only along the lit tiles':'That altar trades only along its line');
+  const b=S.g[sel],v=b.at(-1);
+  if(a.length&&a.at(-1)!==v){if(i===6&&vined)return refuse(i,'Vines hold these until a merge here');sel=i;hint(DIAG[i]?'These move only along the lit tiles':'Now tap where it goes');return draw()}
+  const n=Math.min(run(b),CAPN(i)-a.length);if(!n)return refuse(i,i===5?'Spikes! Only five fit here':'That altar is full');
+  const o=org(sel),d=org(i),q=P((b.length-n-a.length)*T,0);
+  b.splice(-n);a.push(...Array(n).fill(v));anim[i]={n,c:'fly',from:sel,q,dx:f((o[0]-d[0])/SC+q[0]),dy:f((o[1]-d[1])/SC+q[1]-15)};sel=-1;hint('Ten matching gems merge');draw();
+  later(()=>settle(),340+n*35)}
+function deal(){
+  if(busy||!S.deals)return;sel=-1;arm=false;S.deals--;const fire=S.g[3],go=()=>{
+    for(const i of [0,1,2,3,4,5,8]){const a=S.g[i],n=Math.min(1+Math.floor(Math.random()*3),CAPN(i)-a.length);if(n<1||Math.random()<.15)continue;const v=1+Math.floor(Math.random()*4);a.push(...Array(n).fill(v));anim[i]={n,c:'drop'}}
+    draw();later(()=>settle(),460)};
+  if(fire.length){burst(3,3,16);fire.splice(-run(fire));hint('The fire took its gems');draw();later(go,380)}else{hint('Tap a pile to pick it up');go()}}
+const press=id=>{if(id==='deal')deal();else if(!busy&&S.tnt){arm=!arm;sel=-1;hint(arm?'Tap a pile to blow up its top gems':'Tap a pile to pick it up');draw()}};
+const act=e=>{const b=e.target.closest('.hit');if(!b)return;const id=b.parentNode.id||b.parentNode.dataset.k;if(id)press(id);else tap(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const i='qweasdzxc'.indexOf(e.key.toLowerCase());if(i>=0)tap(i);else if(e.key===' '&&!e.target.closest('button,.hit')){e.preventDefault();deal()}});
+for(const v of [$('v'),$('m')]){v.addEventListener('click',act);
+v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=e.target,i=b.dataset.i,id=b.parentNode.id||b.parentNode.dataset.k;act(e);(id?v.querySelector(`#${id} .hit,[data-k=${id}] .hit`):v.querySelector(`.hit[data-i="${i}"]`))?.focus()}})}
+$('look').onclick=()=>$('look').setAttribute('aria-pressed',document.body.classList.toggle('min'));
+$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',grid);draw()};
+$('dark').onclick=()=>{const d=document.body.classList.toggle('dark');$('dark').setAttribute('aria-pressed',d);GAME.theme(d);draw()};
+$('busy').onclick=()=>{const b=DIAG!==BOARDS.busy;DIAG=BOARDS[b?'busy':'calm'];$('busy').setAttribute('aria-pressed',b);$('again').click()};
+$('again').onclick=()=>{fresh();$('fx').innerHTML='';draw()};
+
+GAME.theme(false);fresh();scene();draw();
+}</script></body></html>
